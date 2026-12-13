@@ -1,0 +1,173 @@
+/* Rate Buddies website: live mode (Supabase, same project as the app). Demo mode: add ?demo=1 to the address. */
+(function () {
+  "use strict";
+  var cfg = window.RBConfig;
+  var demo = /[?&]demo=1/.test(location.search);
+  var RBL = window.RBL = { live: false };
+  if (!cfg || !window.supabase || demo) return;
+  RBL.live = true;
+  var db = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  RBL.db = db;
+  var W = function () { return window.RBW; };
+  var me = null;          // my profiles row
+  var rows = { reviews: [], swaps: [] };
+  var COLS = "id,first_name,last_name,business,trade,state,city,regions,status,bio,created_at,available_for_swap,reviews_received_count,reviews_given_count,google_business_url,archived_at";
+
+  function idName() {
+    var map = {};
+    try { (window.TC_LOCATIONS || []).forEach(function (st) { (st.regions || []).forEach(function (r) { map[r.id] = r.name; }); }); } catch (e) {}
+    return function (id) { return map[id] || id; };
+  }
+  function when(iso) {
+    var s = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (s < 90) return "Just now"; if (s < 3600) return Math.round(s / 60) + " min ago";
+    if (s < 86400) return Math.round(s / 3600) + " hours ago"; var d = Math.round(s / 86400); return d + (d === 1 ? " day ago" : " days ago");
+  }
+  function err(e, fallback) { var m = (e && e.message) || fallback || "Something went wrong."; W().toast(m); return m; }
+
+  function applyMe() {
+    var w = W(), n = ((me.first_name || "") + " " + (me.last_name || "")).trim() || "Member";
+    var ini = n.split(" ").map(function (p) { return p[0]; }).join("").slice(0, 2).toUpperCase();
+    w.S.me = { id: me.id, name: n, first: me.first_name || n, trade: me.trade, biz: me.business, initials: ini };
+    Object.assign(w.ME, w.S.me);
+    w.S.profile = { first: me.first_name, last: me.last_name, business: me.business, trade: me.trade, bio: me.bio || "", phone: (me.phone || "") };
+    var nm = idName();
+    w.S.myRegions = (me.regions || []).map(nm);
+    w.S.signedIn = true;
+  }
+
+  RBL.boot = async function () {
+    var r = await db.auth.getSession();
+    if (!r.data.session) return false;
+    return await RBL.afterAuth(true);
+  };
+  RBL.afterAuth = async function (quiet) {
+    var w = W(), u = (await db.auth.getUser()).data.user; if (!u) return false;
+    var p = await db.from("profiles").select(COLS).eq("id", u.id).maybeSingle();
+    if (p.error || !p.data) { await db.auth.signOut({ scope: "local" }); return false; }
+    me = p.data;
+    try { var c = await db.rpc("member_contact", { target: u.id }); if (c.data && c.data[0]) me.phone = c.data[0].phone; } catch (e) {}
+    if (me.status !== "approved") {
+      await db.auth.signOut({ scope: "local" }); w.S.signedIn = false; w.save();
+      w.toast(me.status === "pending" ? "Your profile is still waiting for approval." : "This account can’t sign in right now.");
+      return false;
+    }
+    applyMe(); w.save();
+    await RBL.sync();
+    return true;
+  };
+
+  RBL.login = async function (email, pw) {
+    var w = W();
+    var r = await db.auth.signInWithPassword({ email: email, password: pw });
+    if (r.error) { w.toast(/confirm/i.test(r.error.message) ? "Please confirm your email first (check your inbox)." : "Email or password is wrong."); return; }
+    var ok = await RBL.afterAuth();
+    if (ok) { w.toast("Welcome back, " + w.ME.first + "."); w.go("home"); }
+  };
+
+  RBL.signup = async function () {
+    var w = W(), JN = w.getJN(), L = w.getLoc();
+    var r = await db.auth.signUp({ email: JN.email, password: JN.password, options: { data: { first_name: JN.first, last_name: JN.last, business: JN.business, trade: JN.trade, phone: JN.bizPhone || JN.phone || "" } } });
+    if (r.error) { w.toast(/registered|already/i.test(r.error.message) ? "That email already has an account. Try signing in." : r.error.message); return; }
+    var needsConfirm = !r.data.session;
+    if (r.data.session) {
+      var upd = await db.from("profiles").update({ first_name: JN.first, last_name: JN.last, business: JN.business, trade: JN.trade, phone: JN.bizPhone || "", regions: L.regions, state: w.stateAbbrev(), city: "" }).eq("id", r.data.session.user.id);
+      if (upd.error) { err(upd.error); return; }
+      await db.auth.signOut({ scope: "local" });
+    }
+    JN.step = "pending"; JN.needsConfirm = needsConfirm; JN.password = ""; w.rerender(); window.scrollTo(0, 0);
+    w.toast(needsConfirm ? "Check your email to confirm your address." : "Thanks. Your profile is waiting for approval.");
+  };
+
+  RBL.checkApproval = async function () {
+    var w = W(), JN = w.getJN();
+    if (!JN.pw2) { w.toast("Sign in with your email and password to see if you’re approved."); w.go("signin"); return; }
+  };
+
+  RBL.logout = async function () { await db.auth.signOut({ scope: "local" }); me = null; };
+
+  RBL.saveProfile = async function (patch) {
+    var w = W(); var dbp = {};
+    if (patch.first != null) dbp.first_name = patch.first; if (patch.last != null) dbp.last_name = patch.last;
+    if (patch.business != null) dbp.business = patch.business; if (patch.trade != null) dbp.trade = patch.trade;
+    if (patch.bio != null) dbp.bio = patch.bio; if (patch.phone != null) dbp.phone = patch.phone;
+    if (patch.google != null) dbp.google_business_url = patch.google;
+    var r = await db.from("profiles").update(dbp).eq("id", me.id);
+    if (r.error) { err(r.error, "Could not save."); return false; }
+    Object.assign(me, dbp); applyMe(); w.save(); return true;
+  };
+
+  RBL.sendSwap = async function (toId, text) {
+    var w = W();
+    var r = await db.from("review_swaps").insert({ requester_id: me.id, recipient_id: toId, mode: "own", review_text: null, note: text || "" });
+    if (r.error) { w.toast(r.error.code === "23505" ? "You already have an open swap request with this member." : (r.error.message || "Could not send.")); return false; }
+    await RBL.sync(); return true;
+  };
+  RBL.leaveReview = async function (toId, swapId) {
+    var row = { from_member_id: me.id, to_member_id: toId, status: "done" }; if (swapId) row.swap_id = swapId;
+    var r = await db.from("google_reviews").insert(row);
+    if (r.error) { W().toast(/Daily limit/i.test(r.error.message) ? "Daily limit reached: this member has received 3 Google Reviews today." : r.error.message); return false; }
+    await RBL.sync(); return true;
+  };
+
+  RBL.ensureDm = async function (otherId) {
+    var key = [me.id, otherId].sort().join(":");
+    var f = await db.from("conversations").select("id").eq("dm_key", key).maybeSingle();
+    if (f.data) return f.data.id;
+    var ins = await db.from("conversations").insert({ kind: "dm", created_by: me.id, dm_key: key }).select("id").single();
+    if (ins.error) throw ins.error;
+    var mm = await db.from("conversation_members").insert([{ conversation_id: ins.data.id, member_id: me.id, role: "owner" }, { conversation_id: ins.data.id, member_id: otherId, role: "member" }]);
+    if (mm.error) throw mm.error;
+    return ins.data.id;
+  };
+  RBL.sendChat = async function (otherId, text) {
+    try { var cid = await RBL.ensureDm(otherId); var r = await db.from("chat_messages").insert({ conversation_id: cid, sender_id: me.id, body: text }); if (r.error) throw r.error; await RBL.sync(); return true; }
+    catch (e) { err(e, "Message not sent."); return false; }
+  };
+
+  RBL.sync = async function () {
+    var w = W(), S = w.S, M = w.M; if (!me) return;
+    var nm = idName();
+    var pr = await db.from("profiles").select(COLS).eq("status", "approved").is("archived_at", null);
+    var list = pr.data || [], byId = {};
+    M.length = 0;
+    list.forEach(function (p) {
+      byId[p.id] = p; if (p.id === me.id) { Object.assign(me, p); return; }
+      var n = ((p.first_name || "") + " " + (p.last_name || "")).trim() || "Member";
+      M.push({ id: p.id, name: n, trade: p.trade || "", biz: p.business || "", rating: 0, reviews: p.reviews_received_count || 0, fb: 0, regions: (p.regions || []).map(nm), img: "", joined: Math.max(1, Math.round((Date.now() - new Date(p.created_at)) / 6048e5)), bio: p.bio || "" });
+    });
+    var rv = await db.from("google_reviews").select("id,from_member_id,to_member_id,status,swap_id,done_at,created_at");
+    var sw = await db.from("review_swaps").select("id,requester_id,recipient_id,mode,review_text,note,status,created_at").order("created_at", { ascending: false });
+    rows.reviews = rv.data || []; rows.swaps = sw.data || [];
+    var reviewedBack = {}; var given = 0; S.received = [];
+    rows.reviews.forEach(function (r) {
+      if (r.status !== "done") return;
+      if (r.from_member_id === me.id) { given++; reviewedBack[r.to_member_id] = true; }
+      if (r.to_member_id === me.id && byId[r.from_member_id]) S.received.push({ from: r.from_member_id, stars: 5, text: "Left you a Google Review.", when: when(r.done_at || r.created_at) });
+    });
+    S.given = given; S.requests = []; S.pending = [];
+    rows.swaps.forEach(function (s) {
+      if (s.status === "cancelled") return;
+      if (s.recipient_id === me.id && byId[s.requester_id]) {
+        S.requests.push({ id: s.id, from: s.requester_id, text: (s.note ? s.note : (((byId[s.requester_id].first_name) || "A buddy") + " asked you for a Google Review.")), status: (reviewedBack[s.requester_id] || ["done", "recipient_done", "completed"].indexOf(s.status) > -1 || s.status === "not_now") ? "done" : "open" });
+      }
+      if (s.requester_id === me.id && byId[s.recipient_id]) S.pending.push({ id: s.id, to: s.recipient_id, text: "Asked " + (byId[s.recipient_id].first_name || "them") + " for a Google Business Review.", status: s.status === "pending" ? "waiting" : "replied", when: when(s.created_at) });
+    });
+    // messages (one-to-one chats)
+    var cv = await db.from("conversations").select("id,kind,dm_key").is("archived_at", null);
+    var ids = (cv.data || []).filter(function (c) { return c.kind === "dm"; });
+    S.threads = {};
+    if (ids.length) {
+      var ms = await db.from("chat_messages").select("conversation_id,sender_id,body,created_at,hidden").in("conversation_id", ids.map(function (c) { return c.id; })).order("created_at", { ascending: true }).limit(1000);
+      ids.forEach(function (c) {
+        var other = (c.dm_key || "").split(":").filter(function (x) { return x !== me.id; })[0]; if (!other || !byId[other]) return;
+        S.threads[other] = (ms.data || []).filter(function (m) { return m.conversation_id === c.id && !m.hidden; }).map(function (m) { return { me: m.sender_id === me.id, t: m.body, w: when(m.created_at) }; });
+      });
+    }
+    S.notifs = []; w.save(); w.rerender();
+  };
+  RBL.swapFor = function (reqId) { return rows.swaps.filter(function (s) { return s.id === reqId; })[0]; };
+
+  // live data refreshes every 30 seconds while signed in
+  setInterval(function () { if (me && document.visibilityState === "visible") RBL.sync(); }, 30000);
+})();
