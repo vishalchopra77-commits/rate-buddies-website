@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Two tradies in work uniforms, Gary in a yellow hard hat and Tom in a cap, each saying hey and leaving the other a five-star Google Review on their phones">
+<defs>
+<style>.bub{animation:rbBob 3.4s ease-in-out infinite;transform-box:fill-box}.br{animation-delay:1.7s}@keyframes rbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.bub{animation:none}}</style>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4EEFD"/><stop offset="1" stop-color="#C9DDF8"/></linearGradient>
+<filter id="sh" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0A1328" flood-opacity=".18"/></filter>
+</defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<circle cx="170" cy="120" r="210" fill="#fff" opacity=".35"/><circle cx="1130" cy="640" r="260" fill="#fff" opacity=".3"/>
+<circle cx="640" cy="360" r="190" fill="#fff" opacity=".4"/>
+<path d="M0 650 H1280 V720 H0Z" fill="#0D2A66" opacity=".12"/>
+<g transform="translate(-80 0)"><g transform="translate(0 -34)">
+<path d="M146 740 L146 566 C146 478 206 436 268 424 L392 424 C454 436 514 478 514 566 L514 790 L146 790Z" fill="#0D2A66"/>
+<path d="M146 600 H514" stroke="#fff" stroke-opacity="0" />
+
+<path d="M300 336 L360 336 L360 414 L330 458 L300 414Z" fill="#D9926A"/>
+<path d="M268 420 L318 408 L332 452 L296 440Z" fill="#1A5FD4"/><path d="M392 420 L342 408 L328 452 L364 440Z" fill="#1A5FD4"/>
+<circle cx="192" cy="522" r="17" fill="#1A5FD4" stroke="#fff" stroke-width="2.5"/><polygon points="192.0,512.5 194.6,518.5 201.0,519.1 196.2,523.4 197.6,529.7 192.0,526.4 186.4,529.7 187.8,523.4 183.0,519.1 189.4,518.5" fill="#fff"/><text x="268" y="528" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="15" fill="#fff">Rate Buddies</text><rect x="326" y="504" width="76" height="34" rx="9" fill="#fff"/><text x="364" y="528" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="19" fill="#0D2A66">GARY</text>
+<path d="M452 520 L518 482" stroke="#0D2A66" stroke-width="62" stroke-linecap="round"/>
+<path d="M500 492 L572 510" stroke="#F0B18A" stroke-width="44" stroke-linecap="round"/>
+</g>
+<ellipse cx="330" cy="362" rx="34" ry="9" fill="#B5744F" opacity=".4"/>
+<ellipse cx="271" cy="294" rx="11" ry="16" fill="#F0B18A"/><ellipse cx="389" cy="294" rx="11" ry="16" fill="#F0B18A"/>
+<ellipse cx="271" cy="296" rx="5" ry="8" fill="#D9926A" opacity=".6"/><ellipse cx="389" cy="296" rx="5" ry="8" fill="#D9926A" opacity=".6"/>
+<path d="M274 270 C274 220 386 220 386 270 L386 306 C386 346 360 366 330 366 C300 366 274 346 274 306Z" fill="#F0B18A"/>
+<path d="M272 272 C270 252 286 244 300 252 C320 240 348 244 360 254 C376 246 392 256 388 276 C380 262 364 262 352 266 C336 256 306 256 296 268 C286 262 278 262 272 272Z" fill="#3A2417"/>
+<ellipse cx="305" cy="294" rx="5" ry="6.5" fill="#0A1328"/><ellipse cx="355" cy="294" rx="5" ry="6.5" fill="#0A1328"/>
+<circle cx="307" cy="292" r="1.8" fill="#fff"/><circle cx="357" cy="292" r="1.8" fill="#fff"/>
+<path d="M292 276 Q305 270 318 276" fill="none" stroke="#3A2417" stroke-width="5" stroke-linecap="round"/><path d="M342 276 Q355 270 368 276" fill="none" stroke="#3A2417" stroke-width="5" stroke-linecap="round"/>
+<path d="M326 298 Q322 314 332 316" fill="none" stroke="#D9926A" stroke-width="4" stroke-linecap="round"/>
+<circle cx="292" cy="316" r="9" fill="#F28B82" opacity=".28"/><circle cx="368" cy="316" r="9" fill="#F28B82" opacity=".28"/>
+<path d="M279 318 C284 348 304 364 330 364 C356 364 376 348 381 318 C372 340 356 350 330 350 C304 350 288 340 279 318Z" fill="#3A2417" opacity=".55"/>
+<path d="M316 352 Q330 360 344 352 Q338 366 330 366 Q322 366 316 352Z" fill="#3A2417" opacity=".8"/>
+<path d="M303 326 Q316 318 330 324 Q344 318 357 326 Q344 335 330 331 Q316 335 303 326Z" fill="#3A2417"/>
+<path d="M314 340 Q330 350 346 340" fill="none" stroke="#0A1328" stroke-width="4.5" stroke-linecap="round"/><path d="M262 266 C258 188 402 188 398 266Z" fill="#FFC72C"/>
+<path d="M300 200 C316 190 344 190 360 200 L356 266 L304 266Z" fill="#FFD95E"/>
+<rect x="318" y="186" width="24" height="80" rx="8" fill="#F2A900" opacity=".55"/>
+<rect x="246" y="260" width="168" height="18" rx="9" fill="#F2A900"/>
+<path d="M262 266 C262 260 398 260 398 266" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/><g transform="rotate(-6 595 340)">
+<rect x="529" y="204" width="132" height="244" rx="24" fill="#0A1328"/>
+<rect x="537" y="216" width="116" height="220" rx="16" fill="#fff"/>
+<circle cx="559" cy="252" r="15" fill="#1A5FD4"/><text x="559" y="259" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="18" fill="#fff">G</text>
+<text x="581" y="250" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="13" fill="#101A33">Google</text><text x="581" y="265" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="11" fill="#5A6783">Reviews</text>
+<text x="595" y="322" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="52" fill="#101A33">5.0</text>
+<polygon points="551.0,335.0 554.0,341.9 561.5,342.6 555.8,347.6 557.5,354.9 551.0,351.1 544.5,354.9 546.2,347.6 540.5,342.6 548.0,341.9" fill="#F5B942"/><polygon points="573.0,335.0 576.0,341.9 583.5,342.6 577.8,347.6 579.5,354.9 573.0,351.1 566.5,354.9 568.2,347.6 562.5,342.6 570.0,341.9" fill="#F5B942"/><polygon points="595.0,335.0 598.0,341.9 605.5,342.6 599.8,347.6 601.5,354.9 595.0,351.1 588.5,354.9 590.2,347.6 584.5,342.6 592.0,341.9" fill="#F5B942"/><polygon points="617.0,335.0 620.0,341.9 627.5,342.6 621.8,347.6 623.5,354.9 617.0,351.1 610.5,354.9 612.2,347.6 606.5,342.6 614.0,341.9" fill="#F5B942"/><polygon points="639.0,335.0 642.0,341.9 649.5,342.6 643.8,347.6 645.5,354.9 639.0,351.1 632.5,354.9 634.2,347.6 628.5,342.6 636.0,341.9" fill="#F5B942"/>
+<text x="595" y="380" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="13" fill="#5A6783">5-star rating</text>
+<rect x="547" y="394" width="96" height="7" rx="3.5" fill="#E3EAF6"/><rect x="561" y="408" width="68" height="7" rx="3.5" fill="#E3EAF6"/>
+</g><g>
+<ellipse cx="592" cy="476" rx="50" ry="28" fill="#F0B18A"/>
+<ellipse cx="531" cy="446" rx="11" ry="26" transform="rotate(8 531 446)" fill="#F7C6A5"/>
+<ellipse cx="662" cy="444" rx="10" ry="10" fill="#F0B18A"/><ellipse cx="664" cy="464" rx="10" ry="10" fill="#F0B18A"/><ellipse cx="658" cy="484" rx="10" ry="10" fill="#F0B18A"/></g></g>
+<g transform="translate(1360 0) scale(-1 1)"><g transform="translate(0 -34)">
+<path d="M146 740 L146 566 C146 478 206 436 268 424 L392 424 C454 436 514 478 514 566 L514 790 L146 790Z" fill="#2A68D8"/>
+<path d="M146 600 H514" stroke="#fff" stroke-opacity="0" />
+<path d="M190 790 C190 560 236 470 282 438 L330 484 L378 438 C424 470 470 560 470 790Z" fill="#FF8A3D"/>
+<path d="M212 790 L238 530 M448 790 L422 530" stroke="#fff" stroke-width="16" opacity=".92"/>
+<path d="M330 484 L330 790" stroke="#E4701F" stroke-width="5"/>
+<path d="M300 336 L360 336 L360 414 L330 458 L300 414Z" fill="#D9926A"/>
+<path d="M268 420 L318 408 L332 452 L296 440Z" fill="#0D2A66"/><path d="M392 420 L342 408 L328 452 L364 440Z" fill="#0D2A66"/>
+<rect x="262" y="504" width="62" height="34" rx="9" fill="#fff"/><g transform="translate(586 0) scale(-1 1)"><text x="293" y="528" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="19" fill="#0D2A66">TOM</text></g><circle cx="372" cy="522" r="17" fill="#1A5FD4" stroke="#fff" stroke-width="2.5"/><polygon points="372.0,512.5 374.6,518.5 381.0,519.1 376.2,523.4 377.6,529.7 372.0,526.4 366.4,529.7 367.8,523.4 363.0,519.1 369.4,518.5" fill="#fff"/>
+<path d="M452 520 L518 482" stroke="#2A68D8" stroke-width="62" stroke-linecap="round"/>
+<path d="M500 492 L572 510" stroke="#F0B18A" stroke-width="44" stroke-linecap="round"/>
+</g>
+<ellipse cx="330" cy="362" rx="34" ry="9" fill="#B5744F" opacity=".4"/>
+<ellipse cx="271" cy="294" rx="11" ry="16" fill="#F0B18A"/><ellipse cx="389" cy="294" rx="11" ry="16" fill="#F0B18A"/>
+<ellipse cx="271" cy="296" rx="5" ry="8" fill="#D9926A" opacity=".6"/><ellipse cx="389" cy="296" rx="5" ry="8" fill="#D9926A" opacity=".6"/>
+<path d="M274 270 C274 220 386 220 386 270 L386 306 C386 346 360 366 330 366 C300 366 274 346 274 306Z" fill="#F0B18A"/>
+<path d="M272 280 C268 262 276 252 290 250 L290 270Z" fill="#2A1B14"/><path d="M388 280 C392 262 384 252 370 250 L370 270Z" fill="#2A1B14"/>
+<ellipse cx="305" cy="294" rx="5" ry="6.5" fill="#0A1328"/><ellipse cx="355" cy="294" rx="5" ry="6.5" fill="#0A1328"/>
+<circle cx="307" cy="292" r="1.8" fill="#fff"/><circle cx="357" cy="292" r="1.8" fill="#fff"/>
+<path d="M292 276 Q305 270 318 276" fill="none" stroke="#3A2417" stroke-width="5" stroke-linecap="round"/><path d="M342 276 Q355 270 368 276" fill="none" stroke="#3A2417" stroke-width="5" stroke-linecap="round"/>
+<path d="M326 298 Q322 314 332 316" fill="none" stroke="#D9926A" stroke-width="4" stroke-linecap="round"/>
+<circle cx="292" cy="316" r="9" fill="#F28B82" opacity=".28"/><circle cx="368" cy="316" r="9" fill="#F28B82" opacity=".28"/>
+<path d="M308 326 Q330 346 352 326" fill="none" stroke="#0A1328" stroke-width="5" stroke-linecap="round"/><g transform="translate(0 -16)"><path d="M266 276 C256 190 404 190 394 276Z" fill="#0D2A66"/>
+<path d="M330 196 C300 196 276 214 268 250" stroke="#fff" stroke-opacity=".12" stroke-width="6" fill="none"/>
+<circle cx="330" cy="204" r="7" fill="#0A1328"/>
+<path d="M254 276 C290 262 370 262 406 276 C406 284 340 294 330 294 C320 294 254 284 254 276Z" fill="#081A44"/>
+<circle cx="330" cy="236" r="16" fill="#1A5FD4"/><polygon points="330.0,226.0 332.7,232.3 339.5,232.9 334.4,237.4 335.9,244.1 330.0,240.6 324.1,244.1 325.6,237.4 320.5,232.9 327.3,232.3" fill="#fff"/></g></g>
+<g transform="rotate(-6 765 340)">
+<rect x="699" y="204" width="132" height="244" rx="24" fill="#0A1328"/>
+<rect x="707" y="216" width="116" height="220" rx="16" fill="#fff"/>
+<circle cx="729" cy="252" r="15" fill="#1A5FD4"/><text x="729" y="259" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="18" fill="#fff">G</text>
+<text x="751" y="250" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="13" fill="#101A33">Google</text><text x="751" y="265" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="11" fill="#5A6783">Reviews</text>
+<text x="765" y="322" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="52" fill="#101A33">5.0</text>
+<polygon points="721.0,335.0 724.0,341.9 731.5,342.6 725.8,347.6 727.5,354.9 721.0,351.1 714.5,354.9 716.2,347.6 710.5,342.6 718.0,341.9" fill="#F5B942"/><polygon points="743.0,335.0 746.0,341.9 753.5,342.6 747.8,347.6 749.5,354.9 743.0,351.1 736.5,354.9 738.2,347.6 732.5,342.6 740.0,341.9" fill="#F5B942"/><polygon points="765.0,335.0 768.0,341.9 775.5,342.6 769.8,347.6 771.5,354.9 765.0,351.1 758.5,354.9 760.2,347.6 754.5,342.6 762.0,341.9" fill="#F5B942"/><polygon points="787.0,335.0 790.0,341.9 797.5,342.6 791.8,347.6 793.5,354.9 787.0,351.1 780.5,354.9 782.2,347.6 776.5,342.6 784.0,341.9" fill="#F5B942"/><polygon points="809.0,335.0 812.0,341.9 819.5,342.6 813.8,347.6 815.5,354.9 809.0,351.1 802.5,354.9 804.2,347.6 798.5,342.6 806.0,341.9" fill="#F5B942"/>
+<text x="765" y="380" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="13" fill="#5A6783">5-star rating</text>
+<rect x="717" y="394" width="96" height="7" rx="3.5" fill="#E3EAF6"/><rect x="731" y="408" width="68" height="7" rx="3.5" fill="#E3EAF6"/>
+</g>
+<g transform="translate(1360 0) scale(-1 1)"><g>
+<ellipse cx="592" cy="476" rx="50" ry="28" fill="#F0B18A"/>
+<ellipse cx="531" cy="446" rx="11" ry="26" transform="rotate(8 531 446)" fill="#F7C6A5"/>
+<ellipse cx="662" cy="444" rx="10" ry="10" fill="#F0B18A"/><ellipse cx="664" cy="464" rx="10" ry="10" fill="#F0B18A"/><ellipse cx="658" cy="484" rx="10" ry="10" fill="#F0B18A"/></g></g>
+<g class="bub bl"><g filter="url(#sh)"><rect x="200" y="0" width="380" height="164" rx="30" fill="#FFFFFF"/><polygon points="300,162 336,162 268,194" fill="#FFFFFF"/></g>
+<text x="390.0" y="38" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="31" fill="#101A33">Hey Tom!</text>
+<text x="390.0" y="72" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="25" fill="#101A33">I’ve given you a</text>
+<text x="390.0" y="103" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="25" fill="#101A33">5-star review!</text>
+<polygon points="336.0,126.0 339.0,132.9 346.5,133.6 340.8,138.6 342.5,145.9 336.0,142.1 329.5,145.9 331.2,138.6 325.5,133.6 333.0,132.9" fill="#F5B942"/><polygon points="363.0,126.0 366.0,132.9 373.5,133.6 367.8,138.6 369.5,145.9 363.0,142.1 356.5,145.9 358.2,138.6 352.5,133.6 360.0,132.9" fill="#F5B942"/><polygon points="390.0,126.0 393.0,132.9 400.5,133.6 394.8,138.6 396.5,145.9 390.0,142.1 383.5,145.9 385.2,138.6 379.5,133.6 387.0,132.9" fill="#F5B942"/><polygon points="417.0,126.0 420.0,132.9 427.5,133.6 421.8,138.6 423.5,145.9 417.0,142.1 410.5,145.9 412.2,138.6 406.5,133.6 414.0,132.9" fill="#F5B942"/><polygon points="444.0,126.0 447.0,132.9 454.5,133.6 448.8,138.6 450.5,145.9 444.0,142.1 437.5,145.9 439.2,138.6 433.5,133.6 441.0,132.9" fill="#F5B942"/></g><g class="bub br"><g filter="url(#sh)"><rect x="700" y="0" width="420" height="164" rx="30" fill="#1A5FD4"/><polygon points="985,162 1021,162 1034,178" fill="#1A5FD4"/></g>
+<text x="910.0" y="38" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="31" fill="#FFFFFF">Hey Gary!</text>
+<text x="910.0" y="72" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="25" fill="#FFFFFF">I’ve given you a 5-star</text>
+<text x="910.0" y="103" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="25" fill="#FFFFFF">review too, buddy!</text>
+<polygon points="856.0,126.0 859.0,132.9 866.5,133.6 860.8,138.6 862.5,145.9 856.0,142.1 849.5,145.9 851.2,138.6 845.5,133.6 853.0,132.9" fill="#FFD95E"/><polygon points="883.0,126.0 886.0,132.9 893.5,133.6 887.8,138.6 889.5,145.9 883.0,142.1 876.5,145.9 878.2,138.6 872.5,133.6 880.0,132.9" fill="#FFD95E"/><polygon points="910.0,126.0 913.0,132.9 920.5,133.6 914.8,138.6 916.5,145.9 910.0,142.1 903.5,145.9 905.2,138.6 899.5,133.6 907.0,132.9" fill="#FFD95E"/><polygon points="937.0,126.0 940.0,132.9 947.5,133.6 941.8,138.6 943.5,145.9 937.0,142.1 930.5,145.9 932.2,138.6 926.5,133.6 934.0,132.9" fill="#FFD95E"/><polygon points="964.0,126.0 967.0,132.9 974.5,133.6 968.8,138.6 970.5,145.9 964.0,142.1 957.5,145.9 959.2,138.6 953.5,133.6 961.0,132.9" fill="#FFD95E"/></g>
+<g transform="translate(640 350)"><circle r="54" fill="#fff" filter="url(#sh)"/>
+<path d="M-26 -8 A28 28 0 0 1 22 -20" fill="none" stroke="#1A5FD4" stroke-width="7" stroke-linecap="round"/><path d="M12 -30 L26 -18 L8 -10Z" fill="#1A5FD4"/>
+<path d="M26 8 A28 28 0 0 1 -22 20" fill="none" stroke="#0F9F6E" stroke-width="7" stroke-linecap="round"/><path d="M-12 30 L-26 18 L-8 10Z" fill="#0F9F6E"/></g>
+</svg>

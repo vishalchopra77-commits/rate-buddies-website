@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="rb-version" content="v2.2.2-b23-web-r11">
+  <title>Rate Buddies — v2.2.2-b23-web-r11 test site (demo)</title>
+  <link rel="icon" href="logo-192.png">
+  <script>/* v2.2.2-b23-web-r11: computers get the full website. Phones get the same redesigned home page; every other page (and Join / Sign in) opens the app layout. */
+  (function(){var q=location.search||"";if(/[?&]desktop=1/.test(q))return;
+  var APP="app.html?app=1#welcome";
+  function narrow(){return window.innerWidth<1024;}
+  function chk(){var h=location.hash||"";if(narrow()&&h&&h!=="#home"&&h!=="#"&&h!=="#join"&&h!=="#signin"){location.replace("app.html");}}
+  chk();window.addEventListener("hashchange",chk);})();</script>
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="home.css?v=r11-20">
+</head>
+<body>
+  <div class="test-strip" role="note"><div class="wrap"><span>Test site · v2.2.2-b23-web-r11 · Fictional demo data only — Facebook sign-in, payments, push and AI are not live.</span><a href="app.html?app=1">Open the phone version</a></div></div>
+  <header class="nav" id="nav"></header>
+  <main id="view" tabindex="-1"></main>
+  <footer class="foot" id="foot"></footer>
+  <div id="layer"></div>
+  <script src="trades.js"></script>
+  <script src="locations.js"></script>
+  <script src="world-locations.js?v=2"></script>
+  <script src="web.js?v=r11-33"></script>
+</body>
+</html>

@@ -1,0 +1,946 @@
+/* Rate Buddies v2.2.2-b23-web-r8 — desktop website (test site, fictional demo data only).
+   Phase 1: Google Review swaps. Phase 2 Facebook vouches are parked behind PHASE2.
+   No live Facebook sign-in, payments, push or AI. Nothing is sent anywhere. */
+(function () {
+  "use strict";
+  var VERSION = "v2.2.2-b23-web-r11";
+  var BUILD = "Version 2.2.2-b23-web-r8 test (build 23)";
+  var KEY = "rb_web_test_v23";
+  /* Phase 2 = Facebook vouches and related features. Parked, not deleted. Set true to show them again. */
+  var PHASE2 = false;
+  window.RB_PHASE2 = PHASE2;
+  var PHASE2_SCREENS = ["recommendations", "rec-compose", "fb-recommend", "promo-queue", "badges", "rec-alerts", "rec-alert", "recommend-request", "fb-recommend-open", "my-vouches", "leave-vouch", "vouch-received", "badges-how"];
+  function isPhase2Route(r) {
+    r = String(r || "").split("/")[0];
+    return PHASE2_SCREENS.indexOf(r) >= 0;
+  }
+  function visibleNotifs() {
+    if (PHASE2) return S.notifs;
+    return S.notifs.filter(function (n) {
+      if (isPhase2Route(n.go)) return false;
+      if (/facebook recommendation/i.test(n.t || "")) return false;
+      return true;
+    });
+  }
+  function fbLine(m) {
+    if (!PHASE2) return "";
+    return '<div class="fb-line">' + m.fb + " Facebook recommendations</div>";
+  }
+
+  /* ---------- demo data (fictional) ---------- */
+  var REGIONS = ["Hills", "North", "South", "East", "Central / CBD", "Fremantle", "Joondalup", "Rockingham", "Armadale", "Kwinana"];
+  var M = [
+    { id: "amelia", name: "Amelia Grant", trade: "Plumber", biz: "Grant Plumbing", rating: 4.8, reviews: 19, fb: 5, regions: ["Hills"], img: "img/illust-avatar-amelia-grant.jpg", joined: 3,
+      bio: "Perth Hills plumber. Emergency call-outs and bathroom work." },
+    { id: "liam", name: "Liam Patel", trade: "Plumber", biz: "Patel Plumbing Co", rating: 4.6, reviews: 9, fb: 2, regions: ["North"], img: "img/illust-avatar-liam-patel.jpg", joined: 8,
+      bio: "Hot water systems, blocked drains and renovations in the northern suburbs." },
+    { id: "jamie", name: "Jamie Hale", trade: "Pest Control", biz: "Hale Pest Control", rating: 4.9, reviews: 28, fb: 8, regions: ["Hills", "North"], img: "img/illust-avatar-jamie-hale.jpg", joined: 12,
+      bio: "General pests, termites and rodent control across the Hills and North." },
+    { id: "mei", name: "Mei Chen", trade: "Landscaper", biz: "West Coast Gardens", rating: 5.0, reviews: 14, fb: 6, regions: ["Hills", "East"], img: "img/illust-avatar-mei-chen.jpg", joined: 1,
+      bio: "Native gardens, reticulation and tidy-ups for busy households." },
+    { id: "luca", name: "Luca Moretti", trade: "Tiler", biz: "Moretti Tiling", rating: 4.7, reviews: 11, fb: 3, regions: ["North"], img: "img/illust-avatar-luca-moretti.jpg", joined: 6,
+      bio: "Bathrooms, splashbacks and outdoor tiling." },
+    { id: "tom", name: "Tom Reeves", trade: "Fencer", biz: "Reeves Fencing", rating: 4.5, reviews: 7, fb: 2, regions: ["Hills", "Armadale"], img: "img/illust-avatar-tom-reeves.jpg", joined: 9,
+      bio: "Colorbond, timber and pool fencing, plus side gates." },
+    { id: "priya", name: "Priya Sharma", trade: "Electrician", biz: "Sharma Electrical", rating: 4.9, reviews: 22, fb: 7, regions: ["North", "Joondalup"], img: "", joined: 15,
+      bio: "Switchboards, lighting and safety inspections." },
+    { id: "grace", name: "Grace Okafor", trade: "Cleaner", biz: "Sparkle Clean Co", rating: 4.9, reviews: 31, fb: 9, regions: ["Hills", "East"], img: "", joined: 20,
+      bio: "End-of-lease and regular home cleans." },
+    { id: "omar", name: "Omar Haddad", trade: "Handyman", biz: "Fix-It Omar", rating: 4.7, reviews: 15, fb: 3, regions: ["Hills", "South"], img: "", joined: 5,
+      bio: "Small jobs, flat-pack assembly and repairs." },
+    { id: "sofia", name: "Sofia Rossi", trade: "Painter", biz: "Rossi Painting", rating: 4.8, reviews: 12, fb: 4, regions: ["North", "Central / CBD"], img: "", joined: 11,
+      bio: "Interior and exterior painting, feature walls." },
+    { id: "ben", name: "Ben Walsh", trade: "Electrician", biz: "Brightline Electrical", rating: 4.4, reviews: 6, fb: 1, regions: ["South", "Fremantle"], img: "", joined: 2,
+      bio: "Lighting upgrades, power points and ceiling fans." },
+    { id: "noah", name: "Noah Kim", trade: "Roofer", biz: "Summit Roofing", rating: 4.6, reviews: 10, fb: 2, regions: ["Rockingham", "Kwinana"], img: "", joined: 14,
+      bio: "Roof restorations, gutters and leak repairs." }
+  ];
+  var ME = { name: "Vishal Chopra", first: "Vishal", trade: "Pest Control", biz: "Rate Buddies", initials: "VC" };
+  var TRADES = M.map(function (m) { return m.trade; }).filter(function (t, i, a) { return a.indexOf(t) === i; }).sort();
+
+  function byId(id) { for (var i = 0; i < M.length; i++) if (M[i].id === id) return M[i]; return null; }
+  function first(m) { return m.name.split(" ")[0]; }
+
+  var DEFAULT = {
+    signedIn: false,
+    myRegions: ["Hills", "North"],
+    friends: { jamie: "friends" },
+    settings: { newMembers: true, recAlerts: true, available: true, emailDigest: false, bigText: false },
+    profile: { bio: "Family-run pest control covering the Hills and northern suburbs. Termites, general pests and pre-purchase inspections.", phone: "0400 000 000 (demo)", trade: "Pest Control" },
+    received: [
+      { from: "amelia", stars: 5, text: "Vishal sorted a termite inspection quickly and explained everything clearly.", when: "2 days ago" },
+      { from: "mei", stars: 5, text: "On time, tidy and fair price for a general pest treatment.", when: "Last week" }
+    ],
+    requests: [
+      { id: "rq1", from: "luca", text: "Luca would like a Google Business Review for the bathroom tiling he did for you.", status: "open" },
+      { id: "rq2", from: "grace", text: "Grace asked for a Google Business Review after her end-of-lease clean.", status: "open" }
+    ],
+    pending: [
+      { id: "pd1", to: "tom", text: "Asked Tom for a Google Business Review for the side-gate pest check.", status: "waiting", when: "3 days ago" }
+    ],
+    recs: [
+      { id: "r1", kind: "fb", title: "Plumber · Hills", text: "Can anyone recommend a plumber in Mundaring this week? Leaking pipe under the kitchen sink.", meta: "Hills tradies group · Today 8:14 am · Shared by a member", region: "Hills", member: "amelia", mine: false },
+      { id: "r2", kind: "member", title: "Jamie Hale is looking for a tiler", text: "Need a bathroom tiler in North this month. Happy to swap a Google Business Review.", meta: "Member request · Yesterday", region: "North", member: "jamie", mine: false },
+      { id: "r3", kind: "new", title: "New member in your region", text: "Mei Chen, landscaper, just joined in Hills and East. Say hi and add her on Facebook.", meta: "New member alert · 2 days ago", region: "Hills", member: "mei", mine: false },
+      { id: "r4", kind: "member", title: "Fencer · Armadale", text: "Looking for a fencer to quote a side gate this fortnight.", meta: "Member request · 3 days ago", region: "Armadale", member: "tom", mine: false }
+    ],
+    promo: [
+      { id: "p1", member: "grace", text: "Grace Okafor (Sparkle Clean Co) — end-of-lease cleans in the Hills and East. 31 Google Reviews.", shared: false },
+      { id: "p2", member: "priya", text: "Priya Sharma (Sharma Electrical) — switchboards and safety inspections in North and Joondalup.", shared: false }
+    ],
+    vouchesGot: [
+      { from: "jamie", text: "Reliable and honest. Happy to vouch for Vishal." },
+      { from: "amelia", text: "Turned up when he said he would." },
+      { from: "omar", text: "Great to work alongside on a Hills job." }
+    ],
+    vouchesGave: [],
+    threads: {
+      jamie: [{ me: false, t: "Hey Vishal, thanks for the referral last week!", w: "Mon" }, { me: true, t: "No worries Jamie, happy to help.", w: "Mon" }],
+      amelia: [{ me: false, t: "Could you leave a Google Business Review for the Mundaring job when you get a sec?", w: "Yesterday" }],
+      group: [{ me: false, who: "Mei", t: "Anyone free for a reticulation job in Kalamunda Friday?", w: "9:02 am" }]
+    },
+    notifs: [
+      { id: "n1", t: "Mei Chen joined in Hills and East", go: "member/mei", read: false, w: "2 days ago" },
+      { id: "n2", t: "Luca asked you for a Google Business Review", go: "incoming-swap", read: false, w: "Yesterday" },
+      { id: "n3", t: "New Facebook recommendation request: Plumber · Hills", go: "recommendations", read: false, w: "Today" },
+      { id: "n4", t: "Amelia left you a Google Review", go: "reviews", read: true, w: "2 days ago" }
+    ],
+    features: [
+      { id: "f1", t: "Calendar sync for jobs", d: "See member jobs in Google Calendar.", votes: 14, mine: false },
+      { id: "f2", t: "Quote templates", d: "Reusable quote text for common jobs.", votes: 9, mine: false },
+      { id: "f3", t: "Region heat map", d: "See where requests come from.", votes: 6, mine: false }
+    ],
+    ai: [{ me: false, t: "Hi " + ME.first + ", I can help you write a Google Review request, a Facebook recommendation or a profile bio. These are sample replies in this test site." }],
+    ideas: []
+  };
+
+  var S = load();
+  if (S.me) Object.assign(ME, S.me);
+  function load() {
+    try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); return merge(clone(DEFAULT), o); } } catch (e) {}
+    return clone(DEFAULT);
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function merge(a, b) { for (var k in b) if (Object.prototype.hasOwnProperty.call(b, k)) a[k] = b[k]; return a; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* ---------- helpers ---------- */
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function initials(n) { return n.split(" ").map(function (p) { return p[0]; }).join("").slice(0, 2).toUpperCase(); }
+  function av(m, cls) {
+    cls = cls || "av";
+    if (!m) return '<span class="' + cls + '">' + esc(ME.initials) + '</span>';
+    if (m.img) return '<span class="' + cls + '"><img src="' + m.img + '" alt="Illustrated fictional avatar of ' + esc(m.name) + '"></span>';
+    return '<span class="' + cls + ' av-txt" aria-label="' + esc(m.name) + ' (fictional)">' + initials(m.name) + "</span>";
+  }
+  function short(t) { return t.length > 46 ? t.slice(0, t.lastIndexOf(" ", 44)) + "…" : t; }
+  function stars(m) { return m.rating.toFixed(1) + " · " + m.reviews + " Google Reviews"; }
+  function pills(arr) { return arr.map(function (r) { return '<span class="pill">' + esc(r) + "</span>"; }).join(""); }
+  function mock() { return '<span class="mock">Fictional data</span>'; }
+  function pageHero(title, sub, img) {
+    return '<div class="ph"><div class="wrap"><h1>' + esc(title) + "</h1><p>" + esc(sub) + "</p></div></div>";
+  }
+  function crumb(parts) { return '<div class="crumb">' + parts.map(function (p) { return p[1] ? '<a href="#' + p[1] + '">' + esc(p[0]) + "</a>" : esc(p[0]); }).join(" / ") + "</div>"; }
+
+  var toastTimer;
+  function toast(msg) {
+    var old = document.querySelector(".toast"); if (old) old.remove();
+    var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+    document.body.appendChild(t); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.remove(); }, 3200);
+  }
+  var modalCb = null;
+  function modal(title, bodyHtml, buttons, cb) {
+    modalCb = cb || null;
+    var b = (buttons || [["OK", "primary", "close"]]).map(function (x) {
+      return '<button type="button" class="btn btn-' + (x[1] === "primary" ? "primary" : x[1] === "fb" ? "fb" : "ghost") + '" data-act="modal" data-v="' + esc(x[2]) + '">' + esc(x[0]) + "</button>";
+    }).join("");
+    document.getElementById("layer").innerHTML = '<div class="modal-bg" data-act="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdlT"><h2 id="mdlT">' + esc(title) + "</h2>" + bodyHtml + '<div class="actions">' + b + "</div></div></div>";
+    var f = document.querySelector(".modal input, .modal textarea, .modal select, .modal .btn"); if (f) f.focus();
+  }
+  function closeModal() { document.getElementById("layer").innerHTML = ""; modalCb = null; }
+  function copy(text, label) {
+    var done = function () { toast((label || "Copied") + " — paste it wherever you need it."); };
+    try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, done); return; } } catch (e) {}
+    var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {} ta.remove(); done();
+  }
+  function signinPrompt(what) {
+    return '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Sign in to see ' + esc(what) + '</h2><p class="muted" style="margin:0 0 4px">This test site uses a fictional demo account. Live Facebook sign-in is not switched on.</p><div class="actions"><a class="btn btn-fb" href="#signin">Sign in with Facebook</a><button type="button" class="btn btn-primary" data-act="demo-signin">Continue with the demo</button></div></div></div>';
+  }
+
+  /* ---------- nav + footer ---------- */
+  var NAVS = [["home", "Home"], ["directory", "Find a tradie"], ["reviews", "Google Reviews"], ["recommendations", "Recommendations"], ["badges", "Badges"], ["messages", "Messages"]];
+  function navSection(r) {
+    if (r === "member" || r === "directory") return "directory";
+    if (r === "reviews" || r === "incoming-swap" || r === "pending") return "reviews";
+    if (r === "recommendations" || r === "rec-compose" || r === "fb-recommend" || r === "promo-queue") return "recommendations";
+    if (r === "badges") return "badges";
+    if (r === "messages") return "messages";
+    if (r === "home") return "home";
+    return "";
+  }
+  function renderNav(r) {
+    var on = navSection(r);
+    var unread = visibleNotifs().filter(function (n) { return !n.read; }).length;
+    var end = S.signedIn
+      ? '<a class="btn btn-ghost btn-sm" href="#notifications" aria-label="Notifications, ' + unread + ' unread">Alerts' + (unread ? " · " + unread : "") + '</a><a class="who" href="#account"><span class="av">' + esc(ME.initials) + '</span> ' + esc(ME.first) + '</a>'
+      : '<a class="btn btn-ghost" href="#signin">Sign in</a><a class="btn btn-primary" href="#join">Join now</a>';
+    var mid = "";
+    var authR = !S.signedIn && (r === "join" || r === "signin");
+    if (authR) end = '<a class="btn btn-ghost" href="#home">Back to home</a>';
+    if (!authR && (S.signedIn || r !== "home")) {
+      var items = NAVS.filter(function (n) { return PHASE2 || (n[0] !== "recommendations" && n[0] !== "badges"); });
+      mid = '<nav class="nav-links" aria-label="Primary">' +
+        items.map(function (n) { return '<a href="#' + n[0] + '"' + (on === n[0] ? ' class="on" aria-current="page"' : "") + ">" + n[1] + "</a>"; }).join("") +
+        "</nav>";
+    }
+    if (!S.signedIn && r === "home") mid = '<nav class="home-links" aria-label="Page sections"><a href="#home" data-scroll="video">Video</a><a href="#home" data-scroll="how">How it works</a><a href="#home" data-scroll="why">Why join</a></nav>';
+    var navEl = document.getElementById("nav");
+    navEl.className = "nav" + (!S.signedIn && (r === "home" || authR) ? " nav-home" : "");
+    navEl.innerHTML = '<div class="nav-inner"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a>' + mid + '<div class="nav-end">' + end + "</div></div>";
+  }
+  function renderFoot(r) {
+    r = r || (parse().r);
+    var foot = document.getElementById("foot");
+    if (!S.signedIn && (r === "home" || r === "join" || r === "signin")) {
+      foot.className = "foot foot-home";
+      foot.innerHTML = '<div class="hf"><div><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><p>Find local buddies, refer business to each other, swap Google Reviews and boost your reputation.</p></div><div><h4>Get started</h4><ul><li><a href="#join">Join now</a></li><li><a href="#signin">Sign in</a></li></ul></div><div><h4>More</h4><ul><li><a href="app.html?app=1">Phone version</a></li><li><a href="#home" data-scroll="how">How it works</a></li></ul></div></div><div class="hl"><div>Rate Buddies · ' + VERSION + ' · Desktop website · Test site · Fictional data · Not live</div></div>';
+      return;
+    }
+    foot.className = "foot";
+    function ul(h, items) { return "<div><h3>" + h + "</h3><ul>" + items.map(function (i) { return '<li><a href="' + (i[1].indexOf(".html") > -1 ? i[1] : "#" + i[1]) + '">' + i[0] + "</a></li>"; }).join("") + "</ul></div>"; }
+    var findWork = [["Find a tradie", "directory"], ["Google Reviews", "reviews"], ["Recommendations", "recommendations"], ["Promo queue", "promo-queue"], ["Ask for a recommendation", "rec-compose"], ["Review swaps", "incoming-swap"]];
+    var account = [["My profile", "account"], ["Edit profile", "edit-profile"], ["My regions", "my-regions"], ["Notifications", "notifications"], ["Settings", "settings"], ["Plan and billing", "subscription"], ["Badges and vouches", "badges"]];
+    if (!PHASE2) {
+      findWork = findWork.filter(function (i) { return ["recommendations", "promo-queue", "rec-compose"].indexOf(i[1]) === -1; });
+      account = account.filter(function (i) { return i[1] !== "badges"; });
+    }
+    foot.innerHTML = '<div class="wrap"><div class="foot-grid">' +
+      '<div><a class="brand" href="#home" style="color:#fff;margin:0 0 10px"><img src="logo-192.png" alt="" style="width:32px;height:32px;border-radius:9px"> Rate Buddies</a><p style="margin:0;opacity:.75;font-weight:650;font-size:13px;max-width:28ch">Find local buddies, refer business to each other, swap Google Reviews and boost your reputation. Test site with fictional demo data.</p></div>' +
+      ul("Find work", findWork) +
+      ul("Your account", account) +
+      ul("Tools", [["AI assistant", "ai-assistant"], ["Review ideas", "review-ideas"], ["Feature board", "feature-board"], ["Messages", "messages"], ["Invite members", "invite"]]) +
+      ul("Help", [["How it works", "how-it-works"], ["Tutorials", "tutorials"], ["FAQs", "faqs"], ["Support", "support"], ["Sign in with Facebook", "signin"], ["Phone version", "app.html?app=1"]]) +
+      '</div><div class="legal"><span>Rate Buddies · ' + VERSION + ' · Test site · Fictional demo data · Not the live app</span><span>Computers (1024px and up) get this website; phones get the app layout. Illustrations are generated graphics.</span></div></div>';
+  }
+
+  function memberCardFeatured(m) {
+    return '<a class="card feat-card tr" href="#member/' + m.id + '"><div class="who">' + av(m) + '<div><div class="nm">' + esc(m.name) + '</div><div class="meta">' + esc(m.trade) + '</div></div></div><div class="stars">' + stars(m) + '</div>' + fbLine(m) + "<div>" + pills(m.regions) + "</div></a>";
+  }
+  function pageHomeLegacy() {
+    var feat = ["jamie", "amelia", "mei", "luca"].map(byId);
+    var areaOpts = ["Hills", "North", "South", "East"].map(function (r) { return "<option value=\"" + r + "\">" + r + " · WA</option>"; }).join("") + '<option value="all">All my areas</option>';
+    var tradeOpts = '<option value="">Any trade</option>' + TRADES.map(function (t) { return "<option" + (t === "Plumber" ? " selected" : "") + ">" + t + "</option>"; }).join("");
+    return '<section class="hero"><div class="hero-bg" aria-hidden="true"><div class="hero-subjects" data-qa-subject="hero-buddies"></div></div><div class="wrap hero-grid"><div>' +
+      '<p style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px;opacity:.7;margin:0 0 10px">Google Reviews · Perth · Australia</p>' +
+      "<h1>Swap Google Business Reviews with Your Buddies</h1>" +
+      '<form class="search" id="heroSearch"><div><label for="qTrade">Trade</label><select id="qTrade">' + tradeOpts + '</select></div><div><label for="qArea">Area</label><select id="qArea">' + areaOpts + '</select></div><button type="submit" class="btn btn-primary">Search tradies</button></form>' +
+      '<div class="hero-meta"><div>46<span>Google Reviews this month</span></div><div>19<span>Google Review requests</span></div><div>12<span>Facebook recommendation requests</span></div><div>128<span>members in your areas</span></div></div></div>' +
+      '<div class="hero-visual"><div class="g-card-back" data-qa-overlay="google-review-card-back" aria-hidden="true"></div><article class="g-card" data-qa-overlay="google-review-card"><div class="g-card-top"><span class="g-mark">G</span> Google Review ' + mock() + '</div><div class="stars-lg">★★★★★ 5.0</div><blockquote>“Amelia fixed a leak at short notice and left the place tidy. Would book again.”</blockquote><div class="g-who">Jamie Hale · Pest Control · Hills</div><div class="g-sub">A genuine Google Review for <a href="#member/amelia">Amelia Grant</a> · Today</div></article></div></div></section>' +
+      '<section class="block"><div class="wrap"><h2>Google Reviews and Facebook recommendations</h2><p class="intro">Both pillars of Rate Buddies, side by side.</p><div class="pillars">' +
+      '<div class="card pillar"><div class="pillar-photo"><img src="img/illust-panel-google-reviews.jpg" alt="Illustrated plumber working under a sink, fictional graphic"></div><div class="pillar-body"><div class="rstep">Google Reviews</div><h3>Genuine Google Reviews</h3><p>Write and request genuine Google Reviews for work that was really done, by real customers and tradies you know. Stars and Google Review counts show on every member profile card.</p><ul><li>46 Google Reviews left this month in your areas</li><li>19 Google Review requests waiting for a reply</li></ul><a class="btn btn-primary" href="#reviews">See Google Reviews</a></div></div>' +
+      '<div class="card pillar"><div class="pillar-photo"><img src="img/illust-panel-facebook-recs.jpg" alt="Illustrated tradies talking beside a van, fictional graphic"></div><div class="pillar-body"><div class="rstep" style="color:var(--fb)">Facebook recommendations</div><h3>Requests from Facebook groups</h3><p>Pick up recommendation requests from Facebook groups you’re already in. When you know someone’s work, you can recommend them on Facebook.</p><ul><li>12 open Facebook recommendation requests nearby</li><li>We never post to Facebook unless you choose to</li></ul><a class="btn btn-fb" href="#recommendations">See recommendations</a></div></div></div></div></section>' +
+      '<section class="block" style="padding-top:0"><div class="wrap"><h2>How it works</h2><p class="intro">The same tools as the Rate Buddies app, laid out as a website for desktop.</p><div class="cols-3">' + howSteps() + "</div></div></section>" +
+      '<section class="block" style="padding-top:0"><div class="wrap"><h2>Browse by trade</h2><p class="intro">Jump into the directory by the work you do, or the work you need.</p><div class="trades">' +
+      [["Plumber", "Plumbing", "illust-tile-plumbing.jpg", "Illustrated plumbing tools on a workbench"], ["Electrician", "Electrical", "illust-tile-electrical.jpg", "Illustrated electrical switchboard and screwdriver"], ["Landscaper", "Landscaping", "illust-tile-landscaping.jpg", "Illustrated garden at an Australian home"], ["Fencer", "Fencing", "illust-tile-fencing.jpg", "Illustrated timber fence"]].map(function (t) {
+        return '<a class="trade-tile" href="#directory?trade=' + encodeURIComponent(t[0]) + '"><img src="img/' + t[2] + '" alt="' + t[3] + ', fictional graphic"><span>' + t[1] + "</span></a>";
+      }).join("") + "</div></div></section>" +
+      '<section class="block" style="padding-top:0"><div class="wrap"><h2>Featured tradies ' + mock() + '</h2><p class="intro">A preview of the directory. Sign in to message members and see everyone in your areas.</p><div class="cols-4">' + feat.map(memberCardFeatured).join("") + "</div></div></section>" +
+      '<section class="block" style="padding-top:0"><div class="wrap"><h2>From members nearby ' + mock() + '</h2><p class="intro">Words from fictional demo members, used only on this test site.</p><div class="quotes">' +
+      '<article class="card quote">' + av(byId("jamie"), "av") + '<div><p style="color:var(--text);font-size:15px">“Amelia left a genuine Google Review after a job we actually did together. That’s the kind of review I want on my profile.”</p><div class="g-who" style="margin-top:10px">Jamie Hale · Pest Control</div><div class="g-sub">Hills and North · Google Reviews</div></div></article>' +
+      '<article class="card quote">' + av(byId("mei"), "av") + '<div><p style="color:var(--text);font-size:15px">“A Facebook group request in my area led to a new landscaping job. I only recommend people whose work I know.”</p><div class="g-who" style="margin-top:10px">Mei Chen · Landscaper</div><div class="g-sub">Hills and East · Facebook recommendations</div></div></article>' +
+      "</div></div></section>";
+  }
+
+  function openReqFor(id) { return S.requests.filter(function (q) { return q.from === id && q.status === "open"; })[0]; }
+  function greetHi() { var h = new Date().getHours(); return h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 17 ? "Good afternoon" : h >= 17 && h < 21 ? "Good evening" : "Hello"; }
+  function pageDashboard() {
+    var G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/></svg>';
+    var cap = 3, today = Math.min(S.received.length, cap), given = S.given == null ? 2 : S.given;
+    var backs = S.received.map(function (r) { var m = byId(r.from); if (m && S.me && !openReqFor(m.id)) return ""; return m ? '<div class="dash-row"><a class="dash-who" href="#member/' + m.id + '">' + av(m) + "<span><strong>" + esc(m.name) + "</strong><em>left you a Google review</em></span></a><button type=\"button\" class=\"btn btn-primary btn-sm\" data-act=\"leave-review\" data-v=\"" + (openReqFor(m.id) ? openReqFor(m.id).id : "") + "\">Review back</button></div>" : ""; }).join("") || '<p class="dash-empty">No review-backs waiting.</p>';
+    var keys = Object.keys(S.threads), unread = 0;
+    var chats = keys.slice(0, 3).map(function (k) {
+      var t = S.threads[k], last = t[t.length - 1], m = byId(k), name = k === "group" ? "Hills tradies" : (m ? m.name : k);
+      if (last && !last.me) unread++;
+      return '<a class="dash-row dash-chat" href="#messages/' + k + '"><span class="dash-who">' + (m ? av(m) : '<span class="bd">H</span>') + "<span><strong>" + esc(name) + "</strong><em>" + esc(last ? last.t : "") + "</em></span></span><small>" + esc(last ? last.w : "") + "</small></a>";
+    }).join("") || '<p class="dash-empty">No conversations yet.</p>';
+    var tiles = function (a) { return '<div class="dash-tiles">' + a.map(function (x) { return '<div class="dash-tile"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>"; };
+    var acts = [["directory", "Find a tradie"], ["reviews", "Google Reviews"], ["review-ideas", "Review ideas"], ["ai-assistant", "AI assistant"], ["invite", "Invite a tradie"]];
+    var feed = visibleNotifs().slice(0, 5).map(function (n) { return '<a class="dash-feed" href="#' + esc(n.go || "notifications") + '"><i></i><span>' + esc(n.t) + "<small>" + esc(n.w || "") + "</small></span></a>"; }).join("") || '<p class="dash-empty">Nothing yet. Your activity will show here.</p>';
+    return '<div class="dash"><div class="dash-hello"><span class="av av-lg">' + esc(ME.initials) + '</span><div><p class="dash-greet">' + greetHi() + ", " + esc(ME.first) + '</p><p class="dash-biz">' + esc(ME.biz) + "</p></div></div>" +
+      '<div class="dash-grid"><section class="dash-card"><div class="dash-head"><span class="dash-ico">' + G + "</span><h2>Google Reviews</h2></div>" + tiles([[today + " of " + cap, "Received today"], [String(given), "Given"]]) +
+      '<p class="dash-sub">Review back</p>' + backs + '<a class="dash-cta" href="#reviews">Open Google Reviews</a></section>' +
+      '<section class="dash-card"><div class="dash-head"><span class="dash-ico msg">' + "&#9993;" + "</span><h2>Messages</h2></div>" + tiles([[String(unread), "Unread"], [String(keys.length), "Chats"]]) + chats + '<a class="dash-cta" href="#messages">Open chats</a></section></div>' +
+      '<p class="dash-label">Quick actions</p><div class="dash-actions">' + acts.map(function (a) { return '<a class="dash-action" href="#' + a[0] + '">' + a[1] + "</a>"; }).join("") + "</div>" +
+      '<p class="dash-label">Recent activity</p><div class="dash-feedbox">' + feed + "</div></div>";
+  }
+  function pageHome() {
+    var chk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5L19 7"/></svg>';
+    var x = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+    function ini(t, a, b) { return '<span class="bd" style="background:linear-gradient(135deg,' + a + ',' + b + ')">' + t + "</span>"; }
+    return '<div class="rbh">' +
+      '<section class="hero2" id="home"><div class="w hero2-grid"><div>' +
+      '<span class="eyebrow"><i></i> Free to join · Built for Perth tradies</span>' +
+      "<h1>Swap Google Reviews from <em>Your Local Buddies</em></h1>" +
+      '<p class="lead">Find local buddies, refer business to each other, swap Google Reviews and boost your reputation.</p>' +
+      '<div class="cta-row"><a class="btn-lg btn-primary" href="#join">Join now <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn-lg btn-line" href="#signin">Sign in</a></div>' +
+      '<div class="proof"><span>' + chk + " Genuine reviews only</span><span>" + chk + " Local business buddies</span><span>" + chk + " Easy to get started</span></div>" +
+      "</div>" +
+      '<div class="stage" aria-hidden="true"><div class="glass"><div class="glass-top"><b>Google Review swaps</b><small>This week</small></div>' +
+      '<div class="swap">' + ini("AG", "#1A5FD4", "#0D3F9C") + '<div><strong>Amelia Grant</strong><span>Plumber · asked for a Google Review</span></div><span class="tag go">Leave review</span></div>' +
+      '<div class="swap">' + ini("JH", "#0F9F6E", "#066B4C") + '<div><strong>Jamie Hale</strong><span><b class="stars">★★★★★</b> left you a Google Review</span></div><span class="tag ok">Done</span></div>' +
+      '<div class="swap">' + ini("MC", "#F5B942", "#C98410") + '<div><strong>Mei Chen</strong><span>Landscaper · request sent</span></div><span class="tag wait">Waiting</span></div>' +
+      '<div class="swap">' + ini("TR", "#7A5AF8", "#4B2FC4") + '<div><strong>Tom Reeves</strong><span>Fencer · asked for a Google Review</span></div><span class="tag go">Leave review</span></div></div>' +
+      '<div class="float f1"><span class="g">G</span><div><b>New Google Review</b><small><span class="stars">★★★★★</span> 5.0</small></div></div>' +
+      '<div class="float f2"><span class="ic">' + chk + '</span><div><b>Swap complete</b><small>Both reviews are live</small></div></div>' +
+      '<p class="fict">Illustration with fictional members</p></div></div></section>' +
+
+      '<section class="sec" id="video"><div class="w explain"><div><p class="kicker">See it in action</p><h2>Google Review swaps, explained in 60 seconds</h2>' +
+      '<ul class="checks"><li><i>' + chk + "</i>What a swap looks like</li><li><i>" + chk + "</i>How buddies are matched by area</li><li><i>" + chk + "</i>Keeping every review genuine</li></ul><p class=\"soon\">Explainer video coming soon</p></div>" +
+      '<div class="vid" role="img" aria-label="Placeholder for a future explainer video about Google Review swaps. No video yet."><img src="img/graphic-review-swap.svg" alt="">' +
+      '<button type="button" class="play" aria-label="Play explainer video (coming soon)" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>' +
+      '<div class="cap">Watch how Google Review swaps work<span>Placeholder — explainer video coming soon</span></div></div></div></section>' +
+
+      '<section class="strip"><div class="w"><p>Made for</p><ul><li>Plumbers</li><li>Electricians</li><li>Painters</li><li>Landscapers</li><li>Fencers</li><li>Cleaners</li><li>Pest control</li><li>Roofers</li><li>Tilers</li></ul></div></section>' +
+
+      '<section class="sec alt" id="how"><div class="w head-c"><p class="kicker">How it works</p><h2>Three simple steps to a stronger Google profile</h2>' +
+      '<p class="sub">No paid reviews and no strangers. Just local businesses that know each other’s work.</p>' +
+      '<div class="steps" style="text-align:left">' +
+      '<div class="rstep"><div class="n">1</div><h3>Join and pick your areas</h3><p>Sign up in a minute and choose the suburbs you work in, so you only meet buddies near you.</p></div>' +
+      '<div class="rstep"><div class="n">2</div><h3>Ask a buddy who knows your work</h3><p>Send a Google Review request to a member who has seen the job first hand. They can ask you back.</p></div>' +
+      '<div class="rstep"><div class="n">3</div><h3>Swap genuine Google Reviews</h3><p>Leave an honest Google Review for each other and watch your profile build trust with new customers.</p></div>' +
+      "</div></div></section>" +
+
+      '<section class="sec" id="why"><div class="w head-c"><p class="kicker">Why Rate Buddies</p><h2>Good work deserves to be seen</h2>' +
+      '<div class="vs" style="text-align:left">' +
+      '<article class="vs-card vs-bad"><h3>The problem</h3><ul>' +
+      "<li><i>" + x + "</i>Too few Google Reviews</li><li><i>" + x + "</i>Customers don’t trust a business they don’t know</li><li><i>" + x + "</i>Hard to stand out from competitors</li><li><i>" + x + "</i>Word-of-mouth never becomes a Google Review</li></ul></article>" +
+      '<article class="vs-card vs-good"><h3>The Rate Buddies way</h3><ul>' +
+      "<li><i>" + chk + "</i>Swap Google Reviews with your local buddies</li><li><i>" + chk + "</i>Get genuine Google Reviews, not paid ones</li><li><i>" + chk + "</i>Build trust with customers</li><li><i>" + chk + "</i>Easy to get started</li></ul></article>" +
+      "</div></div></section>" +
+
+      '<section class="final"><div class="w"><div class="band"><h2>Ready to grow your Google Reviews?</h2><p>Join Rate Buddies and start swapping genuine Google Reviews with local buddies.</p>' +
+      '<div class="cta-row"><a class="btn-lg btn-primary" href="#join">Join now</a><a class="btn-lg btn-line" href="#signin">Sign in</a></div></div></div></section></div>';
+  }
+  function pagePhase2Parked() {
+    return '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Coming in phase 2</h2><p class="muted" style="margin:0 0 8px">Facebook vouches and recommendations are parked for phase 2. Nothing was deleted. This test site is phase 1: Google Review swaps only.</p><div class="actions"><a class="btn btn-primary" href="#home">Go home</a><a class="btn btn-ghost" href="#reviews">Google Reviews</a></div></div></div>';
+  }
+  function howStepsLegacy() {
+    return '<div class="card"><div class="step">Step 1</div><h3>Sign in with Facebook</h3><p>Use the Facebook account you already have. We never post to your profile unless you choose to.</p></div>' +
+      '<div class="card"><div class="step">Step 2</div><h3>Choose your areas</h3><p>Pick the regions you work in. You’ll only see members and requests that overlap those areas.</p></div>' +
+      '<div class="card"><div class="step">Step 3</div><h3>Connect and get work</h3><p>Say hi, swap a Google Business Review for work you’ve had done, and answer Facebook recommendation requests from people near you.</p></div>';
+  }
+  function howSteps() {
+    if (PHASE2) return howStepsLegacy();
+    return '<div class="card"><div class="step">Step 1</div><h3>Sign in with Facebook</h3><p>Use the Facebook account you already have. We never post to your profile unless you choose to.</p></div>' +
+      '<div class="card"><div class="step">Step 2</div><h3>Choose your areas</h3><p>Pick the regions you work in. You’ll only see members and Google Review requests that overlap those areas.</p></div>' +
+      '<div class="card"><div class="step">Step 3</div><h3>Swap Google Reviews</h3><p>Say hi, and swap Google Reviews with your local buddies to boost your reputation.</p></div>';
+  }
+
+  var DIR = { q: "", trade: "", regions: null, sort: "reviews" };
+  function pageDirectory(params) {
+    if (DIR.regions === null) DIR.regions = S.myRegions.slice();
+    if (params.trade !== undefined) DIR.trade = params.trade;
+    if (params.area) DIR.regions = params.area === "all" ? S.myRegions.slice() : [params.area];
+    return pageHero("Find a tradie", "Search members in your areas. Illustrations and members are fictional on this test site.", "img/illust-banner-directory.jpg") +
+      crumb([["Home", "home"], ["Find a tradie"]]) +
+      '<div class="split"><aside class="side" aria-label="Filters"><h2>Filters</h2>' +
+      '<div class="seg" role="tablist"><button type="button" class="' + (DIR.regions.length === S.myRegions.length && S.myRegions.every(function (r) { return DIR.regions.indexOf(r) > -1; }) ? "on" : "") + '" data-act="dir-scope" data-v="mine">My areas</button><button type="button" class="' + (DIR.regions.length === REGIONS.length ? "on" : "") + '" data-act="dir-scope" data-v="all">All metro</button></div>' +
+      '<div class="field auth-ac"><span>Search</span><input id="dirQ" autocomplete="off" value="' + esc(DIR.q) + '" placeholder="Name, business or trade"><div class="ac" id="dirQList" hidden></div></div>' +
+      '<label class="field"><span>Trade</span><select id="dirTrade"><option value="">All trades</option>' + TRADES.map(function (t) { return "<option" + (t === DIR.trade ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>" +
+      '<div class="field"><span>Regions</span><div class="chips">' + REGIONS.map(function (r) { return '<button type="button" class="chip' + (DIR.regions.indexOf(r) > -1 ? " on" : "") + '" aria-pressed="' + (DIR.regions.indexOf(r) > -1) + '" data-act="dir-region" data-v="' + esc(r) + '">' + esc(r) + "</button>"; }).join("") + "</div></div>" +
+      '<button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset" style="width:100%">Reset filters</button>' +
+      '<p class="note">2 free regions on your plan. <a href="#my-regions">Change my regions</a></p></aside>' +
+      '<div><div class="toolbar"><div id="dirCount"></div><label class="field" style="margin:0"><span>Sort</span><select id="dirSort"><option value="reviews"' + (DIR.sort === "reviews" ? " selected" : "") + '>Most Google Reviews</option><option value="name"' + (DIR.sort === "name" ? " selected" : "") + '>Name</option><option value="new"' + (DIR.sort === "new" ? " selected" : "") + ">Newest members</option></select></label></div>" +
+      '<div class="grid" id="dirGrid"></div></div></div>';
+  }
+  function dirResults() {
+    var q = DIR.q.trim().toLowerCase();
+    var list = M.filter(function (m) {
+      if (DIR.trade && m.trade !== DIR.trade) return false;
+      if (DIR.regions.length && !m.regions.some(function (r) { return DIR.regions.indexOf(r) > -1; })) return false;
+      if (q && (m.name + " " + m.biz + " " + m.trade).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    list.sort(function (a, b) { return DIR.sort === "name" ? a.name.localeCompare(b.name) : DIR.sort === "new" ? a.joined - b.joined : b.reviews - a.reviews; });
+    return list;
+  }
+  function noOrphans(root) {
+    root.querySelectorAll("p, li, h1, h2, h3, blockquote, summary, .g-sub, .muted").forEach(function (el) {
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, last = null;
+      while ((n = w.nextNode())) if (n.nodeValue.trim()) last = n;
+      if (!last) return;
+      var v = last.nodeValue.replace(/\s+$/, ""), i = v.lastIndexOf(" ");
+      if (i > 0 && v.length - i < 16) last.nodeValue = v.slice(0, i) + "\u00a0" + v.slice(i + 1) + last.nodeValue.slice(v.length);
+      w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+      while ((n = w.nextNode())) { if (n !== last) n.nodeValue = n.nodeValue.replace(/ ([^ ]{1,14}[.!?\u201d])(\s*)$/, "\u00a0$1$2"); }
+    });
+  }
+  function fillDirectory() {
+    var g = document.getElementById("dirGrid"); if (!g) return;
+    var list = dirResults();
+    var where = DIR.regions.length ? DIR.regions.join(", ") : "all regions";
+    document.getElementById("dirCount").innerHTML = '<p style="margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em">' + list.length + " member" + (list.length === 1 ? "" : "s") + " in " + esc(where) + "</p><p>" + (DIR.trade ? esc(DIR.trade) + " · " : "") + "Showing your selected areas. " + mock() + "</p>";
+    g.innerHTML = list.length ? list.map(function (m) {
+      return '<article class="card tr"><div class="who">' + av(m) + '<div><div class="nm">' + esc(m.name) + '</div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + '</div></div></div><div class="stars">' + stars(m) + "</div><div>" + pills(m.regions) + '</div><div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Say hi</a></div></article>';
+    }).join("") : '<div class="card" style="grid-column:1/-1"><h3>No members match</h3><p>Try another trade or add a region.</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset">Reset filters</button></div></div>';
+    noOrphans(g.parentNode);
+  }
+
+  function memberReviews(m) {
+    var others = M.filter(function (x) { return x.id !== m.id && x.img; }).slice(0, 3);
+    var lines = ["Fixed things at short notice and left the place tidy. Would book again.", "Clear quote and arrived when they said they would. Hills job, no fuss.", "Neat work and easy to coordinate with."];
+    return others.map(function (o, i) { return '<div class="review">' + av(o) + '<div><div><a href="#member/' + o.id + '" style="font-weight:800;color:var(--ink);text-decoration:none">' + esc(o.name) + "</a> · " + esc(o.trade) + '</div><div class="stars">' + (i === 1 ? "4.0" : "5.0") + '</div><p style="margin:4px 0 0">' + lines[i] + "</p></div></div>"; }).join("");
+  }
+  function pageMember(id) {
+    var m = byId(id); if (!m) return pageNotFound();
+    var fr = S.friends[m.id];
+    var frBtn = fr === "friends" ? '<span class="status ok">Facebook friends</span>' : fr === "sent" ? '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">Request sent · Undo</button>' : '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">Add friend</button>';
+    var photo = m.img ? '<img class="profile-photo" src="' + m.img + '" alt="Illustrated fictional avatar of ' + esc(m.name) + '">' : "";
+    return crumb([["Home", "home"], ["Find a tradie", "directory"], [m.name]]) +
+      '<div class="profile"><aside class="card sticky">' + photo + '<div class="who" style="gap:14px">' + av(m, "av av-lg") + '<div><div style="font-size:20px;font-weight:800">' + esc(m.name) + '</div><div class="meta" style="font-weight:700;color:var(--muted)">' + esc(m.trade) + " · " + esc(m.biz) + '</div><div class="stars">' + stars(m) + '</div>' + fbLine(m) + '</div></div><div style="margin-top:12px">' + pills(m.regions) + '<span class="pill">Available now</span></div><p style="margin:10px 0 0;font-weight:600">' + esc(m.bio) + " Fictional demo profile.</p>" +
+      '<div class="actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a>' + frBtn + '<button type="button" class="btn btn-ghost" data-act="ask-review" data-v="' + m.id + '">Request a Google Review</button><button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button></div></aside>' +
+      '<div><div class="card"><h2 style="margin:0 0 6px;font-size:22px">Google Reviews ' + mock() + '</h2><p class="muted" style="margin:0 0 6px">Reviews members have left for ' + esc(first(m)) + " on Google. Ideas only — you write the real words.</p>" + memberReviews(m) + "</div>" +
+      (PHASE2 ? '<div class="card" style="margin-top:16px"><h2 style="margin:0 0 6px;font-size:22px">Badges and vouches</h2><p>3 vouches from members in ' + (m.id === "amelia" || m.id === "mei" ? "her" : "their") + ' areas. <a href="#badges">How badges work</a></p></div>' : "") + "</div></div>";
+  }
+
+  var REVTAB = "received";
+  function pageReviews(tab) {
+    if (tab) REVTAB = tab;
+    if (!S.signedIn) return pageHero("Google Reviews", "Genuine Google Reviews and Google Business Review swaps with your buddies.", "img/illust-panel-google-reviews.jpg") + signinPrompt("your Google Reviews");
+    var open = S.requests.filter(function (r) { return r.status === "open"; }).length;
+    var tabs = [["received", "Received (" + S.received.length + ")"], ["swaps", "Swap requests (" + open + ")"], ["pending", "You asked (" + S.pending.length + ")"]];
+    var body = "";
+    if (REVTAB === "received") {
+      body = S.received.map(function (r) { var m = byId(r.from); return '<div class="review">' + av(m) + '<div><div><a href="#member/' + m.id + '" style="font-weight:800;color:var(--ink);text-decoration:none">' + esc(m.name) + "</a> · " + esc(m.trade) + ' · <span class="muted">' + esc(r.when) + '</span></div><div class="stars">' + "★★★★★".slice(0, r.stars) + " " + r.stars.toFixed(1) + '</div><p style="margin:4px 0 0">' + esc(r.text) + '</p><div class="actions" style="margin-top:8px">' + (openReqFor(r.from) ? '<button type="button" class="btn btn-primary btn-sm" data-act="leave-review" data-v="' + openReqFor(r.from).id + '">Review back</button>' : S.me ? '<span class="status ok">Reviewed back</span>' : '<a class="btn btn-primary btn-sm" href="#review-ideas">Review back</a>') + '</div></div></div>'; }).join("");
+    } else if (REVTAB === "swaps") {
+      body = S.requests.map(function (r) { var m = byId(r.from); return '<div class="review">' + av(m) + '<div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><a href="#member/' + m.id + '" style="font-weight:800;color:var(--ink);text-decoration:none">' + esc(m.name) + "</a>" + (r.status === "open" ? '<span class="status wait">Waiting for you</span>' : '<span class="status ok">Google Review left</span>') + '</div><p style="margin:4px 0 0">' + esc(r.text) + "</p>" + (r.status === "open" ? '<div class="actions"><button type="button" class="btn btn-navy btn-sm" data-act="leave-review" data-v="' + r.id + '">Leave Google Review</button><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Message</a></div>' : "") + "</div></div>"; }).join("");
+    } else {
+      body = S.pending.length ? S.pending.map(function (r) { var m = byId(r.to); return '<div class="review">' + av(m) + '<div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><a href="#member/' + m.id + '" style="font-weight:800;color:var(--ink);text-decoration:none">' + esc(m.name) + '</a><span class="status ' + (r.status === "waiting" ? "wait" : "ok") + '">' + ({ waiting: "Waiting", reminded: "Reminded", replied: "Reviewed you" }[r.status] || r.status) + '</span> <span class="muted">' + esc(r.when) + '</span></div><p style="margin:4px 0 0">' + esc(r.text) + '</p><div class="actions">' + (r.status === "replied" ? "" : '<button type="button" class="btn btn-ghost btn-sm" data-act="remind" data-v="' + r.id + '">Send a reminder</button><button type="button" class="btn btn-ghost btn-sm" data-act="demo-reply" data-v="' + r.id + '">Demo: buddy reviews me</button>') + '</div></div></div>'; }).join("") : '<p class="muted">You haven’t asked anyone yet.</p>';
+    }
+    if (S.settings.swapOn === undefined) S.settings.swapOn = true;
+    var swapOn = !!S.settings.swapOn, gc = !!S.settings.googleConnected;
+    var head = '<div class="view-wrap" style="padding-bottom:0"><div class="dash-tiles rv-tiles"><div class="dash-tile"><b>' + Math.min(S.received.length, 3) + ' of 3</b><span>Received today</span></div><div class="dash-tile"><b>' + (S.given == null ? 2 : S.given) + '</b><span>Given</span></div><div class="dash-tile"><b>' + open + '</b><span>Waiting for you</span></div></div>' +
+      '<div class="card rv-swap">' + toggleRow("swapOn", "Swap Google Reviews", swapOn ? "On: buddies in your areas can ask you for a Google Review, and you can ask them." : "Off: you won’t get new swap requests until you turn this back on.") +
+      '<div class="row"><div><strong>Google Business Profile</strong><p class="muted">' + (gc ? "Connected (demo)" : "Connect so members can link straight to your Google reviews.") + '</p></div><a class="btn ' + (gc ? "btn-ghost" : "btn-primary") + ' btn-sm" href="#google-connect">' + (gc ? "Manage" : "Connect") + "</a></div></div></div>";
+    return pageHero("Google Reviews", "Genuine Google Reviews and Google Business Review swaps with your buddies.", "") + crumb([["Home", "home"], ["Google Reviews"]]) + head +
+      '<div class="view-wrap"><div class="sec-title"><div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (REVTAB === t[0]) + '" class="chip' + (REVTAB === t[0] ? " on" : "") + '" data-act="rev-tab" data-v="' + t[0] + '">' + t[1] + "</button>"; }).join("") + '</div><button type="button" class="btn btn-primary" data-act="ask-review" data-v="">Ask for a Google Review</button></div>' +
+      '<div class="card">' + body + '</div><p class="note">Only ask buddies you’ve actually worked with. Google Reviews should describe real work.</p></div>';
+  }
+
+  var RECF = { show: "open", area: "all" };
+  function pageRecs(show) {
+    if (show) RECF.show = show;
+    var areas = ["all"].concat(S.myRegions);
+    var list;
+    if (RECF.show === "promo") {
+      var promos = S.promo.filter(function (p) { return RECF.area === "all" || byId(p.member).regions.indexOf(RECF.area) > -1; });
+      list = !promos.length ? '<div class="card"><h3>Nothing in the promo queue here</h3><p>No members in this area asked to be shared yet.</p></div>' : promos.map(function (p) { var m = byId(p.member); return '<article class="card rec">' + av(m) + '<div><div style="font-weight:800">' + esc(m.name) + ' · Promo queue</div><p style="margin:4px 0 0">' + esc(p.text) + '</p><p class="muted" style="margin:6px 0 0;font-size:13px">' + (p.shared ? "Marked as shared by you" : "Waiting for you to share, if you know their work") + '</p></div><div class="actions" style="margin:0;flex-direction:column"><button type="button" class="btn btn-fb btn-sm" data-act="promo-share" data-v="' + p.id + '">' + (p.shared ? "Shared ✓" : "Copy post for Facebook") + '</button><a class="btn btn-ghost btn-sm" href="#member/' + m.id + '">View profile</a></div></article>'; }).join("");
+    } else {
+      var items = S.recs.filter(function (r) { return (RECF.show === "mine" ? r.mine : !r.mine) && (RECF.area === "all" || r.region === RECF.area); });
+      list = items.length ? items.map(function (r) {
+        var m = byId(r.member);
+        var acts = r.mine ? '<button type="button" class="btn btn-ghost btn-sm" data-act="rec-close" data-v="' + r.id + '">Mark as filled</button>'
+          : (r.kind === "fb" ? '<a class="btn btn-fb btn-sm" href="#fb-recommend/' + r.id + '">Recommend on Facebook</a>' : '<a class="btn btn-primary btn-sm" href="#messages/' + m.id + '">Say hi</a>') + '<a class="btn btn-ghost btn-sm" href="#member/' + m.id + '">View profile</a>' + (r.kind === "new" && S.friends[m.id] !== "friends" ? '<button type="button" class="btn btn-fb btn-sm" data-act="friend" data-v="' + m.id + '">' + (S.friends[m.id] === "sent" ? "Request sent" : "Add friend") + "</button>" : "");
+        return '<article class="card rec">' + (r.mine ? av(null) : av(m)) + '<div><div style="font-weight:800">' + esc(r.title) + '</div><p style="margin:4px 0 0;color:var(--text)">' + esc(r.text) + '</p><p class="muted" style="margin:6px 0 0;font-size:13px">' + esc(r.meta) + '</p></div><div class="actions" style="margin:0;flex-direction:column">' + acts + "</div></article>";
+      }).join("") : '<div class="card"><h3>Nothing here yet</h3><p>' + (RECF.show === "mine" ? "You haven’t asked for a recommendation yet." : "No requests in this area right now.") + '</p><div class="actions"><a class="btn btn-primary btn-sm" href="#rec-compose">Ask for a recommendation</a></div></div>';
+    }
+    function chip(act, v, label, on) { return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-act="' + act + '" data-v="' + esc(v) + '">' + esc(label) + "</button>"; }
+    return pageHero("Recommendations", "Requests in your areas, including ones members shared from Facebook groups.", "img/illust-panel-facebook-recs.jpg") + crumb([["Home", "home"], ["Recommendations"]]) +
+      '<div class="split"><aside class="side" aria-label="Recommendation filters"><h2>Recommendations</h2><div class="field"><span>Show</span><div class="chips">' + chip("rec-show", "open", "Open requests", RECF.show === "open") + chip("rec-show", "mine", "My posts", RECF.show === "mine") + chip("rec-show", "promo", "Promo queue", RECF.show === "promo") + '</div></div>' +
+      '<div class="field"><span>Areas</span><div class="chips">' + areas.map(function (a) { return chip("rec-area", a, a === "all" ? "All my areas" : a, RECF.area === a); }).join("") + '</div></div><a class="btn btn-primary" style="width:100%" href="#rec-compose">Ask for a recommendation</a></aside>' +
+      '<div><p class="muted" style="margin:0 0 12px">' + (RECF.show === "promo" ? "Members who asked to be shared. Only share people whose work you know." : "Requests in your areas, including ones members shared from Facebook groups.") + " " + mock() + '</p><div class="feed">' + list + "</div></div></div>";
+  }
+  function pageRecCompose() {
+    return pageHero("Ask for a recommendation", "Post a request to members in your areas. Nothing is posted to Facebook.", "img/illust-panel-facebook-recs.jpg") + crumb([["Home", "home"], ["Recommendations", "recommendations"], ["Ask for a recommendation"]]) +
+      '<div class="view-wrap" style="max-width:720px"><form class="card" id="recForm"><label class="field"><span>Trade you need</span><select id="rcTrade">' + TRADES.map(function (t) { return "<option>" + t + "</option>"; }).join("") + '</select></label><label class="field"><span>Area</span><select id="rcArea">' + REGIONS.map(function (r) { return "<option" + (r === S.myRegions[0] ? " selected" : "") + ">" + r + "</option>"; }).join("") + '</select></label><label class="field"><span>Details</span><textarea id="rcText" placeholder="What’s the job, and when?">Need a quote this week for a small job.</textarea></label><div class="actions"><button type="submit" class="btn btn-primary">Post request</button><a class="btn btn-ghost" href="#recommendations">Cancel</a></div></form></div>';
+  }
+  function pageFbRecommend(id) {
+    var r = S.recs.filter(function (x) { return x.id === id; })[0] || S.recs[0];
+    var cands = M.filter(function (m) { return r.title.indexOf(m.trade) === 0 || m.trade === "Plumber"; }).filter(function (m, i, a) { return a.indexOf(m) === i; });
+    var pick = cands[0];
+    return pageHero("Recommend on Facebook", "Pick someone whose work you know. You post it yourself — Rate Buddies never posts for you.", "img/illust-panel-facebook-recs.jpg") + crumb([["Home", "home"], ["Recommendations", "recommendations"], ["Recommend on Facebook"]]) +
+      '<div class="view-wrap" style="max-width:820px"><div class="card"><div class="rstep" style="color:var(--fb)">Request from a Facebook group</div><h3>' + esc(r.title) + "</h3><p>" + esc(r.text) + '</p><p class="muted" style="font-size:13px;margin-top:6px">' + esc(r.meta) + "</p></div>" +
+      '<form class="card" id="fbrForm" style="margin-top:16px"><label class="field"><span>Who do you recommend?</span><select id="fbrWho">' + cands.map(function (m) { return '<option value="' + m.id + '">' + esc(m.name) + " · " + esc(m.biz) + "</option>"; }).join("") + '</select></label><label class="field"><span>Your recommendation (edit it)</span><textarea id="fbrText">' + esc(fbText(pick)) + '</textarea></label><div class="actions"><button type="button" class="btn btn-fb" data-act="fbr-copy">Copy text</button><button type="button" class="btn btn-ghost" data-act="fbr-open">Open the Facebook group</button><a class="btn btn-ghost" href="#recommendations">Back to requests</a></div></form></div>';
+  }
+  function fbText(m) { return "I can recommend " + m.name + " from " + m.biz + " — " + m.trade.toLowerCase() + " in " + m.regions.join(" and ") + ". " + m.reviews + " Google Reviews. Happy to vouch for their work."; }
+
+  function pageBadges() {
+    var gave = S.vouchesGave.map(function (v) { var m = byId(v.to); return '<div class="review">' + av(m) + '<div><div style="font-weight:800">To ' + esc(m.name) + '</div><p style="margin:4px 0 0">' + esc(v.text) + "</p></div></div>"; }).join("") || '<p class="muted">You haven’t left a vouch yet.</p>';
+    return pageHero("Badges and vouches", "Badges show members who turn up, do good work and help others in the circle.", "img/illust-banner-directory.jpg") + crumb([["Home", "home"], ["Badges"]]) +
+      '<div class="view-wrap"><h2 style="margin:0 0 12px">How badges work</h2><div class="badge-tiles">' +
+      '<div class="card"><span class="badge-ico" style="background:#FFF6E0;color:#8A5A00">★</span><h3>Trusted</h3><p>3 vouches from members in your areas.</p></div>' +
+      '<div class="card"><span class="badge-ico" style="background:#E8F1FD;color:#0D3F9C">G</span><h3>Reviewer</h3><p>Left 5 genuine Google Reviews for real work.</p></div>' +
+      '<div class="card"><span class="badge-ico" style="background:#E7F8F1;color:#066B4C">✓</span><h3>Connector</h3><p>Answered 5 recommendation requests.</p></div></div>' +
+      (S.signedIn ? '<div class="cols-3" style="grid-template-columns:1fr 1fr;margin-top:18px"><div class="card"><div class="sec-title"><h2>Vouches you received</h2><span class="status ok">Trusted badge</span></div>' + S.vouchesGot.map(function (v) { var m = byId(v.from); return '<div class="review">' + av(m) + '<div><div style="font-weight:800">' + esc(m.name) + '</div><p style="margin:4px 0 0">' + esc(v.text) + "</p></div></div>"; }).join("") + '</div><div class="card"><div class="sec-title"><h2>Vouches you gave</h2><button type="button" class="btn btn-primary btn-sm" data-act="vouch" data-v="">Leave a vouch</button></div>' + gave + "</div></div>" : signinPrompt("your vouches")) + "</div>";
+  }
+
+  var THREAD = null;
+  function threadName(k) { return k === "group" ? "Hills tradies (group)" : byId(k).name; }
+  function pageMessages(id) {
+    if (!S.signedIn) return pageHero("Messages", "Chat with members in your areas.", "img/illust-banner-directory.jpg") + signinPrompt("your messages");
+    var prefill = "";
+    if (id) { if (!S.threads[id] && byId(id)) { S.threads[id] = []; save(); } THREAD = id; if (S.threads[id] && !S.threads[id].length) prefill = "Hi " + first(byId(id)) + "! "; }
+    var keys = Object.keys(S.threads);
+    if (!THREAD || !S.threads[THREAD]) THREAD = keys[0];
+    var ONLINE = ["jamie", "amelia", "mei"]; S.pins = S.pins || ["group"];
+    keys.sort(function (a, b) { return (S.pins.indexOf(b) > -1) - (S.pins.indexOf(a) > -1); });
+    var list = keys.map(function (k) { var last = S.threads[k][S.threads[k].length - 1]; var m = k === "group" ? null : byId(k);
+      return '<a class="thread' + (k === THREAD ? " on" : "") + '" href="#messages/' + k + '">' + (m ? av(m) : '<span class="av">HT</span>') + (ONLINE.indexOf(k) > -1 ? '<i class="online" title="Online"></i>' : "") + '<div style="min-width:0"><div class="nm">' + (S.pins.indexOf(k) > -1 ? '<span class="pin" title="Pinned">&#9733;</span> ' : "") + esc(threadName(k)) + '</div><div class="pv">' + esc(last ? short(last.t) : "New conversation") + "</div></div></a>"; }).join("");
+    var msgs = S.threads[THREAD].map(function (x, i) { return '<div class="msg' + (x.me ? " me" : "") + '">' + (x.who ? "<b>" + esc(x.who) + ":</b> " : "") + esc(x.t) + "<small>" + esc(x.w) + (x.me ? ' <span class="ticks" title="Read">&#10003;&#10003;</span>' : "") + '</small><div class="react">' + (x.r ? '<span class="rx">' + x.r + "</span>" : "") + ["\uD83D\uDC4D", "\u2764\uFE0F", "\uD83D\uDE02"].map(function (e) { return '<button type="button" class="rxb" data-act="react" data-v="' + i + "|" + e + '" aria-label="React ' + e + '">' + e + "</button>"; }).join("") + "</div></div>"; }).join("") || '<p class="muted">Say hi to start the conversation.</p>';
+    var m = THREAD === "group" ? null : byId(THREAD);
+    return pageHero("Messages", "Chat with members in your areas. Messages stay on this test site.", "img/illust-banner-directory.jpg") + crumb([["Home", "home"], ["Messages"]]) +
+      '<div class="view-wrap"><div class="chat"><nav class="threads" aria-label="Conversations">' + list + '<button type="button" class="btn btn-ghost btn-sm" data-act="new-chat">New message</button></nav><section class="card chat-panel" aria-label="Conversation"><div class="sec-title"><h2>' + esc(threadName(THREAD)) + "</h2>" + '<button type="button" class="btn btn-ghost btn-sm" data-act="pin" data-v="' + THREAD + '">' + (S.pins.indexOf(THREAD) > -1 ? "Unpin" : "Pin") + "</button>" + (m ? '<a class="btn btn-ghost btn-sm" href="#member/' + m.id + '">View profile</a>' : '<span class="status info">Group chat</span>') + '</div><div class="msgs" id="msgs">' + msgs + '</div>' + (THREAD === "group" ? '<div class="chips mentions"><span class="muted" style="font-size:12px">Mention:</span>' + ["Mei", "Omar", "Grace", "Amelia"].map(function (n) { return '<button type="button" class="chip" data-act="mention" data-v="' + n + '">@' + n + "</button>"; }).join("") + "</div>" : "") + '<form class="composer" id="chatForm"><button type="button" class="btn btn-ghost voice-note" data-act="voice-note" aria-label="Voice note">&#127908;</button><input id="chatIn" aria-label="Message" placeholder="Write a message" value="' + esc(prefill) + '"><button type="submit" class="btn btn-primary">Send</button></form></section></div></div>';
+  }
+
+  /* ---------- account ---------- */
+  var ACCT = [["You", [["account", "My profile"], ["edit-profile", "Edit profile"], ["my-regions", "My regions"], ["notifications", "Notifications"], ["settings", "Settings"], ["subscription", "Plan and billing"]]],
+    ["Work", [["reviews", "Google Reviews"], ["recommendations", "Recommendations"], ["promo-queue", "Promo queue"], ["badges", "Badges and vouches"], ["review-ideas", "Review ideas"], ["ai-assistant", "AI assistant"]]],
+    ["Community", [["feature-board", "Feature board"], ["invite", "Invite members"], ["messages", "Messages"]]],
+    ["Help", [["how-it-works", "How it works"], ["tutorials", "Tutorials"], ["faqs", "FAQs"], ["support", "Support"]]]];
+  function acctShell(route, title, sub, inner, action) {
+    if (!S.signedIn) return pageHero("Your account", "Profile, settings and every tool from the Rate Buddies app.", "img/illust-banner-account.jpg") + signinPrompt("your account");
+    var nav = ACCT.map(function (g) {
+      var items = PHASE2 ? g[1] : g[1].filter(function (l) { return !isPhase2Route(l[0]); });
+      if (!items.length) return "";
+      return '<div class="grp">' + g[0] + "</div>" + items.map(function (l) { return '<a href="#' + l[0] + '"' + (l[0] === route ? ' class="on" aria-current="page"' : "") + ">" + l[1] + "</a>"; }).join("");
+    }).join("");
+    return pageHero("Your account", "Profile, settings and every tool from the Rate Buddies app.", "img/illust-banner-account.jpg") + crumb([["Home", "home"], ["Account", "account"], [title]]) +
+      '<div class="split"><aside class="side acct-nav" aria-label="Account"><h2>Account</h2>' + nav + '</aside><div><div class="toolbar"><div><h1>' + esc(title) + "</h1><p>" + sub + "</p></div>" + (action || "") + "</div>" + inner + "</div></div>";
+  }
+  function pageMe() {
+    return acctShell("account", "My profile", "Your public Rate Buddies profile and account shortcuts. " + mock(),
+      '<div class="card"><div class="who" style="gap:16px"><span class="av av-lg">' + esc(ME.initials) + '</span><div><div style="font-size:22px;font-weight:800">' + esc(ME.name) + '</div><div class="meta" style="font-weight:700;color:var(--muted)">' + esc(S.profile.trade) + " · " + esc(ME.biz) + '</div><div style="margin-top:6px">' + pills(S.myRegions) + "</div></div></div><p style=\"margin:12px 0 0;font-weight:600\">" + esc(S.profile.bio) + '</p><div class="actions"><a class="btn btn-ghost btn-sm" href="#reviews">' + S.received.length + ' Google Reviews</a>' + (PHASE2 ? '<a class="btn btn-ghost btn-sm" href="#badges">' + S.vouchesGot.length + ' vouches</a>' : '') + '<button type="button" class="btn btn-ghost btn-sm" data-act="preview-profile">Preview public profile</button></div></div>' +
+      '<div class="card" style="margin-top:16px"><h3>Settings</h3>' + toggleRow("newMembers", "New members in my regions", "Alert me when someone new joins an area I work in.") + (PHASE2 ? toggleRow("recAlerts", "Recommendation alerts", "Tell me about new requests in my areas.") : "") + toggleRow("available", "Available for work", "Show “Available now” on your profile.") + '<div class="row"><div><strong>Plan</strong><p class="muted">BizPro · 2 free regions, extra areas as today.</p></div><a class="btn btn-ghost btn-sm" href="#subscription">Manage plan</a></div></div>',
+      '<a class="btn btn-primary btn-sm" href="#edit-profile">Edit profile</a>');
+  }
+  function toggleRow(k, t, d) { var on = !!S.settings[k]; return '<div class="row"><div><strong>' + t + '</strong><p class="muted">' + d + '</p></div><button type="button" class="toggle' + (on ? " on" : "") + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(t) + '" data-act="toggle" data-v="' + k + '"><i></i></button></div>'; }
+  function pageEditProfile() {
+    var p = S.profile, nm = ME.name.split(" ");
+    return acctShell("edit-profile", "Edit profile", "Changes are saved in this browser only (demo).",
+      '<form class="card" id="profForm" novalidate><div class="au-two"><label class="field"><span>First name</span><input id="pfFirst" value="' + esc(p.first || nm[0]) + '" autocomplete="given-name"></label><label class="field"><span>Last name</span><input id="pfLast" value="' + esc(p.last || nm.slice(1).join(" ")) + '" autocomplete="family-name"></label></div>' +
+      '<label class="field"><span>Business name</span><input id="pfBiz" value="' + esc(p.business || ME.biz) + '"></label>' +
+      '<div class="field auth-trade"><span>Trade or business type</span><input type="text" id="auTrade" autocomplete="off" placeholder="Choose your profession" value="' + esc(p.trade) + '"><div class="ac" id="auTradeList" hidden></div></div>' +
+      '<label class="field"><span>Short bio</span><textarea id="pfBio" rows="4" placeholder="e.g. I’m Sam, based in Joondalup. I’m on time and I explain everything clearly.">' + esc(p.bio) + '</textarea></label>' +
+      '<label class="field"><span>Phone <em class="opt">(optional)</em></span><input id="pfPhone" type="tel" placeholder="e.g. 0400 123 456" value="' + esc(p.phone) + '"></label>' +
+      '<p class="au-group">My areas</p><div class="au-submitted" style="margin:0 0 14px">' + esc((S.myRegions || []).join(", ") || "None chosen") + ' <a href="#my-regions">Change</a></div>' +
+      '<div class="actions"><button type="submit" class="btn btn-primary">Save changes</button><a class="btn btn-ghost" href="#account">Cancel</a></div></form>');
+  }
+  function pageRegions() {
+    if (!S.loc) S.loc = { country: "Australia", state: "Western Australia", regions: ["hills", "north"] };
+    AUTH_LOC = { country: S.loc.country, state: S.loc.state, regions: S.loc.regions.slice() };
+    var n = AUTH_LOC.regions.length;
+    return acctShell("my-regions", "My regions", "Pick the country, state and areas you work in. 2 areas are free on your plan.",
+      '<div class="card"><div id="auWhere">' + whereHTML() + '</div><p class="au-count" id="auCount">' + (n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region") + '</p><p class="note" id="regNote">' + regNote(n) + '</p><div class="actions"><a class="btn btn-primary" href="#directory">See members in my areas</a></div></div>');
+  }
+  function regNote(n) { return n > 2 ? (n - 2) + " extra area" + (n - 2 === 1 ? "" : "s") + " would follow your plan rates. Payments aren’t live on this test site." : "You’re using " + n + " of 2 free areas."; }
+  function pageNotifs() {
+    var list = visibleNotifs().map(function (n) { return '<div class="notif' + (n.read ? "" : " unread") + '"><div><div class="t">' + (n.read ? "" : '<span class="dot" aria-hidden="true"></span>') + esc(n.t) + '</div><div class="muted" style="font-size:13px">' + esc(n.w) + '</div></div><button type="button" class="btn btn-ghost btn-sm" data-act="notif" data-v="' + n.id + '">Open</button></div>'; }).join("");
+    return acctShell("notifications", "Notifications", "Alerts from your regions. Push notifications are not live on this test site.",
+      '<div class="card">' + list + "</div>", '<button type="button" class="btn btn-ghost btn-sm" data-act="notif-all">Mark all as read</button>');
+  }
+  function pageSettings() {
+    return acctShell("settings", "Settings", "Saved in this browser only (demo).",
+      '<div class="card">' + toggleRow("newMembers", "New members in my regions", "Alert me when someone new joins an area I work in.") + toggleRow("recAlerts", "Recommendation alerts", "Tell me about new requests in my areas.") + toggleRow("available", "Available for work", "Show “Available now” on your profile.") + toggleRow("emailDigest", "Weekly email summary", "A short email each Monday (not sent from this test site).") + toggleRow("notifReviews", "Google Review alerts", "Tell me when a buddy leaves or asks for a Google Review.") + toggleRow("notifMessages", "Message alerts", "Tell me about new messages.") + toggleRow("quiet", "Quiet hours", "Pause alerts overnight.") + '<div class="row qh"><div><strong>Quiet hours window</strong><p class="muted">Alerts wait until the end of this window.</p></div><div class="qh-sel"><label>From <select id="qhFrom">' + ["8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"].map(function (t) { return "<option" + (t === (S.settings.qhFrom || "9:00 pm") ? " selected" : "") + ">" + t + "</option>"; }).join("") + '</select></label><label>To <select id="qhTo">' + ["5:00 am", "6:00 am", "7:00 am", "8:00 am"].map(function (t) { return "<option" + (t === (S.settings.qhTo || "7:00 am") ? " selected" : "") + ">" + t + "</option>"; }).join("") + '</select></label></div></div><div class="row"><div><strong>Google Business Profile</strong><p class="muted">' + (S.settings.googleConnected ? "Connected (demo)" : "Not connected") + '</p></div><a class="btn btn-ghost btn-sm" href="#google-connect">' + (S.settings.googleConnected ? "Manage" : "Connect") + "</a></div>" + '<div class="row"><div><strong>Version</strong><p class="muted">' + BUILD + ' · test site · fictional demo data</p></div><a class="btn btn-ghost btn-sm" href="app.html?app=1">Phone version</a></div><div class="row"><div><strong>Reset demo</strong><p class="muted">Put the demo data back to how it started.</p></div><button type="button" class="btn btn-ghost btn-sm" data-act="reset-demo">Reset demo data</button></div><div class="row"><div><strong>Sign out</strong><p class="muted">Leave the demo account on this browser.</p></div><button type="button" class="btn btn-navy btn-sm" data-act="signout">Sign out</button></div></div>');
+  }
+  function pagePlan() {
+    return acctShell("subscription", "Plan and billing", "Payments are not live on this test site. Nothing is charged.",
+      '<div class="card"><div class="sec-title"><h2>BizPro</h2><span class="status ok">Active (demo)</span></div><dl class="kv"><dt>Price</dt><dd>$50/month, first month free</dd><dt>Regions</dt><dd>2 free · ' + S.myRegions.length + " in use</dd><dt>Next bill</dt><dd>Not live — demo only</dd></dl><div class=\"actions\"><button type=\"button\" class=\"btn btn-primary\" data-act=\"manage-plan\">Manage plan</button><a class=\"btn btn-ghost\" href=\"#my-regions\">Change regions</a></div></div>");
+  }
+  function pageIdeas() {
+    var ideas = S.ideas.map(function (t, i) { return '<div class="idea"><p>' + esc(t) + '</p><button type="button" class="btn btn-ghost btn-sm" data-act="idea-copy" data-v="' + i + '">Copy</button></div>'; }).join("");
+    return acctShell("review-ideas", "Review ideas", "Prompts to help you write a genuine Google Review in your own words.",
+      '<form class="card" id="ideaForm"><div class="cols-3" style="grid-template-columns:1fr 1fr auto;align-items:end"><label class="field" style="margin:0"><span>Their trade</span><select id="idTrade">' + TRADES.map(function (t) { return "<option>" + t + "</option>"; }).join("") + '</select></label><label class="field" style="margin:0"><span>Suburb</span><input id="idSub" value="Mundaring"></label><button type="submit" class="btn btn-primary">Get ideas</button></div>' + (ideas ? '<div style="margin-top:14px">' + ideas + "</div>" : '<p class="muted" style="margin-top:12px">Pick a trade and suburb, then get ideas.</p>') + '<p class="note">Ideas only — write about the real job, in your own words.</p></form>');
+  }
+  function pageAI() {
+    var msgs = S.ai.map(function (x) { return '<div class="msg' + (x.me ? " me" : "") + '">' + esc(x.t) + "</div>"; }).join("");
+    return acctShell("ai-assistant", "AI assistant", "Sample replies only — no AI keys are connected on this test site.<br><a class=\"btn btn-ghost btn-sm\" style=\"margin-top:8px\" href=\"#ai-voice\">Try the voice command demo</a>",
+      '<section class="card chat-panel" style="min-height:420px"><div class="msgs" id="aiMsgs">' + msgs + '</div><div class="chips" style="margin:0 0 10px"><button type="button" class="chip" data-act="ai-q" data-v="Write a Google Review request for Amelia">Google Review request</button>' + (PHASE2 ? '<button type="button" class="chip" data-act="ai-q" data-v="Write a Facebook recommendation for Jamie">Facebook recommendation</button>' : '') + '<button type="button" class="chip" data-act="ai-q" data-v="Improve my profile bio">Improve my bio</button></div><form class="composer" id="aiForm"><input id="aiIn" aria-label="Ask the assistant" placeholder="Ask the assistant"><button type="submit" class="btn btn-primary">Send</button></form></section>');
+  }
+  function pageFeatures() {
+    var list = S.features.slice().sort(function (a, b) { return b.votes - a.votes; }).map(function (f) { return '<div class="idea"><div><strong>' + esc(f.t) + '</strong><p class="muted">' + esc(f.d) + '</p></div><button type="button" class="btn btn-ghost btn-sm vote' + (f.mine ? " on" : "") + '" aria-pressed="' + f.mine + '" data-act="vote" data-v="' + f.id + '">▲ ' + f.votes + "</button></div>"; }).join("");
+    return acctShell("feature-board", "Feature board", "Vote for what we build next. Votes stay in this browser (demo).",
+      '<div class="card">' + list + '</div><form class="card" id="featForm" style="margin-top:16px"><label class="field"><span>Suggest a feature</span><input id="ftT" placeholder="Short title"></label><label class="field"><span>Details</span><textarea id="ftD" placeholder="What would it help you do?"></textarea></label><button type="submit" class="btn btn-primary">Add suggestion</button></form>');
+  }
+  function pageInvite() {
+    var link = "https://ratebuddies.com/invite/VC-DEMO";
+    return acctShell("invite", "Invite members", "Invite tradies you know and trust. Demo invite link — it isn’t live.",
+      '<div class="card"><label class="field"><span>Your invite link (demo)</span><input id="invLink" value="' + link + '" readonly></label><div class="actions"><button type="button" class="btn btn-primary" data-act="inv-copy">Copy link</button><button type="button" class="btn btn-ghost" data-act="inv-msg">Write an invite message</button></div><p class="note">Invites you send from the live app will show here.</p></div>');
+  }
+  /* ---------- help ---------- */
+  function helpShell(route, title, sub, inner) {
+    return pageHero(title, sub, "img/illust-banner-account.jpg") + crumb([["Home", "home"], ["Help", "faqs"], [title]]) + '<div class="view-wrap">' + inner + "</div>";
+  }
+  function pageHow() {
+    return helpShell("how-it-works", "How it works", "Three steps, the same as the app.", '<div class="cols-3">' + howSteps() + '</div><div class="actions" style="margin-top:20px"><a class="btn btn-fb" href="#signin">Sign in with Facebook</a><a class="btn btn-ghost" href="#directory">Find a tradie</a><a class="btn btn-ghost" href="#tutorials">Watch tutorials</a></div>');
+  }
+  var TUTS = [["Set up your profile", "Add your trade, bio and photo so members know who you are."], ["Choose your regions", "Pick up to 2 free regions where you work."], ["Swap Google Business Reviews", "Ask buddies you’ve worked with, and leave honest reviews back."], ["Answer Facebook requests", "Recommend people whose work you know. You post it yourself."], ["Earn badges", "Collect vouches and help others to earn badges."]];
+  function pageTutorials() {
+    return helpShell("tutorials", "Tutorials", "Short guides to every part of Rate Buddies.", '<div class="cols-3">' + TUTS.map(function (t, i) { return '<div class="card"><div class="rstep">Tutorial ' + (i + 1) + "</div><h3>" + t[0] + "</h3><p>" + t[1] + '</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="tut" data-v="' + i + '">Watch</button></div></div>'; }).join("") + "</div>");
+  }
+  var FAQS = [["Is this the live app?", "No. This is a test site with fictional demo data. Nothing you do here is sent to Facebook, Google or the live app."], ["Does Rate Buddies post to my Facebook?", "Never, unless you choose to post something yourself."], ["How many regions do I get?", "2 regions are free on your plan. Extra regions follow your plan rates."], ["What counts as a genuine Google Review?", "A review written in your own words about real work you’ve had done or seen."], ["How do I get a badge?", "Collect vouches from members, leave genuine Google Reviews and answer recommendation requests."]];
+  function pageFaqs() {
+    return helpShell("faqs", "FAQs", "Quick answers to common questions.", '<div class="faq">' + FAQS.map(function (f) { return "<details><summary>" + f[0] + "</summary><p>" + f[1] + "</p></details>"; }).join("") + '</div><div class="actions"><a class="btn btn-primary" href="#support">Still stuck? Contact support</a></div>');
+  }
+  function pageSupport() {
+    return helpShell("support", "Support", "Messages from this test site are not sent.", '<form class="card" id="supForm" style="max-width:720px"><label class="field"><span>Topic</span><select id="spTopic"><option>Account and sign-in</option><option>Google Reviews</option><option>Recommendations</option><option>Billing</option><option>Something else</option></select></label><label class="field"><span>Message</span><textarea id="spMsg" placeholder="How can we help?"></textarea></label><div class="actions"><button type="submit" class="btn btn-primary">Send message</button><a class="btn btn-ghost" href="#faqs">Read the FAQs</a></div></form>');
+  }
+  var COUNTRIES = ["Australia", "New Zealand", "Canada", "United Kingdom", "United States"];
+  var AUTH_LOC = { country: "", state: "", regions: [] };
+  function auStates() { return (window.TC_LOCATIONS && window.TC_LOCATIONS.states) || []; }
+  function worldStates(c) {
+    if (c === "Australia") return auStates().map(function (x) { return { name: x.name, abbrev: x.abbrev, regions: x.regions }; });
+    var w = window.RB_WORLD && window.RB_WORLD[c]; if (!w) return null;
+    return w.map(function (l) { var p = l.split("|"), rs = []; (p[1] || "").split(";").forEach(function (n) { if (n) rs.push({ id: n, name: n, type: "metro" }); }); (p[2] || "").split(";").forEach(function (n) { if (n) rs.push({ id: n, name: n, type: "regional" }); }); return { name: p[0], regions: rs }; });
+  }
+  var TERMS = { "Australia": ["State or territory", "Areas"], "New Zealand": ["Region", "Cities & districts"], "Canada": ["Province or territory", "Cities & regions"], "United Kingdom": ["Nation or region", "Counties & cities"], "United States": ["State", "Metro areas & regions"] };
+  function term(c, i) { return (TERMS[c] || ["Region", "Areas"])[i]; }
+  function regionNames() { var st = curState(); return AUTH_LOC.regions.map(function (id) { var r = st && st.regions.filter(function (x) { return x.id === id; })[0]; return r ? r.name : id; }); }
+  function curState() { var l = worldStates(AUTH_LOC.country) || []; return l.filter(function (x) { return x.name.toLowerCase() === (AUTH_LOC.state || "").toLowerCase(); })[0] || null; }
+  function acField(label, id, ph, val) { return '<div class="field auth-ac"><span>' + label + '</span><input type="text" id="' + id + '" data-ac="' + id + '" autocomplete="off" placeholder="' + ph + '" value="' + esc(val || "") + '"><div class="ac" id="' + id + 'List" hidden></div></div>'; }
+  function whereHTML() {
+    var L = AUTH_LOC, h = acField("Country", "auCountry", "Search your country", L.country), list = worldStates(L.country);
+    if (list) {
+      h += acField(term(L.country, 0), "auState", "Search and choose", L.state);
+      var st = curState();
+      if (st) {
+        h += '<div class="field"><span>Where do you work? (pick at least one)</span>';
+        [["metro", "Metro"], ["regional", "Regional"]].forEach(function (k) {
+          var ls = st.regions.filter(function (r) { return r.type === k[0]; }); if (!ls.length) return;
+          var all = ls.every(function (r) { return L.regions.indexOf(r.id) > -1; });
+          h += '<div class="au-kind"><div class="au-kind-h"><strong>' + k[1] + " (" + ls.length + ')</strong><button type="button" class="au-all' + (all ? " on" : "") + '" data-act="au-regall" data-v="' + k[0] + '">' + (all ? "Clear all" : "Select all") + '</button></div><div class="chips">' +
+            ls.map(function (r) { var on = L.regions.indexOf(r.id) > -1; return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-act="au-region" data-v="' + esc(r.id) + '">' + esc(r.name) + "</button>"; }).join("") + "</div></div>";
+        });
+        h += "</div>";
+      }
+    } else if (L.country.trim()) {
+      h += '<label class="field"><span>State, province or region</span><input type="text" id="auRegionText" autocomplete="address-level1" placeholder="e.g. Ontario, Gauteng"></label><label class="field"><span>Areas, cities or suburbs you work in</span><input type="text" id="auAreaText" placeholder="e.g. Toronto, Mississauga"></label><p class="au-hint">Area lists for ' + esc(L.country) + " are coming. For now, type where you work.</p>";
+    }
+    return h;
+  }
+  function whereRefresh(focusId) { var w = document.getElementById("auWhere"); if (!w) return; w.innerHTML = whereHTML(); if (parse().r === "my-regions") { S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() }; if (AUTH_LOC.regions.length) S.myRegions = regionNames(); save(); var rn = document.getElementById("regNote"); if (rn) rn.textContent = regNote(AUTH_LOC.regions.length); } var cn = document.getElementById("auCount"); if (cn) { var n = AUTH_LOC.regions.length; cn.textContent = n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region"; } if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } } }
+  function acItems(id, q) {
+    q = (q || "").toLowerCase().trim(); var src = [], out = [];
+    if (id === "auCountry") src = COUNTRIES;
+    else if (id === "auState") src = (worldStates(AUTH_LOC.country) || []).map(function (x) { return x.name + (x.abbrev ? " (" + x.abbrev + ")" : ""); });
+    else if (id === "auArea") { var st = curState(); src = st ? st.regions.map(function (r) { return r.name; }).filter(function (n) { return AUTH_LOC.regions.indexOf(n) < 0; }) : []; }
+    var pre = src.filter(function (n) { return n.toLowerCase().indexOf(q) === 0; }), mid = q ? src.filter(function (n) { return n.toLowerCase().indexOf(q) > 0; }) : [];
+    return pre.concat(mid).slice(0, id === "auArea" ? 80 : 14);
+  }
+  function acShow(id) {
+    var inp = document.getElementById(id), box = document.getElementById(id + "List"); if (!inp || !box) return;
+    var it = acItems(id, inp.value);
+    box.innerHTML = it.length ? it.map(function (n) { return '<button type="button" class="ac-item" data-act="au-ac" data-f="' + id + '" data-v="' + esc(n) + '">' + esc(n) + "</button>"; }).join("") : '<div class="ac-empty">No match' + (id === "auCountry" ? ". We cover Australia, New Zealand, Canada, the UK and the US." : ".") + "</div>";
+    box.hidden = false;
+  }
+  function acPick(id, v) {
+    var L = AUTH_LOC;
+    if (id === "auCountry") { L.country = v; L.state = ""; L.regions = []; whereRefresh(worldStates(v) ? "auState" : null); }
+    else if (id === "auState") { L.state = v.replace(/ \([A-Z]{2,3}\)$/, ""); L.regions = []; whereRefresh(L.country === "Australia" ? null : "auArea"); }
+    else if (id === "auArea") { if (L.regions.indexOf(v) < 0) L.regions.push(v); whereRefresh("auArea"); }
+  }
+  function tradeList() { return (window.TC_TRADES && window.TC_TRADES.length) ? window.TC_TRADES : TRADES; }
+  function tradeSuggest(q) {
+    q = (q || "").toLowerCase().trim(); var all = tradeList(), out = [], seen = {};
+    function add(label, value) { var k = value.toLowerCase(); if (seen[k] || out.length >= 8) return; seen[k] = 1; out.push({ label: label, value: value }); }
+    if (!q) { ["Plumber", "Electrician", "Hairdresser", "Barber", "Cafe", "Mechanic", "Cleaner", "Carpenter", "Painter", "Dentist", "Personal Trainer", "Restaurant"].forEach(function (n) { if (all.indexOf(n) > -1) add(n, n); }); return out; }
+    all.filter(function (t) { return t.toLowerCase().indexOf(q) === 0; }).forEach(function (t) { add(t, t); });
+    all.filter(function (t) { return t.toLowerCase().indexOf(q) > 0; }).forEach(function (t) { add(t, t); });
+    var al = window.TC_TRADE_ALIASES || {}; Object.keys(al).forEach(function (a) { if (a.toLowerCase().indexOf(q) > -1) add(a + " → " + al[a], al[a]); });
+    return out;
+  }
+  function tradeListShow() {
+    var inp = document.getElementById("auTrade"), box = document.getElementById("auTradeList"); if (!inp || !box) return;
+    var sg = tradeSuggest(inp.value);
+    box.innerHTML = (inp.value.trim() ? "" : '<div class="ac-group">Popular trades &amp; businesses</div>') + (sg.length ? sg.map(function (x) { return '<button type="button" class="ac-item" data-act="au-trade" data-v="' + esc(x.value) + '">' + esc(x.label) + "</button>"; }).join("") : '<div class="ac-empty">No match. You can still type your own and continue.</div>') + (inp.value.trim() ? "" : '<div class="ac-empty">Type to search all ' + tradeList().length + " trades and businesses</div>");
+    box.hidden = false;
+  }
+  var JN = { step: 1, method: "", otpSent: false, email: "", phone: "", first: "", last: "", business: "", trade: "", abn: "", bizPhone: "" };
+  function jnReset() { JN = { step: 1, method: "", otpSent: false, email: "", phone: "", first: "", last: "", business: "", trade: "", abn: "", bizPhone: "" }; AUTH_LOC = { country: "", state: "", regions: [] }; }
+  function jnSteps(n) { var bits = ""; for (var i = 1; i <= 3; i++) bits += "<span" + (i <= n ? ' class="on"' : "") + "></span>"; return '<div class="au-steps" aria-label="Step ' + n + ' of 3">' + bits + '</div><p class="au-steplab">Step ' + n + " of 3</p>"; }
+  var FB_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>';
+  function jnField(label, name, ph, val, extra) { return '<label class="field"><span>' + label + '</span><input type="' + ((extra && extra.type) || "text") + '" id="' + name + '" placeholder="' + ph + '" value="' + esc(val || "") + '"' + ((extra && extra.attrs) || "") + "></label>"; }
+  function authShell(title, sub, body, side) {
+    return '<div class="auth">' + side + '<div class="auth-card">' + (title ? "<h1>" + title + "</h1>" : "") + (sub ? '<p class="au-sub">' + sub + "</p>" : "") + body + '<p class="auth-note">Test site: nothing you type here is sent anywhere.</p></div></div>';
+  }
+  function authSide(title) { return '<aside class="auth-side"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><h2>' + title + '</h2><ul><li>Find local buddies</li><li>Refer business to each other</li><li>Swap Google Reviews</li><li>Boost your reputation</li></ul><p>Free to join · Built for Perth tradies</p></aside>'; }
+  function pageSignin(mode) {
+    if (S.signedIn) return '<div class="auth"><div class="auth-card"><h1>You’re signed in as ' + esc(ME.first) + '</h1><div class="auth-actions"><a class="btn btn-primary" href="#account">Go to my account</a><button type="button" class="btn btn-ghost" data-act="signout">Sign out</button></div></div></div>';
+    if (mode !== "join") {
+      return authShell("Welcome back", "Sign in to see members in your areas.",
+        '<form id="signinForm" novalidate>' + jnField("Email", "siEmail", "you@example.com", "", { type: "email", attrs: ' autocomplete="username"' }) + jnField("Password", "siPass", "Your password", "", { type: "password", attrs: ' autocomplete="current-password"' }) + '<button type="submit" class="btn btn-primary auth-submit">Sign in</button></form>' +
+        '<p class="au-hint2">Sign in with your Rate Buddies test account. On this test site any email and a password of 8 or more characters opens the demo account.</p><p class="auth-swap">New here? <a href="#join">Create an account</a></p>', authSide("Welcome back"));
+    }
+    var steps = JN.step === "pending" ? "" : jnSteps(JN.step), body = "", title = "Create account", sub = "";
+    if (JN.step === 1) {
+      if (JN.method === "email") {
+        title = "Continue with email"; sub = "Use your email and choose a password. We’ll use this email to sign you in.";
+        body = '<form id="joinEmail" novalidate>' + jnField("Email", "jnEmail", "you@example.com", JN.email, { type: "email", attrs: ' autocomplete="email"' }) + jnField("Password", "jnPass", "At least 8 characters", "", { type: "password", attrs: ' autocomplete="new-password"' }) + '<button type="submit" class="btn btn-primary auth-submit">Continue</button></form><button type="button" class="btn btn-ghost auth-google" data-act="jn-method" data-v="">Back to options</button>';
+      } else if (JN.method === "phone") {
+        title = "Continue with your phone"; sub = "We will send a one-time code. This is a prototype, no SMS is really sent.";
+        body = '<form id="joinPhone" novalidate>' + jnField("Phone number", "jnPhone", "Mobile number", JN.phone, { type: "tel", attrs: ' autocomplete="tel"' }) + (JN.otpSent ? jnField("One-time code", "jnOtp", "6-digit code", "", { attrs: ' inputmode="numeric"' }) + '<p class="au-hint2">Prototype code: 482913. Use this to continue.</p><button type="submit" class="btn btn-primary auth-submit">Verify and continue</button>' : '<button type="button" class="btn btn-primary auth-submit" data-act="jn-sendotp">Send code</button>') + '</form><button type="button" class="btn btn-ghost auth-google" data-act="jn-method" data-v="">Back to options</button>';
+      } else {
+        title = "Join the circle"; sub = "Start with Facebook, email or your phone number. First and last name come next, then your business and areas.";
+        body = '<button type="button" class="btn btn-fb auth-google" data-act="jn-fb">' + FB_SVG + ' Continue with Facebook</button><div class="auth-or"><span>or</span></div><button type="button" class="btn btn-primary auth-submit" data-act="jn-method" data-v="email">Continue with email</button><button type="button" class="btn btn-ghost auth-google" data-act="jn-method" data-v="phone" style="margin-top:10px">Continue with phone number</button>';
+      }
+      body += '<p class="auth-swap">Already have an account? <a href="#signin">Sign in</a></p>';
+    } else if (JN.step === 2) {
+      title = "Your details"; sub = (JN.fb ? "We have filled these from Facebook. You can change them." : "Use the name other members should see.") + " Then tell the circle about your business.";
+      body = '<form id="joinDetails" novalidate><div class="au-two">' + jnField("First name", "jnFirst", "First name", JN.first, { attrs: ' autocomplete="given-name"' }) + jnField("Last name", "jnLast", "Last name", JN.last, { attrs: ' autocomplete="family-name"' }) + '</div><p class="au-group">Business details</p>' +
+        jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
+        '<div class="field auth-trade"><span>Trade or business type</span><input type="text" id="auTrade" autocomplete="off" placeholder="Choose your profession" value="' + esc(JN.trade) + '"><div class="ac" id="auTradeList" hidden></div></div>' +
+        jnField('ABN <em class="opt">(optional, Australia)</em>', "jnAbn", "11-digit ABN", JN.abn, { attrs: ' inputmode="numeric"' }) +
+        jnField("Business phone", "jnBizPhone", "Mobile number", JN.bizPhone, { type: "tel", attrs: ' autocomplete="tel"' }) +
+        '<button type="submit" class="btn btn-primary auth-submit">Continue</button></form><button type="button" class="btn btn-ghost auth-google" data-act="jn-back">Back</button>';
+    } else if (JN.step === 3) {
+      title = "Choose your regions"; sub = "Pick the areas you really work in, then send your profile for approval.";
+      var n = AUTH_LOC.regions.length;
+      body = '<div id="auWhere">' + whereHTML() + '</div><p class="au-count" id="auCount">' + (n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region") + '</p><button type="button" class="btn btn-primary auth-submit" data-act="jn-send">Send for approval</button><p class="au-hint2">New members wait for a super admin to approve their profile before they appear in the circle. You can add a bio, links and more after you are approved.</p><button type="button" class="btn btn-ghost auth-google" data-act="jn-back">Back</button>';
+    } else {
+      title = "Thanks" + (JN.first ? ", " + esc(JN.first) : "") + ". We are reviewing your profile."; sub = "Your profile stays hidden until a Rate Buddies admin approves it. You will get a notification when you are in. This usually takes a day.";
+      body = '<div class="au-submitted"><strong>Submitted</strong><br>Name: ' + esc((JN.first + " " + JN.last).trim()) + "<br>Trade: " + esc(JN.trade || "To be added") + (JN.business ? "<br>Business: " + esc(JN.business) : "") + (JN.abn ? "<br>ABN: " + esc(JN.abn) : "") + "<br>Country: " + esc(AUTH_LOC.country) + "<br>State or region: " + esc(AUTH_LOC.state) + "<br>Areas: " + esc(regionNames().join(", ")) + '</div><button type="button" class="btn btn-primary auth-submit" data-act="jn-approve">Demo: simulate approval</button><p class="au-hint2">In the real app a super admin approves new members from the admin dashboard. This button is only here so you can try the next step.</p>';
+    }
+    return authShell(title, sub, steps + body, authSide("Join your local buddies"));
+  }
+  function pageComplete() {
+    if (!S.signedIn) return pageSignin("signin");
+    var p = S.profile;
+    return '<div class="auth"><aside class="auth-side"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><h2>You’re approved</h2><ul><li>Add a short bio</li><li>Link your Google Business Profile</li><li>Add your website</li></ul><p>You can do this later from Edit profile.</p></aside><div class="auth-card"><h1>Complete your profile</h1><p class="au-sub">Optional details help buddies trust you. You can skip all of this.</p>' +
+      '<form id="completeForm" novalidate><label class="field"><span>About your business</span><textarea id="cpBio" rows="4" placeholder="What do you do, and where?">' + esc(p.bio || "") + '</textarea></label><label class="field"><span>Business phone</span><input id="cpPhone" type="tel" value="' + esc(p.phone || "") + '" placeholder="Mobile number"></label><label class="field"><span>Website <em class="opt">(optional)</em></span><input id="cpWeb" type="url" placeholder="https://" value="' + esc(p.web || "") + '"></label><label class="field"><span>Google Business Profile link <em class="opt">(optional)</em></span><input id="cpGoogle" type="url" placeholder="https://g.page/your-business" value="' + esc(p.google || "") + '"></label>' +
+      '<button type="submit" class="btn btn-primary auth-submit">Save and continue</button></form><button type="button" class="btn btn-ghost auth-google" data-act="cp-skip">Skip for now</button></div></div>';
+  }
+  function pageGoogleConnect() {
+    if (!S.signedIn) return pageSignin("signin");
+    var on = !!S.settings.googleConnected;
+    return '<div class="auth auth-narrow"><div class="auth-card"><div class="gc-brand"><span class="gc-g">G</span><div><h1>' + (on ? "Google Business connected" : "Connect Google Business") + '</h1><p class="au-sub" style="margin:0">Rate Buddies is asking for access</p></div></div>' +
+      '<ul class="gc-list"><li>See your Google Business Profile name and link</li><li>Show your Google rating on your Rate Buddies profile</li><li>Never post, reply or change anything for you</li></ul><p class="au-hint2">Test site: this is a prototype consent screen. Nothing is sent to Google.</p>' +
+      (on ? '<button type="button" class="btn btn-ghost auth-submit" data-act="gc-off">Disconnect</button>' : '<button type="button" class="btn btn-primary auth-submit" data-act="gc-on">Allow</button>') + '<a class="btn btn-ghost auth-google" href="#reviews">' + (on ? "Back to Google Reviews" : "Cancel") + "</a></div></div>";
+  }
+  var VOICE_A = { "Who left me a Google review?": function () { return S.received.map(function (r) { return byId(r.from).name; }).join(" and ") + " left you a Google review recently."; }, "Any new swap requests?": function () { var n = S.requests.filter(function (r) { return r.status === "open"; }).length; return n + " swap request" + (n === 1 ? " is" : "s are") + " waiting for you."; }, "Read my latest messages": function () { var k = Object.keys(S.threads)[0], t = S.threads[k], l = t[t.length - 1]; return "Latest message: " + (l ? l.t : "none") + "."; }, "Any new members near me?": function () { return "Mei Chen, landscaper, joined in Hills and East two days ago."; }, "Remind me to review Jack tomorrow": function () { return "Okay. I will remind you tomorrow (demo only, no reminder is really set)."; } };
+  function pageAIVoice() {
+    if (!S.signedIn) return pageSignin("signin");
+    return acctShell("ai-assistant", "AI voice command", "A hands-free demo with sample answers. No microphone or AI is connected on this test site.",
+      '<div class="card voice"><button type="button" class="voice-mic" data-act="voice-listen" aria-label="Tap to talk"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p class="voice-state" id="voiceState">Tap the microphone, then pick something to ask</p><div class="chips voice-chips">' + Object.keys(VOICE_A).map(function (q) { return '<button type="button" class="chip" data-act="voice-ask" data-v="' + esc(q) + '">' + esc(q) + "</button>"; }).join("") + '</div><div class="voice-out" id="voiceOut" aria-live="polite"></div></div>');
+  }
+  function pageNotFound() {
+    return '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Page not found</h2><div class="actions"><a class="btn btn-primary" href="#home">Go home</a></div></div></div>';
+  }
+
+  /* ---------- router ---------- */
+  function parse() {
+    var h = (location.hash || "#home").slice(1);
+    var q = {}; var qi = h.indexOf("?");
+    if (qi > -1) { h.slice(qi + 1).split("&").forEach(function (kv) { var p = kv.split("="); q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ""); }); h = h.slice(0, qi); }
+    var parts = h.split("/");
+    return { r: parts[0] || "home", id: parts[1] || "", q: q };
+  }
+  var ROUTES = {
+    home: function () { return S.signedIn ? pageDashboard() : pageHome(); },
+    directory: function (p) { return pageDirectory(p.q); },
+    members: function (p) { return pageDirectory(p.q); },
+    member: function (p) { return pageMember(p.id); },
+    reviews: function () { return pageReviews("received"); },
+    "incoming-swap": function () { return pageReviews("swaps"); },
+    pending: function () { return pageReviews("pending"); },
+    recommendations: function () { if (RECF.show === "promo") RECF.show = "open"; return pageRecs(); },
+    "promo-queue": function () { return pageRecs("promo"); },
+    "rec-compose": function () { return pageRecCompose(); },
+    "fb-recommend": function (p) { return pageFbRecommend(p.id); },
+    badges: function () { return pageBadges(); },
+    messages: function (p) { return pageMessages(p.id); },
+    account: function () { return pageMe(); },
+    me: function () { return pageMe(); },
+    "edit-profile": function () { return pageEditProfile(); },
+    "my-regions": function () { return pageRegions(); },
+    notifications: function () { return pageNotifs(); },
+    settings: function () { return pageSettings(); },
+    subscription: function () { return pagePlan(); },
+    "review-ideas": function () { return pageIdeas(); },
+    "ai-assistant": function () { return pageAI(); },
+    "feature-board": function () { return pageFeatures(); },
+    invite: function () { return pageInvite(); },
+    "how-it-works": function () { return pageHow(); },
+    tutorials: function () { return pageTutorials(); },
+    faqs: function () { return pageFaqs(); },
+    help: function () { return pageFaqs(); },
+    support: function () { return pageSupport(); },
+    "complete-profile": function () { return pageComplete(); },
+    "google-connect": function () { return pageGoogleConnect(); },
+    "ai-voice": function () { return pageAIVoice(); },
+    signin: function () { return pageSignin("signin"); },
+    join: function () { return pageSignin("join"); }
+  };
+  window.RB_ROUTES = Object.keys(ROUTES);
+  var TITLES = { "complete-profile": "Complete your profile", "google-connect": "Connect Google Business", "ai-voice": "AI voice command", home: "Home", directory: "Find a tradie", member: "Tradie profile", reviews: "Google Reviews", recommendations: "Recommendations", badges: "Badges", messages: "Messages", account: "My profile", signin: "Sign in", join: "Join now" };
+  function render(keepScroll) {
+    var p = parse();
+    var fn = ROUTES[p.r] || pageNotFound;
+    var y = window.scrollY;
+    if (!PHASE2 && isPhase2Route(p.r)) fn = pagePhase2Parked;
+    document.getElementById("view").innerHTML = fn(p);
+    renderNav(p.r);
+    renderFoot(p.r);
+    if (p.r === "directory" || p.r === "members") fillDirectory();
+    noOrphans(document.getElementById("view"));
+    document.title = "Rate Buddies — " + (TITLES[p.r] || p.r.replace(/-/g, " ")) + " · " + VERSION + " test";
+    var ms = document.getElementById("msgs"); if (ms) ms.scrollTop = ms.scrollHeight;
+    if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", function () { closeModal(); if (parse().r === "join" && JN.step === "pending") jnReset(); render(false); });
+
+  /* ---------- actions ---------- */
+  function go(h) { if (location.hash === "#" + h) render(false); else location.hash = h; }
+  function rerender() { render(true); }
+  function newMember() {
+    var nm = (JN.first + " " + JN.last).trim() || "New Member", ini = initials(nm);
+    var names = regionNames();
+    S.me = { name: nm, first: JN.first || nm, trade: JN.trade, biz: JN.business, initials: ini };
+    Object.assign(ME, S.me);
+    S.profile = { bio: "", phone: JN.bizPhone || "", trade: JN.trade, first: JN.first, last: JN.last, business: JN.business };
+    S.myRegions = names.length ? names : [];
+    S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() };
+    S.received = []; S.requests = []; S.pending = []; S.vouchesGot = []; S.given = 0; S.friends = {}; S.pins = ["group"]; S.notifs = [];
+    S.threads = { group: [{ me: false, who: "Hills tradies", t: "Welcome " + ME.first + "! Say hi and tell us what you do.", w: "Today" }] };
+    S.settings = { swapOn: true, newMembers: true, recAlerts: true, available: true, emailDigest: false, bigText: false };
+    jnReset();
+  }
+  function demoSignIn() { S.signedIn = true; save(); toast(S.me ? "Welcome back, " + ME.first + "." : "Signed in to the demo account as Vishal."); var p = parse(); if (p.r === "signin" || p.r === "join") go("home"); else rerender(); }
+
+  document.addEventListener("click", function (e) {
+    var sc = e.target.closest && e.target.closest("[data-scroll]");
+    if (sc) { e.preventDefault(); var t = document.getElementById(sc.getAttribute("data-scroll")); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    var el = e.target.closest("[data-act]"); if (!el) return;
+    var a = el.getAttribute("data-act"), v = el.getAttribute("data-v");
+    if (a === "modal-bg") { if (e.target === el) closeModal(); return; }
+    if (a === "modal") { var cb = modalCb; if (v === "close") { closeModal(); return; } closeModal(); if (cb) cb(v); return; }
+    e.preventDefault();
+    switch (a) {
+      case "au-trade": document.getElementById("auTrade").value = v; document.getElementById("auTradeList").hidden = true; break;
+      case "jn-method": JN.method = v || ""; JN.otpSent = false; rerender(); break;
+      case "jn-back": JN.step = JN.step === 3 ? 2 : 1; rerender(); break;
+      case "jn-fb": modal("Facebook sign-in isn’t live yet", "<p>This test site doesn’t connect to Facebook, so nothing is sent to Facebook or the live app. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function (x) { if (x === "demo") { JN.fb = true; JN.first = JN.first || "Vishal"; JN.last = JN.last || "Chopra"; JN.step = 2; rerender(); } }); break;
+      case "jn-sendotp": var ph = document.getElementById("jnPhone").value.trim(); if (ph.replace(/\D/g, "").length < 8) { toast("Enter a valid phone number."); break; } JN.phone = ph; JN.otpSent = true; rerender(); break;
+      case "jn-send": if (COUNTRIES.indexOf(AUTH_LOC.country) < 0) { toast("Choose your country from the list."); break; } if (!curState()) { toast("Choose your " + term(AUTH_LOC.country, 0).toLowerCase() + "."); break; } if (!AUTH_LOC.regions.length) { toast("Select at least one region."); break; } JN.step = "pending"; rerender(); window.scrollTo(0, 0); toast("Thanks. Your profile is waiting for approval."); break;
+      case "jn-approve": newMember(); S.signedIn = true; save(); toast("Approved. Welcome to the circle."); go("complete-profile"); break;
+      case "au-ac": acPick(el.getAttribute("data-f"), v); break;
+      case "au-area-del": AUTH_LOC.regions = AUTH_LOC.regions.filter(function (n) { return n !== v; }); whereRefresh(); break;
+      case "au-region": var ix = AUTH_LOC.regions.indexOf(v); if (ix > -1) AUTH_LOC.regions.splice(ix, 1); else AUTH_LOC.regions.push(v); whereRefresh(); break;
+      case "au-regall": var stx = curState(); var ids = stx ? stx.regions.filter(function (r) { return v === "all" || r.type === v; }).map(function (r) { return r.id; }) : []; var allOn = ids.length && ids.every(function (id) { return AUTH_LOC.regions.indexOf(id) > -1; }); AUTH_LOC.regions = AUTH_LOC.regions.filter(function (id) { return ids.indexOf(id) < 0; }); if (!allOn) AUTH_LOC.regions = AUTH_LOC.regions.concat(ids); whereRefresh(); break;
+      case "demo-signin": demoSignIn(); break;
+      case "google-signin": modal("Google sign-in isn’t live yet", "<p>This test site doesn’t connect to Google, so nothing is sent anywhere. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function (v) { if (v === "demo") demoSignIn(); }); break;
+      case "fb-signin": modal("Facebook sign-in isn’t live yet", "<p>This test site doesn’t connect to Facebook, so nothing is sent to Facebook or the live app. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function () { demoSignIn(); }); break;
+      case "signout": S.signedIn = false; save(); toast("Signed out of the demo account."); go("home"); break;
+      case "dir-region": var i = DIR.regions.indexOf(v); if (i > -1) DIR.regions.splice(i, 1); else DIR.regions.push(v); el.classList.toggle("on"); el.setAttribute("aria-pressed", String(i === -1)); fillDirectory(); break;
+      case "dir-reset": DIR = { q: "", trade: "", regions: S.myRegions.slice(), sort: "reviews" }; toast("Filters reset to your regions."); go("directory"); break;
+      case "friend":
+        S.friends[v] = S.friends[v] === "sent" ? undefined : "sent"; save();
+        toast(S.friends[v] === "sent" ? "Friend request noted (demo). On the live site this opens their Facebook profile." : "Friend request undone.");
+        rerender(); break;
+      case "ask-review": askReview(v); break;
+      case "vouch": leaveVouch(v); break;
+      case "rev-tab": if (REVTAB === v) { toast("Already showing " + el.textContent.replace(/ \(\d+\)$/, "") + "."); break; } go({ received: "reviews", swaps: "incoming-swap", pending: "pending" }[v]); break;
+      case "leave-review":
+        var rq = S.requests.filter(function (r) { return r.id === v; })[0]; if (!rq) { go("review-ideas"); break; } var rm = byId(rq.from);
+        modal("Leave a Google Review for " + first(rm), "<p>On the live site this opens " + esc(rm.name) + "’s Google Business profile so you can write a genuine review about the real job. This test site doesn’t open Google.</p>", [["Cancel", "ghost", "close"], ["Mark as done", "primary", "done"]], function () { rq.status = "done"; S.given = (S.given == null ? 2 : S.given) + 1; save(); toast("Marked as done — thanks for reviewing " + first(rm) + "."); rerender(); });
+        break;
+      case "demo-reply": var dp = S.pending.filter(function (r) { return r.id === v; })[0], dm = byId(dp.to); dp.status = "replied"; dp.when = "Just now"; S.received.unshift({ from: dm.id, stars: 5, text: ME.first + " did a great job and was easy to deal with. Highly recommend.", when: "Just now" }); S.requests.unshift({ id: "rq" + Date.now(), from: dm.id, text: first(dm) + " left you a Google Review and would like one back.", status: "open" }); save(); toast(first(dm) + " left you a Google Review (demo)."); rerender(); break;
+      case "remind": var pd = S.pending.filter(function (r) { return r.id === v; })[0]; pd.status = "reminded"; pd.when = "Just now"; save(); toast("Reminder noted (demo) — nothing is sent from this test site."); rerender(); break;
+      case "rec-show": if (RECF.show === v) { toast("Already showing " + el.textContent + "."); break; } if (v === "promo") { go("promo-queue"); break; } RECF.show = v; if (parse().r !== "recommendations") go("recommendations"); else rerender(); break;
+      case "rec-area": if (RECF.area === v) { toast("Already showing " + el.textContent + "."); break; } RECF.area = v; rerender(); break;
+      case "rec-close": S.recs = S.recs.filter(function (r) { return r.id !== v; }); save(); toast("Request marked as filled."); rerender(); break;
+      case "promo-share": var pr = S.promo.filter(function (p) { return p.id === v; })[0]; copy(pr.text, "Post copied for Facebook"); pr.shared = true; save(); setTimeout(rerender, 50); break;
+      case "fbr-copy": copy(document.getElementById("fbrText").value, "Recommendation copied"); break;
+      case "fbr-open": modal("Open the Facebook group", "<p>On the live site this opens the original post in the Facebook group, where you paste and post your recommendation yourself. This test site doesn’t open Facebook.</p>", [["OK", "primary", "close"]]); break;
+      case "new-chat":
+        modal("New message", '<label class="field"><span>To</span><select id="ncWho">' + M.map(function (m) { return '<option value="' + m.id + '">' + esc(m.name) + "</option>"; }).join("") + "</select></label>", [["Cancel", "ghost", "close"], ["Start chat", "primary", "go"]], null);
+        modalCb = function () {}; var sel = document.getElementById("ncWho");
+        modalCb = (function (s) { return function () { go("messages/" + s.value); }; })(sel);
+        break;
+      case "react": var rp = v.split("|"), mm = S.threads[THREAD][+rp[0]]; mm.r = mm.r === rp[1] ? "" : rp[1]; save(); rerender(); break;
+      case "pin": var pi = S.pins.indexOf(v); if (pi > -1) S.pins.splice(pi, 1); else S.pins.push(v); save(); rerender(); break;
+      case "mention": var ci = document.getElementById("chatIn"); ci.value += (ci.value && !/\s$/.test(ci.value) ? " " : "") + "@" + v + " "; ci.focus(); break;
+      case "voice-note": toast("Voice notes record on a phone with the app. This test site can’t use your microphone."); break;
+      case "cp-skip": go("home"); break;
+      case "gc-on": S.settings.googleConnected = true; save(); toast("Google Business connected (demo)."); go("reviews"); break;
+      case "gc-off": S.settings.googleConnected = false; save(); toast("Google Business disconnected."); rerender(); break;
+      case "voice-listen": document.getElementById("voiceState").textContent = "Listening… (demo) pick a question below"; el.classList.add("on"); setTimeout(function () { el.classList.remove("on"); }, 1800); break;
+      case "voice-ask": document.getElementById("voiceState").textContent = "You said: “" + v + "”"; document.getElementById("voiceOut").innerHTML = "<p>" + esc(VOICE_A[v]()) + "</p>"; break;
+      case "dir-scope": DIR.regions = v === "all" ? REGIONS.slice() : S.myRegions.slice(); go("directory"); rerender(); break;
+      case "dir-ac": DIR.trade = v; DIR.q = ""; rerender(); break;
+      case "toggle": S.settings[v] = !S.settings[v]; save(); el.classList.toggle("on", S.settings[v]); el.setAttribute("aria-checked", String(S.settings[v])); toast((el.getAttribute("aria-label") || "Setting") + (S.settings[v] ? " on" : " off") + " (saved in this browser)."); break;
+      case "region": break;
+      case "notif": var n = S.notifs.filter(function (x) { return x.id === v; })[0]; n.read = true; save(); go(n.go); break;
+      case "notif-all": S.notifs.forEach(function (x) { x.read = true; }); save(); toast("All notifications marked as read."); rerender(); break;
+      case "reset-demo": var si = S.signedIn; S = clone(DEFAULT); S.signedIn = si; save(); DIR.regions = null; toast("Demo data reset."); rerender(); break;
+      case "manage-plan": modal("Payments aren’t live", "<p>This test site doesn’t take payments or open Stripe. On the live website you’ll start or manage your $50/month plan (first month free) and extra regions here.</p>", [["OK", "primary", "close"]]); break;
+      case "idea-copy": copy(S.ideas[+v], "Idea copied"); break;
+      case "ai-q": aiAsk(v); break;
+      case "vote": var f = S.features.filter(function (x) { return x.id === v; })[0]; f.mine = !f.mine; f.votes += f.mine ? 1 : -1; save(); toast(f.mine ? "Vote added." : "Vote removed."); rerender(); break;
+      case "inv-copy": copy(document.getElementById("invLink").value, "Invite link copied"); break;
+      case "inv-msg": modal("Invite message", '<label class="field"><span>Message</span><textarea id="invTxt">G’day! I’m using Rate Buddies to swap Google Business Reviews and recommendations with tradies I trust. Join me: https://ratebuddies.com/invite/VC-DEMO</textarea></label>', [["Close", "ghost", "close"], ["Copy message", "primary", "copy"]], function () {}); modalCb = function () { copy("G’day! I’m using Rate Buddies to swap Google Business Reviews and recommendations with tradies I trust. Join me: https://ratebuddies.com/invite/VC-DEMO", "Invite message copied"); }; break;
+      case "tut": modal(TUTS[+v][0], "<p>" + TUTS[+v][1] + "</p><p>Tutorial videos play in the app. This test site shows the written steps.</p>", [["Close", "ghost", "close"], ["Next tutorial", "primary", "next"]], function () { var nx = (+v + 1) % TUTS.length; document.querySelector('[data-act="tut"][data-v="' + nx + '"]').click(); }); break;
+      case "preview-profile": modal("Your public profile", '<div class="who" style="gap:14px"><span class="av av-lg">' + esc(ME.initials) + '</span><div><div style="font-size:20px;font-weight:800">' + esc(ME.name) + '</div><div class="muted">' + esc(S.profile.trade) + " · " + S.received.length + " Google Reviews</div></div></div><p style=\"margin-top:12px\">" + esc(S.profile.bio) + "</p>", [["Close", "primary", "close"]]); break;
+    }
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.id === "dirTrade") { DIR.trade = t.value; fillDirectory(); }
+    else if (t.id === "dirSort") { DIR.sort = t.value; fillDirectory(); }
+    else if (t.getAttribute("data-act") === "region") {
+      var r = t.getAttribute("data-v"), i = S.myRegions.indexOf(r);
+      if (t.checked && i === -1) S.myRegions.push(r); else if (!t.checked && i > -1) { if (S.myRegions.length === 1) { t.checked = true; toast("Keep at least one region."); return; } S.myRegions.splice(i, 1); }
+      save(); DIR.regions = null; toast("Regions saved: " + S.myRegions.join(", ") + "."); rerender();
+    } else if (t.id === "fbrWho") { document.getElementById("fbrText").value = fbText(byId(t.value)); }
+  });
+  document.addEventListener("input", function (e) { if (e.target.id === "dirQ") { DIR.q = e.target.value; fillDirectory(); var bx = document.getElementById("dirQList"), q = e.target.value.trim(); if (bx) { var sg = q ? tradeSuggest(q).slice(0, 6) : []; bx.innerHTML = sg.map(function (x) { return '<button type="button" class="ac-item" data-act="dir-ac" data-v="' + esc(x.value) + '">' + esc(x.label) + " <small>trade</small></button>"; }).join(""); bx.hidden = !sg.length; } } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.querySelector(".modal")) closeModal(); });
+  document.addEventListener("change", function (e) {
+    var t = e.target; if (t && (t.id === "qhFrom" || t.id === "qhTo")) { S.settings[t.id] = t.value; save(); toast("Quiet hours saved (demo)."); return; } if (!t || !t.getAttribute || !t.getAttribute("data-ac")) return; var id = t.id, v = t.value.trim();
+    if (id === "auCountry") { var m = COUNTRIES.filter(function (c) { return c.toLowerCase() === v.toLowerCase(); })[0]; var nc = m || v; if (nc !== AUTH_LOC.country) { AUTH_LOC.country = nc; AUTH_LOC.state = ""; AUTH_LOC.regions = []; setTimeout(function () { whereRefresh(worldStates(AUTH_LOC.country) ? "auState" : null); }, 250); } }
+    else if (id === "auState") { var sl = (worldStates(AUTH_LOC.country) || []).filter(function (x) { return x.name.toLowerCase() === v.toLowerCase() || (x.abbrev && x.abbrev.toLowerCase() === v.toLowerCase()); })[0]; if (sl && sl.name !== AUTH_LOC.state) { AUTH_LOC.state = sl.name; AUTH_LOC.regions = []; setTimeout(whereRefresh, 250); } }
+  });
+  document.addEventListener("input", function (e) { if (e.target && e.target.id === "auTrade") tradeListShow(); else if (e.target && e.target.getAttribute && e.target.getAttribute("data-ac")) acShow(e.target.id); });
+  document.addEventListener("focusin", function (e) { if (e.target && e.target.id === "auTrade") tradeListShow(); else if (e.target && e.target.getAttribute && e.target.getAttribute("data-ac")) acShow(e.target.id); });
+  document.addEventListener("click", function (e) { var b = document.getElementById("auTradeList"); if (b && !b.hidden && !(e.target.closest && e.target.closest(".auth-trade"))) b.hidden = true; if (!(e.target.closest && e.target.closest(".auth-ac"))) document.querySelectorAll(".auth-ac .ac").forEach(function (x) { x.hidden = true; }); });
+  document.addEventListener("submit", function (e) {
+    var f = e.target; e.preventDefault();
+    if (f.id === "signinForm") { var em = document.getElementById("siEmail").value.trim(), pw = document.getElementById("siPass").value; if (em.indexOf("@") < 1) { toast("Enter a valid email address."); return; } if (pw.length < 8) { toast("Use a password of 8 characters or more."); return; } demoSignIn(); }
+    else if (f.id === "joinEmail") { var e2 = document.getElementById("jnEmail").value.trim(), p2 = document.getElementById("jnPass").value; if (e2.indexOf("@") < 1) { toast("Enter a valid email address."); return; } if (p2.length < 8) { toast("Use a password of 8 characters or more."); return; } JN.email = e2; JN.step = 2; rerender(); window.scrollTo(0, 0); }
+    else if (f.id === "completeForm") { S.profile.bio = document.getElementById("cpBio").value.trim(); S.profile.phone = document.getElementById("cpPhone").value.trim(); S.profile.web = document.getElementById("cpWeb").value.trim(); S.profile.google = document.getElementById("cpGoogle").value.trim(); save(); toast("Profile saved in this browser."); go("home"); }
+    else if (f.id === "joinPhone") { if (document.getElementById("jnOtp").value.trim() !== "482913") { toast("That code doesn’t match. Use 482913."); return; } JN.step = 2; rerender(); window.scrollTo(0, 0); }
+    else if (f.id === "joinDetails") { JN.first = document.getElementById("jnFirst").value.trim(); JN.last = document.getElementById("jnLast").value.trim(); JN.business = document.getElementById("jnBiz").value.trim(); JN.trade = document.getElementById("auTrade").value.trim(); JN.abn = document.getElementById("jnAbn").value.trim(); JN.bizPhone = document.getElementById("jnBizPhone").value.trim(); if (!JN.first || !JN.last) { toast("Please add your first and last name."); return; } if (!JN.business) { toast("Please add your business name."); return; } if (!JN.trade) { toast("Please choose your trade or business type."); return; } JN.step = 3; rerender(); window.scrollTo(0, 0); }
+    else if (f.id === "heroSearch") { var tr = document.getElementById("qTrade").value, ar = document.getElementById("qArea").value; DIR.q = ""; go("directory?trade=" + encodeURIComponent(tr) + "&area=" + encodeURIComponent(ar)); }
+    else if (f.id === "chatForm") { var inp = document.getElementById("chatIn"); var txt = inp.value.trim(); if (!txt) { toast("Write a message first."); return; } S.threads[THREAD].push({ me: true, t: txt, w: "Just now" }); save(); var who = THREAD; rerender();
+      setTimeout(function () { if (!S.threads[who]) return; S.threads[who].push({ me: false, who: who === "group" ? "Omar" : "", t: "Thanks! (demo reply — messages stay on this test site)", w: "Just now" }); save(); if (parse().r === "messages") rerender(); }, 700); }
+    else if (f.id === "recForm") { var t = document.getElementById("rcTrade").value, a = document.getElementById("rcArea").value, d = document.getElementById("rcText").value.trim() || "Looking for a quote."; S.recs.unshift({ id: "m" + Date.now(), kind: "member", title: "You asked for a " + t.toLowerCase() + " · " + a, text: d, meta: "Your request · Just now", region: a, member: "jamie", mine: true }); save(); RECF.show = "mine"; RECF.area = "all"; toast("Request posted to members in " + a + " (demo)."); go("recommendations"); }
+    else if (f.id === "profForm") { S.profile.first = document.getElementById("pfFirst").value.trim(); S.profile.last = document.getElementById("pfLast").value.trim(); S.profile.business = document.getElementById("pfBiz").value.trim(); S.profile.trade = document.getElementById("auTrade").value.trim() || S.profile.trade; S.profile.bio = document.getElementById("pfBio").value; S.profile.phone = document.getElementById("pfPhone").value; save(); toast("Profile saved in this browser."); go("account"); }
+    else if (f.id === "ideaForm") { var it = document.getElementById("idTrade").value, sb = document.getElementById("idSub").value || "your suburb"; S.ideas = ["Mention what the " + it.toLowerCase() + " fixed at your place in " + sb + ".", "Say whether they turned up when they said they would.", "Note how they left the site — tidy, clean, careful.", "Would you book them again? Say why in a sentence."]; save(); rerender(); }
+    else if (f.id === "aiForm") { var q = document.getElementById("aiIn").value.trim(); if (!q) { toast("Type a question first."); return; } aiAsk(q); }
+    else if (f.id === "featForm") { var ft = document.getElementById("ftT").value.trim(); if (!ft) { toast("Add a short title first."); return; } S.features.push({ id: "f" + Date.now(), t: ft, d: document.getElementById("ftD").value.trim() || "New suggestion.", votes: 1, mine: true }); save(); toast("Thanks — suggestion added."); rerender(); }
+    else if (f.id === "supForm") { if (!document.getElementById("spMsg").value.trim()) { toast("Write a message first."); return; } f.reset(); toast("Demo only — not sent. On the live site this goes to Rate Buddies support."); }
+  });
+  function aiAsk(q) {
+    S.ai.push({ me: true, t: q });
+    var l = q.toLowerCase(), r;
+    if (l.indexOf("review") > -1) r = "Sample: “Hi Amelia, thanks again for the Mundaring job. If you’re happy with my work, would you leave a Google Business Review? I’m happy to do the same for you.”";
+    else if (l.indexOf("facebook") > -1 || l.indexOf("recommend") > -1) r = "Sample: “I can recommend Jamie Hale from Hale Pest Control — reliable, on time and tidy. 28 Google Reviews.”";
+    else if (l.indexOf("bio") > -1) r = "Sample: “Family-run pest control in the Hills and North. Termites, general pests and pre-purchase inspections. Same-week visits.”";
+    else r = "Sample reply: I can help with Google Review requests, Facebook recommendations and your bio. (No AI is connected on this test site.)";
+    S.ai.push({ me: false, t: r }); save(); rerender();
+  }
+  function askReview(id) {
+    var opts = M.map(function (m) { return '<option value="' + m.id + '"' + (m.id === id ? " selected" : "") + ">" + esc(m.name) + "</option>"; }).join("");
+    modal("Ask for a Google Review", '<label class="field"><span>Ask</span><select id="arWho">' + opts + '</select></label><label class="field"><span>Message</span><textarea id="arTxt">Hi! Thanks for working with me. If you’re happy with the job, would you leave a Google Business Review? Happy to swap and review your work too.</textarea></label><p>Only ask people you’ve really worked with. Nothing is sent from this test site.</p>', [["Cancel", "ghost", "close"], ["Send request", "primary", "send"]], null);
+    var who = document.getElementById("arWho");
+    modalCb = function () { var m = byId(who.value); S.pending.unshift({ id: "pd" + Date.now(), to: m.id, text: "Asked " + first(m) + " for a Google Business Review.", status: "waiting", when: "Just now" }); save(); toast("Request saved (demo) — " + first(m) + " would get it in the live app."); if (parse().r === "reviews" || parse().r === "pending" || parse().r === "incoming-swap") { REVTAB = "pending"; rerender(); } };
+  }
+  function leaveVouch(id) {
+    var opts = M.map(function (m) { return '<option value="' + m.id + '"' + (m.id === id ? " selected" : "") + ">" + esc(m.name) + "</option>"; }).join("");
+    modal("Leave a vouch", '<label class="field"><span>For</span><select id="vWho">' + opts + '</select></label><label class="field"><span>Why you vouch for them</span><textarea id="vTxt">Reliable and does good work.</textarea></label>', [["Cancel", "ghost", "close"], ["Leave vouch", "primary", "send"]], null);
+    var who = document.getElementById("vWho"), tx = document.getElementById("vTxt");
+    modalCb = function () { var m = byId(who.value); S.vouchesGave.unshift({ to: m.id, text: tx.value.trim() || "Happy to vouch." }); save(); toast("Vouch left for " + first(m) + " (demo)."); rerender(); };
+  }
+
+  renderFoot();
+  render(false);
+})();
