@@ -523,7 +523,7 @@
     return acctShell("edit-profile", "Edit profile", "Changes are saved in this browser only (demo).",
       '<form class="card" id="profForm" novalidate><div class="au-two"><label class="field"><span>First name</span><input id="pfFirst" value="' + esc(p.first || nm[0]) + '" autocomplete="given-name"></label><label class="field"><span>Last name</span><input id="pfLast" value="' + esc(p.last || nm.slice(1).join(" ")) + '" autocomplete="family-name"></label></div>' +
       '<label class="field"><span>Business name</span><input id="pfBiz" value="' + esc(p.business || ME.biz) + '"></label>' +
-      '<div class="field auth-trade"><span>Trade or business type</span><input type="text" id="auTrade" autocomplete="off" placeholder="Choose your profession" value="' + esc(p.trade) + '"><div class="ac" id="auTradeList" hidden></div></div>' +
+      '<label class="field auth-trade"><span>Trade or business type</span>' + tradeSelect(p.trade) + '</label>' +
       '<label class="field"><span>Short bio</span><textarea id="pfBio" rows="4" placeholder="e.g. I’m Sam, based in Joondalup. I’m on time and I explain everything clearly.">' + esc(p.bio) + '</textarea></label>' +
       '<label class="field"><span>Phone <em class="opt">(optional)</em></span><input id="pfPhone" type="tel" placeholder="e.g. 0400 123 456" value="' + esc(p.phone) + '"></label>' +
       '<p class="au-group">My areas</p><div class="au-submitted" style="margin:0 0 14px">' + esc((S.myRegions || []).join(", ") || "None chosen") + ' <a href="#my-regions">Change</a></div>' +
@@ -600,11 +600,26 @@
   function term(c, i) { return (TERMS[c] || ["Region", "Areas"])[i]; }
   function regionNames() { var st = curState(); return AUTH_LOC.regions.map(function (id) { var r = st && st.regions.filter(function (x) { return x.id === id; })[0]; return r ? r.name : id; }); }
   function curState() { var l = worldStates(AUTH_LOC.country) || []; return l.filter(function (x) { return x.name.toLowerCase() === (AUTH_LOC.state || "").toLowerCase(); })[0] || null; }
+  function selField(label, id, names, val) {
+    var found = !val || names.indexOf(val) > -1;
+    return '<label class="field"><span>' + label + '</span><select id="' + id + '" data-ac="' + id + '"><option value="">Select…</option>' + (found ? "" : '<option value="' + esc(val) + '" selected>' + esc(val) + "</option>") + names.map(function (n) { return '<option value="' + esc(n) + '"' + (n === val ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select></label>";
+  }
+  function tradeSelect(val) {
+    var groups = (window.TC_BUSINESS_CATEGORIES && window.TC_BUSINESS_CATEGORIES.groups) || [], all = tradeList(), seen = {}, h = '<select id="auTrade"><option value="">Select…</option>';
+    groups.forEach(function (g) {
+      var items = (g.items || []).map(function (i) { return i.name; }).filter(function (n) { return n && !seen[n] && (seen[n] = 1); }); if (!items.length) return;
+      h += '<optgroup label="' + esc(g.name) + '">' + items.map(function (n) { return '<option value="' + esc(n) + '"' + (n === val ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</optgroup>";
+    });
+    var rest = all.filter(function (n) { return !seen[n]; });
+    if (rest.length) h += '<optgroup label="Other">' + rest.map(function (n) { seen[n] = 1; return '<option value="' + esc(n) + '"' + (n === val ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</optgroup>";
+    if (val && !seen[val]) h += '<option value="' + esc(val) + '" selected>' + esc(val) + "</option>";
+    return h + "</select>";
+  }
   function acField(label, id, ph, val) { return '<div class="field auth-ac"><span>' + label + '</span><input type="text" id="' + id + '" data-ac="' + id + '" autocomplete="off" placeholder="' + ph + '" value="' + esc(val || "") + '"><div class="ac" id="' + id + 'List" hidden></div></div>'; }
   function whereHTML(mode) {
-    var L = AUTH_LOC, top = mode !== "areas", areas = mode !== "top", h = top ? acField("Country", "auCountry", "Search your country", L.country) : "", list = worldStates(L.country);
+    var L = AUTH_LOC, top = mode !== "areas", areas = mode !== "top", h = top ? selField("Country", "auCountry", COUNTRIES, L.country) : "", list = worldStates(L.country);
     if (list) {
-      if (top) h += acField(term(L.country, 0), "auState", "Search and choose", L.state);
+      if (top) h += selField(term(L.country, 0), "auState", list.map(function (x) { return x.name; }), L.state);
       var st = curState();
       if (areas && !st) h += '<p class="au-hint">Go back and choose your country and ' + esc(term(L.country, 0).toLowerCase()) + " first.</p>";
       if (areas && st) {
@@ -622,7 +637,7 @@
     }
     return h;
   }
-  function whereRefresh(focusId) { var w = document.getElementById("auWhere"); if (!w) return; w.innerHTML = whereHTML(w.getAttribute("data-mode") || undefined); if (parse().r === "my-regions") { S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() }; if (LIVE() && window.RBL && RBL.saveWhere) RBL.saveWhere(); if (AUTH_LOC.regions.length) S.myRegions = regionNames(); save(); var rn = document.getElementById("regNote"); if (rn) rn.textContent = regNote(AUTH_LOC.regions.length); } var cn = document.getElementById("auCount"); if (cn) { var n = AUTH_LOC.regions.length; cn.textContent = n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region"; } if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } } }
+  function whereRefresh(focusId) { var w = document.getElementById("auWhere"); if (!w) return; w.innerHTML = whereHTML(w.getAttribute("data-mode") || undefined); if (parse().r === "my-regions") { S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() }; if (LIVE() && window.RBL && RBL.saveWhere) RBL.saveWhere(); if (AUTH_LOC.regions.length) S.myRegions = regionNames(); save(); var rn = document.getElementById("regNote"); if (rn) rn.textContent = regNote(AUTH_LOC.regions.length); } var cn = document.getElementById("auCount"); if (cn) { var n = AUTH_LOC.regions.length; cn.textContent = n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region"; } if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e0) {} } } }
   function acItems(id, q) {
     q = (q || "").toLowerCase().trim(); var src = [], out = [];
     if (id === "auCountry") src = COUNTRIES;
@@ -693,7 +708,7 @@
       title = "Your details"; sub = (JN.fb ? "We have filled these from Facebook. You can change them." : "Use the name other members should see.") + " Then tell the circle about your business.";
       body = '<form id="joinDetails" novalidate><div class="au-two">' + jnField("First name", "jnFirst", "First name", JN.first, { attrs: ' autocomplete="given-name"' }) + jnField("Last name", "jnLast", "Last name", JN.last, { attrs: ' autocomplete="family-name"' }) + '</div><p class="au-group">Where you are</p><div id="auWhere" data-mode="top">' + whereHTML("top") + '</div>' + jnField("Suburb or town", "jnSuburb", "e.g. Joondalup", JN.suburb, { attrs: ' autocomplete="address-level2"' }) + '<p class="au-group">Business details</p>' +
         jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
-        '<div class="field auth-trade"><span>Trade or business type</span><input type="text" id="auTrade" autocomplete="off" placeholder="Choose your profession" value="' + esc(JN.trade) + '"><div class="ac" id="auTradeList" hidden></div></div>' +
+        '<label class="field auth-trade"><span>Trade or business type</span>' + tradeSelect(JN.trade) + '</label>' +
         jnField('ABN <em class="opt">(optional, Australia)</em>', "jnAbn", "11-digit ABN", JN.abn, { attrs: ' inputmode="numeric"' }) +
         jnField("Business phone", "jnBizPhone", "Mobile number", JN.bizPhone, { type: "tel", attrs: ' autocomplete="tel"' }) +
         '<button type="submit" class="btn btn-primary auth-submit">Continue</button></form><button type="button" class="btn btn-ghost auth-google" data-act="jn-back">Back</button>';
