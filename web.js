@@ -222,7 +222,7 @@
       ul("Find work", findWork) +
       ul("Your account", account) +
       ul("Tools", [["AI assistant", "ai-assistant"], ["Review ideas", "review-ideas"], ["Feature board", "feature-board"], ["Messages", "messages"], ["Invite members", "invite"]]) +
-      ul("Help", [["How it works", "how-it-works"], ["Tutorials", "tutorials"], ["FAQs", "faqs"], ["Support", "support"], ["Sign in with Facebook", "signin"], ["Phone version", "app.html?app=1"]]) +
+      ul("Help", [["How it works", "how-it-works"], ["Tutorials", "tutorials"], ["FAQs", "faqs"], ["Support", "support"], ["Privacy Policy", "privacy"], ["Terms of Use", "terms"], ["Phone version", "app.html?app=1"]]) +
       '</div><div class="legal"><span>Rate Buddies · ' + VERSION + ' · Test site · Fictional demo data · Not the live app</span><span>Computers (1024px and up) get this website; phones get the app layout. Illustrations are generated graphics.</span></div></div>';
   }
 
@@ -544,7 +544,7 @@
   }
   function pageSettings() {
     return acctShell("settings", "Settings", "Saved in this browser only (demo).",
-      '<div class="card">' + toggleRow("newMembers", "New members in my regions", "Alert me when someone new joins an area I work in.") + toggleRow("recAlerts", "Recommendation alerts", "Tell me about new requests in my areas.") + toggleRow("available", "Available for work", "Show “Available now” on your profile.") + toggleRow("emailDigest", "Weekly email summary", "A short email each Monday (not sent from this test site).") + toggleRow("notifReviews", "Google Review alerts", "Tell me when a buddy leaves or asks for a Google Review.") + toggleRow("notifMessages", "Message alerts", "Tell me about new messages.") + toggleRow("quiet", "Quiet hours", "Pause alerts overnight.") + '<div class="row qh"><div><strong>Quiet hours window</strong><p class="muted">Alerts wait until the end of this window.</p></div><div class="qh-sel"><label>From <select id="qhFrom">' + ["8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"].map(function (t) { return "<option" + (t === (S.settings.qhFrom || "9:00 pm") ? " selected" : "") + ">" + t + "</option>"; }).join("") + '</select></label><label>To <select id="qhTo">' + ["5:00 am", "6:00 am", "7:00 am", "8:00 am"].map(function (t) { return "<option" + (t === (S.settings.qhTo || "7:00 am") ? " selected" : "") + ">" + t + "</option>"; }).join("") + '</select></label></div></div><div class="row"><div><strong>Google Business Profile</strong><p class="muted">' + (S.settings.googleConnected ? "Connected (demo)" : "Not connected") + '</p></div><a class="btn btn-ghost btn-sm" href="#google-connect">' + (S.settings.googleConnected ? "Manage" : "Connect") + "</a></div>" + '<div class="row"><div><strong>Version</strong><p class="muted">' + BUILD + ' · test site · fictional demo data</p></div><a class="btn btn-ghost btn-sm" href="app.html?app=1">Phone version</a></div><div class="row"><div><strong>Reset demo</strong><p class="muted">Put the demo data back to how it started.</p></div><button type="button" class="btn btn-ghost btn-sm" data-act="reset-demo">Reset demo data</button></div><div class="row"><div><strong>Sign out</strong><p class="muted">Leave the demo account on this browser.</p></div><button type="button" class="btn btn-navy btn-sm" data-act="signout">Sign out</button></div></div>');
+      '<div class="card">' + toggleRow("newMembers", "New members in my regions", "Alert me when someone new joins an area I work in.") + toggleRow("recAlerts", "Recommendation alerts", "Tell me about new requests in my areas.") + toggleRow("available", "Available for work", "Show “Available now” on your profile.") + (LIVE() ? '<div class="row"><div><strong>Password</strong><p class="muted">Change the password you sign in with.</p></div><a class="btn btn-ghost btn-sm" href="#change-password">Change password</a></div><div class="row"><div><strong>Delete my account</strong><p class="muted">Ask us to remove your account and data.</p></div><button type="button" class="btn btn-ghost btn-sm" data-act="delete-account">Delete account</button></div>' : "") + toggleRow("emailDigest", "Weekly email summary", "A short email each Monday (not sent from this test site).") + toggleRow("notifReviews", "Google Review alerts", "Tell me when a buddy leaves or asks for a Google Review.") + toggleRow("notifMessages", "Message alerts", "Tell me about new messages.") + toggleRow("quiet", "Quiet hours", "Pause alerts overnight.") + '<div class="row qh"><div><strong>Quiet hours window</strong><p class="muted">Alerts wait until the end of this window.</p></div><div class="qh-sel"><label>From <select id="qhFrom">' + ["8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"].map(function (t) { return "<option" + (t === (S.settings.qhFrom || "9:00 pm") ? " selected" : "") + ">" + t + "</option>"; }).join("") + '</select></label><label>To <select id="qhTo">' + ["5:00 am", "6:00 am", "7:00 am", "8:00 am"].map(function (t) { return "<option" + (t === (S.settings.qhTo || "7:00 am") ? " selected" : "") + ">" + t + "</option>"; }).join("") + '</select></label></div></div><div class="row"><div><strong>Google Business Profile</strong><p class="muted">' + (S.settings.googleConnected ? "Connected (demo)" : "Not connected") + '</p></div><a class="btn btn-ghost btn-sm" href="#google-connect">' + (S.settings.googleConnected ? "Manage" : "Connect") + "</a></div>" + '<div class="row"><div><strong>Version</strong><p class="muted">' + BUILD + ' · test site · fictional demo data</p></div><a class="btn btn-ghost btn-sm" href="app.html?app=1">Phone version</a></div><div class="row"><div><strong>Reset demo</strong><p class="muted">Put the demo data back to how it started.</p></div><button type="button" class="btn btn-ghost btn-sm" data-act="reset-demo">Reset demo data</button></div><div class="row"><div><strong>Sign out</strong><p class="muted">Leave the demo account on this browser.</p></div><button type="button" class="btn btn-navy btn-sm" data-act="signout">Sign out</button></div></div>');
   }
   function pagePlan() {
     return acctShell("subscription", "Plan and billing", "Payments are not live on this test site. Nothing is charged.",
@@ -672,7 +672,7 @@
     if (S.signedIn) return '<div class="auth"><div class="auth-card"><h1>You’re signed in as ' + esc(ME.first) + '</h1><div class="auth-actions"><a class="btn btn-primary" href="#account">Go to my account</a><button type="button" class="btn btn-ghost" data-act="signout">Sign out</button></div></div></div>';
     if (mode !== "join") {
       return authShell("Welcome back", "Sign in to see members in your areas.",
-        '<form id="signinForm" novalidate>' + jnField("Email", "siEmail", "you@example.com", "", { type: "email", attrs: ' autocomplete="username"' }) + jnField("Password", "siPass", "Your password", "", { type: "password", attrs: ' autocomplete="current-password"' }) + '<button type="submit" class="btn btn-primary auth-submit">Sign in</button></form>' +
+        '<form id="signinForm" novalidate>' + jnField("Email", "siEmail", "you@example.com", "", { type: "email", attrs: ' autocomplete="username"' }) + jnField("Password", "siPass", "Your password", "", { type: "password", attrs: ' autocomplete="current-password"' }) + '<p class="auth-swap" style="margin:-4px 0 12px;text-align:right"><a href="#forgot">Forgot password?</a></p><button type="submit" class="btn btn-primary auth-submit">Sign in</button></form>' +
         '<p class="au-hint2">' + (LIVE() ? "Sign in with the email and password you joined with. New members can sign in once they are approved." : "Sign in with your Rate Buddies test account. On this test site any email and a password of 8 or more characters opens the demo account.") + '</p><p class="auth-swap">New here? <a href="#join">Create an account</a></p>', authSide("Welcome back"));
     }
     var steps = JN.step === "pending" ? "" : jnSteps(JN.step), body = "", title = "Create account", sub = "";
@@ -726,6 +726,44 @@
     return acctShell("ai-assistant", "AI voice command", "A hands-free demo with sample answers. No microphone or AI is connected on this test site.",
       '<div class="card voice"><button type="button" class="voice-mic" data-act="voice-listen" aria-label="Tap to talk"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p class="voice-state" id="voiceState">Tap the microphone, then pick something to ask</p><div class="chips voice-chips">' + Object.keys(VOICE_A).map(function (q) { return '<button type="button" class="chip" data-act="voice-ask" data-v="' + esc(q) + '">' + esc(q) + "</button>"; }).join("") + '</div><div class="voice-out" id="voiceOut" aria-live="polite"></div></div>');
   }
+  function pageForgot() {
+    return authShell("Forgot your password?", "Enter your email and we’ll send you a link to choose a new one.",
+      '<form id="forgotForm" novalidate>' + jnField("Email", "fgEmail", "you@example.com", "", { type: "email", attrs: ' autocomplete="username"' }) + '<button type="submit" class="btn btn-primary auth-submit">Send reset link</button></form>' +
+      '<p class="au-hint2">The link works once and expires after a short time. Check your spam folder if it doesn’t arrive.</p><p class="auth-swap">Remembered it? <a href="#signin">Sign in</a></p>', authSide("Reset your password"));
+  }
+  function pageReset() {
+    return authShell("Choose a new password", "Use at least 8 characters.",
+      '<form id="resetForm" novalidate>' + jnField("New password", "rsPass", "At least 8 characters", "", { type: "password", attrs: ' autocomplete="new-password"' }) + jnField("Confirm new password", "rsPass2", "Type it again", "", { type: "password", attrs: ' autocomplete="new-password"' }) + '<button type="submit" class="btn btn-primary auth-submit">Save new password</button></form>' +
+      '<p class="auth-swap"><a href="#signin">Back to sign in</a></p>', authSide("Reset your password"));
+  }
+  function pageChangePassword() {
+    if (!S.signedIn) return pageSignin("signin");
+    return acctShell("settings", "Change password", "Choose a new password for your account.",
+      '<form class="card" id="changePwForm" novalidate style="max-width:520px">' + jnField("New password", "cpPass", "At least 8 characters", "", { type: "password", attrs: ' autocomplete="new-password"' }) + jnField("Confirm new password", "cpPass2", "Type it again", "", { type: "password", attrs: ' autocomplete="new-password"' }) + '<div class="actions"><button type="submit" class="btn btn-primary">Save new password</button><a class="btn btn-ghost" href="#settings">Cancel</a></div></form>');
+  }
+  function legalShell(title, updated, inner) {
+    return '<div class="ph"><div class="wrap"><h1>' + title + '</h1><p>Last updated ' + updated + '</p></div></div><div class="view-wrap"><div class="card legal-doc">' + inner + '<p class="muted" style="margin-top:18px;font-size:13px">This is a plain-English draft for the beta. It will be reviewed by a lawyer before the full launch.</p></div></div>';
+  }
+  function pagePrivacy() {
+    return legalShell("Privacy Policy", "15 December 2026",
+      "<h2>What Rate Buddies is</h2><p>Rate Buddies is a members’ circle where local businesses swap genuine Google Reviews and refer work to each other.</p>" +
+      "<h2>What we collect</h2><ul><li>Your name, business name, trade, email address and phone number.</li><li>The areas you work in, and an optional bio, website and Google Business Profile link.</li><li>Your messages to other members and to support.</li><li>Review-swap activity (who asked whom, and whether it was done).</li></ul>" +
+      "<h2>Who can see it</h2><p>Approved members can see your name, business, trade, areas and bio. Your email address is not shown to other members. Messages are visible only to the people in the conversation and to Rate Buddies admins who look after the service.</p>" +
+      "<h2>How we use it</h2><p>To run your account, show you members in your areas, handle review swaps and messages, keep the service safe and contact you about your account. We do not sell your information.</p>" +
+      "<h2>Where it is stored</h2><p>Your details are stored with our hosting provider, Supabase, in the Asia-Pacific (Sydney) region. We only keep a sign-in on your device so you stay signed in; we do not use advertising cookies.</p>" +
+      "<h2>Your choices</h2><p>You can edit your profile any time. To delete your account and data, use Settings, then Delete my account, or message support and we will remove it.</p>" +
+      "<h2>Contact</h2><p>Questions about privacy: use the <a href=\"#support\">Support</a> page.</p>");
+  }
+  function pageTerms() {
+    return legalShell("Terms of Use", "15 December 2026",
+      "<h2>Using Rate Buddies</h2><p>Rate Buddies is for real local businesses. New members are approved before they appear to others. You must give true information about yourself and your business.</p>" +
+      "<h2>Genuine reviews only</h2><ul><li>Only review a business you have actually dealt with.</li><li>Never write a review you have not earned, and never pay or reward anyone for a review.</li><li>You are never required to leave a review. Say what really happened.</li><li>Follow Google’s review rules. We may remove members who break them.</li></ul>" +
+      "<h2>Be respectful</h2><p>No spam, harassment, false claims or misuse of other members’ details. We can suspend or remove accounts that break these terms.</p>" +
+      "<h2>The service</h2><p>Rate Buddies is provided as is during the beta. Features may change. Payments are not switched on yet; prices will be shown clearly before you pay.</p>" +
+      "<h2>Your content</h2><p>You keep ownership of what you post. You allow us to show it to other members so the service works.</p>" +
+      "<h2>Leaving</h2><p>You can delete your account at any time from Settings.</p>" +
+      "<h2>Contact</h2><p>Use the <a href=\"#support\">Support</a> page.</p>");
+  }
   function pageNotFound() {
     return '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Page not found</h2><div class="actions"><a class="btn btn-primary" href="#home">Go home</a></div></div></div>';
   }
@@ -771,11 +809,16 @@
     "complete-profile": function () { return pageComplete(); },
     "google-connect": function () { return pageGoogleConnect(); },
     "ai-voice": function () { return pageAIVoice(); },
+    forgot: function () { return pageForgot(); },
+    reset: function () { return pageReset(); },
+    "change-password": function () { return pageChangePassword(); },
+    privacy: function () { return pagePrivacy(); },
+    terms: function () { return pageTerms(); },
     signin: function () { return pageSignin("signin"); },
     join: function () { return pageSignin("join"); }
   };
   window.RB_ROUTES = Object.keys(ROUTES);
-  var TITLES = { "complete-profile": "Complete your profile", "google-connect": "Connect Google Business", "ai-voice": "AI voice command", home: "Home", directory: "Find a tradie", member: "Tradie profile", reviews: "Google Reviews", recommendations: "Recommendations", badges: "Badges", messages: "Messages", account: "My profile", signin: "Sign in", join: "Sign up" };
+  var TITLES = { forgot: "Forgot password", reset: "New password", "change-password": "Change password", privacy: "Privacy Policy", terms: "Terms of Use", "complete-profile": "Complete your profile", "google-connect": "Connect Google Business", "ai-voice": "AI voice command", home: "Home", directory: "Find a tradie", member: "Tradie profile", reviews: "Google Reviews", recommendations: "Recommendations", badges: "Badges", messages: "Messages", account: "My profile", signin: "Sign in", join: "Sign up" };
   function render(keepScroll) {
     var p = parse();
     var fn = ROUTES[p.r] || pageNotFound;
@@ -866,6 +909,7 @@
       case "pin": var pi = S.pins.indexOf(v); if (pi > -1) S.pins.splice(pi, 1); else S.pins.push(v); save(); rerender(); break;
       case "mention": var ci = document.getElementById("chatIn"); ci.value += (ci.value && !/\s$/.test(ci.value) ? " " : "") + "@" + v + " "; ci.focus(); break;
       case "voice-note": toast("Voice notes record on a phone with the app. This test site can’t use your microphone."); break;
+      case "delete-account": modal("Delete your account?", "<p>This sends a request to remove your profile, messages and review history. We will confirm in your Messages. This can’t be undone once done.</p>", [["Cancel", "ghost", "close"], ["Send delete request", "primary", "done"]], function () { RBL.support("Account", "Please delete my account and all my data.").then(function (ok) { if (ok) toast("Delete request sent. We’ll confirm in your Messages."); }); }); break;
       case "cp-skip": go("home"); break;
       case "gc-on": S.settings.googleConnected = true; save(); toast("Google Business connected (demo)."); go("reviews"); break;
       case "gc-off": S.settings.googleConnected = false; save(); toast("Google Business disconnected."); rerender(); break;
@@ -910,6 +954,8 @@
   document.addEventListener("click", function (e) { var b = document.getElementById("auTradeList"); if (b && !b.hidden && !(e.target.closest && e.target.closest(".auth-trade"))) b.hidden = true; if (!(e.target.closest && e.target.closest(".auth-ac"))) document.querySelectorAll(".auth-ac .ac").forEach(function (x) { x.hidden = true; }); });
   document.addEventListener("submit", function (e) {
     var f = e.target; e.preventDefault();
+    if (f.id === "forgotForm") { var fe = document.getElementById("fgEmail").value.trim(); if (fe.indexOf("@") < 1) { toast("Enter a valid email address."); return; } if (LIVE()) { RBL.forgot(fe); } else { toast("Demo only: no email is sent from the demo version."); } return; }
+    if (f.id === "resetForm" || f.id === "changePwForm") { var a1 = document.getElementById(f.id === "resetForm" ? "rsPass" : "cpPass").value, a2 = document.getElementById(f.id === "resetForm" ? "rsPass2" : "cpPass2").value; if (a1.length < 8) { toast("Use a password of 8 characters or more."); return; } if (a1 !== a2) { toast("The two passwords don’t match."); return; } if (LIVE()) { RBL.setPassword(a1, f.id === "resetForm"); } else { toast("Demo only: no password is changed in the demo version."); } return; }
     if (f.id === "signinForm") { var em = document.getElementById("siEmail").value.trim(), pw = document.getElementById("siPass").value; if (em.indexOf("@") < 1) { toast("Enter a valid email address."); return; } if (pw.length < 8) { toast("Use a password of 8 characters or more."); return; } if (LIVE()) { RBL.login(em, pw); return; } demoSignIn(); }
     else if (f.id === "joinEmail") { var e2 = document.getElementById("jnEmail").value.trim(), p2 = document.getElementById("jnPass").value; if (e2.indexOf("@") < 1) { toast("Enter a valid email address."); return; } if (p2.length < 8) { toast("Use a password of 8 characters or more."); return; } JN.email = e2; JN.password = p2; JN.step = 2; rerender(); window.scrollTo(0, 0); }
     else if (f.id === "completeForm") { S.profile.bio = document.getElementById("cpBio").value.trim(); S.profile.phone = document.getElementById("cpPhone").value.trim(); S.profile.web = document.getElementById("cpWeb").value.trim(); S.profile.google = document.getElementById("cpGoogle").value.trim(); if (LIVE()) { RBL.saveProfile({ bio: S.profile.bio, phone: S.profile.phone, google: S.profile.google }).then(function () { toast("Profile saved."); go("home"); }); return; } save(); toast("Profile saved in this browser."); go("home"); }
@@ -923,7 +969,7 @@
     else if (f.id === "ideaForm") { var it = document.getElementById("idTrade").value, sb = document.getElementById("idSub").value || "your suburb"; S.ideas = ["Mention what the " + it.toLowerCase() + " fixed at your place in " + sb + ".", "Say whether they turned up when they said they would.", "Note how they left the site — tidy, clean, careful.", "Would you book them again? Say why in a sentence."]; save(); rerender(); }
     else if (f.id === "aiForm") { var q = document.getElementById("aiIn").value.trim(); if (!q) { toast("Type a question first."); return; } aiAsk(q); }
     else if (f.id === "featForm") { var ft = document.getElementById("ftT").value.trim(); if (!ft) { toast("Add a short title first."); return; } S.features.push({ id: "f" + Date.now(), t: ft, d: document.getElementById("ftD").value.trim() || "New suggestion.", votes: 1, mine: true }); save(); toast("Thanks — suggestion added."); rerender(); }
-    else if (f.id === "supForm") { if (!document.getElementById("spMsg").value.trim()) { toast("Write a message first."); return; } f.reset(); toast("Demo only — not sent. On the live site this goes to Rate Buddies support."); }
+    else if (f.id === "supForm") { if (!document.getElementById("spMsg").value.trim()) { toast("Write a message first."); return; } if (LIVE()) { if (!S.signedIn) { toast("Please sign in to message support."); go("signin"); return; } RBL.support(document.getElementById("spTopic").value, document.getElementById("spMsg").value.trim()).then(function (ok) { if (ok) { f.reset(); toast("Message sent. We’ll reply in your Messages."); } }); return; } f.reset(); toast("Demo only — not sent. On the live site this goes to Rate Buddies support."); }
   });
   function aiAsk(q) {
     S.ai.push({ me: true, t: q });

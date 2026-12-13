@@ -2,3 +2,4 @@
 *.pre-*
 .DS_Store
 *.old-project
+*.pre-standard

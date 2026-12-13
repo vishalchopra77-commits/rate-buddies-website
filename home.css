@@ -405,3 +405,6 @@ main#view .side{border-radius:18px}
 @media (max-width:640px){#dirGrid{grid-template-columns:1fr !important}}
 .showpw{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:600;color:#4a587a;cursor:pointer}
 .showpw input{width:auto;margin:0}
+.legal-doc{max-width:760px;line-height:1.7}
+.legal-doc h2{font-size:19px;margin:22px 0 6px}
+.legal-doc ul{padding-left:22px}

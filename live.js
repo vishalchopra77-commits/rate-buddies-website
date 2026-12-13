@@ -6,6 +6,9 @@
   var RBL = window.RBL = { live: false };
   if (!cfg || !window.supabase || demo) return;
   RBL.live = true;
+  (function () { var h = location.hash || "";
+    if (/type=recovery/.test(h) && /access_token=/.test(h)) { var p = new URLSearchParams(h.replace(/^#/, "")); RBL.rec = { a: p.get("access_token"), r: p.get("refresh_token") }; history.replaceState(null, "", location.pathname + location.search + "#reset"); }
+    else if (/error_code=/.test(h)) { var e = new URLSearchParams(h.replace(/^#/, "")); RBL.recErr = e.get("error_description") || "That link has expired."; history.replaceState(null, "", location.pathname + location.search + "#forgot"); } })();
   var db = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
   RBL.db = db;
   var W = function () { return window.RBW; };
@@ -93,6 +96,31 @@
       if (r.error) w.toast(r.error.message);
     } catch (e) { w.toast("Could not reach Google sign-up. Please sign up with email."); }
   };
+  RBL.forgot = async function (email) {
+    var w = W();
+    var r = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if (r.error && /rate limit|seconds/i.test(r.error.message)) { w.toast("Please wait a minute before asking again."); return; }
+    w.toast("If that email has an account, a reset link is on its way.");
+  };
+  RBL.setPassword = async function (pw, fromLink) {
+    var w = W();
+    if (fromLink) {
+      if (!RBL.rec) { w.toast("This reset link has expired. Please ask for a new one."); w.go("forgot"); return; }
+      var s = await db.auth.setSession({ access_token: RBL.rec.a, refresh_token: RBL.rec.r });
+      if (s.error) { w.toast("This reset link has expired. Please ask for a new one."); w.go("forgot"); return; }
+    }
+    var r = await db.auth.updateUser({ password: pw });
+    if (r.error) { w.toast(r.error.message); return; }
+    RBL.rec = null;
+    if (fromLink) { await db.auth.signOut({ scope: "local" }); w.S.signedIn = false; w.save(); w.toast("Password changed. Please sign in."); w.go("signin"); }
+    else { w.toast("Password changed."); w.go("settings"); }
+  };
+  RBL.support = async function (topic, body) {
+    var map = { "Account and sign-in": "Account", "Google Reviews": "Reviews", "Recommendations": "Facebook", "Billing": "Billing", "Something else": "Report a problem", "Account": "Account" };
+    var r = await db.from("support_messages").insert({ member_id: me.id, topic: map[topic] || "Report a problem", body: body });
+    if (r.error) { W().toast("Could not send: " + r.error.message); return false; }
+    return true;
+  };
   RBL.logout = async function () { await db.auth.signOut({ scope: "local" }); me = null; };
 
   RBL.saveProfile = async function (patch) {
@@ -177,6 +205,8 @@
   };
   RBL.swapFor = function (reqId) { return rows.swaps.filter(function (s) { return s.id === reqId; })[0]; };
 
+  var st = document.querySelector(".test-strip span"); if (st) st.textContent = "Beta · Real member accounts. Payments, push notifications and AI are not live yet.";
+  if (!localStorage.getItem("rbw_note")) { var nb = document.createElement("div"); nb.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:#0f1a33;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:560px;margin:0 auto"; nb.innerHTML = '<span style="flex:1">We only store what is needed to keep you signed in. <a href="#privacy" style="color:#8ab4ff">Privacy Policy</a></span><button type="button" style="border:0;background:#2a5bd7;color:#fff;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer">OK</button>'; nb.querySelector("button").onclick = function () { localStorage.setItem("rbw_note", "1"); nb.remove(); }; document.body.appendChild(nb); }
   // live data refreshes every 30 seconds while signed in
   setInterval(function () { if (me && document.visibilityState === "visible") RBL.sync(); }, 30000);
 })();
