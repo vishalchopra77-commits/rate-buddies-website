@@ -185,7 +185,7 @@
     var on = navSection(r);
     var unread = visibleNotifs().filter(function (n) { return !n.read; }).length;
     var end = S.signedIn
-      ? '<a class="btn btn-ghost btn-sm" href="#notifications" aria-label="Notifications, ' + unread + ' unread">Alerts' + (unread ? " · " + unread : "") + '</a><a class="who" href="#account"><span class="av">' + esc(ME.initials) + '</span> ' + esc(ME.first) + '</a>'
+      ? '<a class="btn btn-ghost btn-sm" href="#notifications" aria-label="Notifications, ' + unread + ' unread">Alerts' + (unread ? " · " + unread : "") + '</a><a class="who" href="#account"><span class="av">' + esc(ME.initials) + '</span> ' + esc(ME.first) + '</a><button type="button" class="btn btn-ghost btn-sm" data-act="signout">Sign out</button>'
       : '<a class="btn btn-ghost" href="#signin">Sign in</a><a class="btn btn-primary" href="#join">Sign up</a>';
     var mid = "";
     var authR = !S.signedIn && (r === "join" || r === "signin");
@@ -938,7 +938,7 @@
       case "demo-signin": demoSignIn(); break;
       case "google-signin": modal("Google sign-in isn’t live yet", "<p>This test site doesn’t connect to Google, so nothing is sent anywhere. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function (v) { if (v === "demo") demoSignIn(); }); break;
       case "fb-signin": modal("Facebook sign-in isn’t live yet", "<p>This test site doesn’t connect to Facebook, so nothing is sent to Facebook or the live app. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function () { demoSignIn(); }); break;
-      case "signout": if (LIVE()) RBL.logout(); S.signedIn = false; save(); toast("Signed out of the demo account."); go("home"); break;
+      case "signout": if (LIVE()) RBL.logout(); S.signedIn = false; save(); toast(LIVE() ? "You are signed out." : "Signed out of the demo account."); go("home"); break;
       case "dir-region": var i = DIR.regions.indexOf(v); if (i > -1) DIR.regions.splice(i, 1); else DIR.regions.push(v); el.classList.toggle("on"); el.setAttribute("aria-pressed", String(i === -1)); fillDirectory(); break;
       case "dir-reset": DIR = { q: "", trade: "", regions: S.myRegions.slice(), sort: "reviews" }; toast("Filters reset to your regions."); go("directory"); break;
       case "friend":
