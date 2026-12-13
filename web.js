@@ -523,7 +523,7 @@
     return acctShell("edit-profile", "Edit profile", "Changes are saved in this browser only (demo).",
       '<form class="card" id="profForm" novalidate><div class="au-two"><label class="field"><span>First name</span><input id="pfFirst" value="' + esc(p.first || nm[0]) + '" autocomplete="given-name"></label><label class="field"><span>Last name</span><input id="pfLast" value="' + esc(p.last || nm.slice(1).join(" ")) + '" autocomplete="family-name"></label></div>' +
       '<label class="field"><span>Business name</span><input id="pfBiz" value="' + esc(p.business || ME.biz) + '"></label>' +
-      '<label class="field auth-trade"><span>Trade or business type</span>' + tradeSelect(p.trade) + '</label>' +
+      acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", p.trade) +
       '<label class="field"><span>Short bio</span><textarea id="pfBio" rows="4" placeholder="e.g. I’m Sam, based in Joondalup. I’m on time and I explain everything clearly.">' + esc(p.bio) + '</textarea></label>' +
       '<label class="field"><span>Phone <em class="opt">(optional)</em></span><input id="pfPhone" type="tel" placeholder="e.g. 0400 123 456" value="' + esc(p.phone) + '"></label>' +
       '<p class="au-group">My areas</p><div class="au-submitted" style="margin:0 0 14px">' + esc((S.myRegions || []).join(", ") || "None chosen") + ' <a href="#my-regions">Change</a></div>' +
@@ -728,7 +728,7 @@
         '<p class="au-group">Where you are</p><div id="auWhere" data-mode="country">' + whereHTML("country") + '</div>' +
         '<p class="au-group">Your business</p>' +
         jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
-        '<label class="field auth-trade"><span>Trade or business type</span>' + tradeSelect(JN.trade) + '</label>' +
+        acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", JN.trade) +
         jnField('ABN <em class="opt">(optional, Australia)</em>', "jnAbn", "11-digit ABN", JN.abn, { attrs: ' inputmode="numeric"' }) +
         jnField("Business phone", "jnBizPhone", "Mobile number", JN.bizPhone, { type: "tel", attrs: ' autocomplete="tel"' }) +
         '<button type="submit" class="btn btn-primary auth-submit">Send for approval</button></form>' +
@@ -752,7 +752,7 @@
       title = "Your details"; sub = (JN.fb ? "We have filled these from Facebook. You can change them." : "Use the name other members should see.") + " Then tell the circle about your business.";
       body = '<form id="joinDetails" novalidate><div class="au-two">' + jnField("First name", "jnFirst", "First name", JN.first, { attrs: ' autocomplete="given-name"' }) + jnField("Last name", "jnLast", "Last name", JN.last, { attrs: ' autocomplete="family-name"' }) + '</div><p class="au-group">Where you are</p><div id="auWhere" data-mode="top">' + whereHTML("top") + '</div>' + jnField("Suburb or town", "jnSuburb", "e.g. Joondalup", JN.suburb, { attrs: ' autocomplete="address-level2"' }) + '<p class="au-group">Business details</p>' +
         jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
-        '<label class="field auth-trade"><span>Trade or business type</span>' + tradeSelect(JN.trade) + '</label>' +
+        acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", JN.trade) +
         jnField('ABN <em class="opt">(optional, Australia)</em>', "jnAbn", "11-digit ABN", JN.abn, { attrs: ' inputmode="numeric"' }) +
         jnField("Business phone", "jnBizPhone", "Mobile number", JN.bizPhone, { type: "tel", attrs: ' autocomplete="tel"' }) +
         '<button type="submit" class="btn btn-primary auth-submit">Continue</button></form><button type="button" class="btn btn-ghost auth-google" data-act="jn-back">Back</button>';
@@ -1027,6 +1027,9 @@
       if (COUNTRIES.indexOf(AUTH_LOC.country) < 0) { toast("Choose your country."); return; }
       if (!JN.business) { toast("Please add your business name."); return; }
       if (!JN.trade) { toast("Please choose your trade or business type."); return; }
+      var tl = tradeList().filter(function (t) { return t.toLowerCase() === JN.trade.toLowerCase(); })[0];
+      if (!tl) { toast("Pick your trade from the list as you type."); return; }
+      JN.trade = tl;
       if (LIVE()) { RBL.signup(); return; }
       JN.step = "pending"; rerender(); window.scrollTo(0, 0); toast("Thanks. Your profile is waiting for approval.");
     }
