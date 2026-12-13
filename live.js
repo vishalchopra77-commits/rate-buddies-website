@@ -74,7 +74,7 @@
     if (r.error) { w.toast(/registered|already/i.test(r.error.message) ? "That email already has an account. Try signing in." : r.error.message); return; }
     var needsConfirm = !r.data.session;
     if (r.data.session) {
-      var upd = await db.from("profiles").update({ first_name: JN.first, last_name: JN.last, business: JN.business, trade: JN.trade, phone: JN.bizPhone || "", regions: L.regions, country: L.country || "", state: w.stateAbbrev(), city: "" }).eq("id", r.data.session.user.id);
+      var upd = await db.from("profiles").update({ first_name: JN.first, last_name: JN.last, business: JN.business, trade: JN.trade, phone: JN.bizPhone || "", regions: L.regions, country: L.country || "", state: w.stateAbbrev(), city: "", suburb: JN.suburb || "" }).eq("id", r.data.session.user.id);
       if (upd.error) { err(upd.error); return; }
       await db.auth.signOut({ scope: "local" });
     }
