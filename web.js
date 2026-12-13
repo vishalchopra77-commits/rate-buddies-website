@@ -186,7 +186,7 @@
     var unread = visibleNotifs().filter(function (n) { return !n.read; }).length;
     var end = S.signedIn
       ? '<a class="btn btn-ghost btn-sm" href="#notifications" aria-label="Notifications, ' + unread + ' unread">Alerts' + (unread ? " · " + unread : "") + '</a><a class="who" href="#account"><span class="av">' + esc(ME.initials) + '</span> ' + esc(ME.first) + '</a>'
-      : '<a class="btn btn-ghost" href="#signin">Sign in</a><a class="btn btn-primary" href="#join">Join now</a>';
+      : '<a class="btn btn-ghost" href="#signin">Sign in</a><a class="btn btn-primary" href="#join">Sign up</a>';
     var mid = "";
     var authR = !S.signedIn && (r === "join" || r === "signin");
     if (authR) end = '<a class="btn btn-ghost" href="#home">Back to home</a>';
@@ -206,7 +206,7 @@
     var foot = document.getElementById("foot");
     if (!S.signedIn && (r === "home" || r === "join" || r === "signin")) {
       foot.className = "foot foot-home";
-      foot.innerHTML = '<div class="hf"><div><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><p>Find local buddies, refer business to each other, swap Google Reviews and boost your reputation.</p></div><div><h4>Get started</h4><ul><li><a href="#join">Join now</a></li><li><a href="#signin">Sign in</a></li></ul></div><div><h4>More</h4><ul><li><a href="app.html?app=1">Phone version</a></li><li><a href="#home" data-scroll="how">How it works</a></li></ul></div></div><div class="hl"><div>Rate Buddies · ' + VERSION + ' · Desktop website · Test site · Fictional data · Not live</div></div>';
+      foot.innerHTML = '<div class="hf"><div><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><p>Find local buddies, refer business to each other, swap Google Reviews and boost your reputation.</p></div><div><h4>Get started</h4><ul><li><a href="#join">Sign up</a></li><li><a href="#signin">Sign in</a></li></ul></div><div><h4>More</h4><ul><li><a href="app.html?app=1">Phone version</a></li><li><a href="#home" data-scroll="how">How it works</a></li></ul></div></div><div class="hl"><div>Rate Buddies · ' + VERSION + ' · Desktop website · Test site · Fictional data · Not live</div></div>';
       return;
     }
     foot.className = "foot";
@@ -285,7 +285,7 @@
       '<span class="eyebrow"><i></i> Free to join · Built for Perth tradies</span>' +
       "<h1>Swap Google Reviews from <em>Your Local Buddies</em></h1>" +
       '<p class="lead">Find local buddies, refer business to each other, swap Google Reviews and boost your reputation.</p>' +
-      '<div class="cta-row"><a class="btn-lg btn-primary" href="#join">Join now <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn-lg btn-line" href="#signin">Sign in</a></div>' +
+      '<div class="cta-row"><a class="btn-lg btn-primary" href="#join">Sign up <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn-lg btn-line" href="#signin">Sign in</a></div>' +
       '<div class="proof"><span>' + chk + " Genuine reviews only</span><span>" + chk + " Local business buddies</span><span>" + chk + " Easy to get started</span></div>" +
       "</div>" +
       '<div class="stage" aria-hidden="true"><div class="glass"><div class="glass-top"><b>Google Review swaps</b><small>This week</small></div>' +
@@ -322,7 +322,7 @@
       "</div></div></section>" +
 
       '<section class="final"><div class="w"><div class="band"><h2>Ready to grow your Google Reviews?</h2><p>Join Rate Buddies and start swapping genuine Google Reviews with local buddies.</p>' +
-      '<div class="cta-row"><a class="btn-lg btn-primary" href="#join">Join now</a><a class="btn-lg btn-line" href="#signin">Sign in</a></div></div></div></section></div>';
+      '<div class="cta-row"><a class="btn-lg btn-primary" href="#join">Sign up</a><a class="btn-lg btn-line" href="#signin">Sign in</a></div></div></div></section></div>';
   }
   function pagePhase2Parked() {
     return '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Coming in phase 2</h2><p class="muted" style="margin:0 0 8px">Facebook vouches and recommendations are parked for phase 2. Nothing was deleted. This test site is phase 1: Google Review swaps only.</p><div class="actions"><a class="btn btn-primary" href="#home">Go home</a><a class="btn btn-ghost" href="#reviews">Google Reviews</a></div></div></div>';
@@ -684,8 +684,8 @@
         title = "Continue with your phone"; sub = "We will send a one-time code. This is a prototype, no SMS is really sent.";
         body = '<form id="joinPhone" novalidate>' + jnField("Phone number", "jnPhone", "Mobile number", JN.phone, { type: "tel", attrs: ' autocomplete="tel"' }) + (JN.otpSent ? jnField("One-time code", "jnOtp", "6-digit code", "", { attrs: ' inputmode="numeric"' }) + '<p class="au-hint2">Prototype code: 482913. Use this to continue.</p><button type="submit" class="btn btn-primary auth-submit">Verify and continue</button>' : '<button type="button" class="btn btn-primary auth-submit" data-act="jn-sendotp">Send code</button>') + '</form><button type="button" class="btn btn-ghost auth-google" data-act="jn-method" data-v="">Back to options</button>';
       } else {
-        title = "Join the circle"; sub = "Start with Facebook, email or your phone number. First and last name come next, then your business and areas.";
-        body = '<button type="button" class="btn btn-fb auth-google" data-act="jn-fb">' + FB_SVG + ' Continue with Facebook</button><div class="auth-or"><span>or</span></div><button type="button" class="btn btn-primary auth-submit" data-act="jn-method" data-v="email">Sign up with email</button><button type="button" class="btn btn-ghost auth-google" data-act="jn-google" style="margin-top:10px">' + G_SVG + ' Sign up with Google</button><button type="button" class="btn btn-ghost auth-google" data-act="jn-method" data-v="phone" style="margin-top:10px">Sign up with phone number</button>';
+        title = "Join Rate Buddies"; sub = "Start with Facebook, email or your phone number. First and last name come next, then your business and areas.";
+        body = '<button type="button" class="btn btn-fb auth-google" data-act="jn-fb">' + FB_SVG + ' Sign up with Facebook</button><div class="auth-or"><span>or</span></div><button type="button" class="btn btn-primary auth-submit" data-act="jn-method" data-v="email">Sign up with email</button><button type="button" class="btn btn-ghost auth-google" data-act="jn-google" style="margin-top:10px">' + G_SVG + ' Sign up with Google</button><button type="button" class="btn btn-ghost auth-google" data-act="jn-method" data-v="phone" style="margin-top:10px">Sign up with phone number</button>';
       }
       body += '<p class="auth-swap">Already have an account? <a href="#signin">Sign in</a></p>';
     } else if (JN.step === 2) {
@@ -775,7 +775,7 @@
     join: function () { return pageSignin("join"); }
   };
   window.RB_ROUTES = Object.keys(ROUTES);
-  var TITLES = { "complete-profile": "Complete your profile", "google-connect": "Connect Google Business", "ai-voice": "AI voice command", home: "Home", directory: "Find a tradie", member: "Tradie profile", reviews: "Google Reviews", recommendations: "Recommendations", badges: "Badges", messages: "Messages", account: "My profile", signin: "Sign in", join: "Join now" };
+  var TITLES = { "complete-profile": "Complete your profile", "google-connect": "Connect Google Business", "ai-voice": "AI voice command", home: "Home", directory: "Find a tradie", member: "Tradie profile", reviews: "Google Reviews", recommendations: "Recommendations", badges: "Badges", messages: "Messages", account: "My profile", signin: "Sign in", join: "Sign up" };
   function render(keepScroll) {
     var p = parse();
     var fn = ROUTES[p.r] || pageNotFound;
