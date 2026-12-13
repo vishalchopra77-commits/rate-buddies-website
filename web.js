@@ -321,7 +321,7 @@
       "<li><i>" + chk + "</i>Swap Google Reviews with your local buddies</li><li><i>" + chk + "</i>Get genuine Google Reviews, not paid ones</li><li><i>" + chk + "</i>Build trust with customers</li><li><i>" + chk + "</i>Easy to get started</li></ul></article>" +
       "</div></div></section>" +
 
-      '<section class="final"><div class="w"><div class="band"><h2>Ready to grow your Google Reviews?</h2><p>Sign up for Rate Buddies and start swapping genuine Google Reviews with local buddies.</p>' +
+      '<section class="final"><div class="w"><div class="band"><h2>Ready to grow your Google Reviews?</h2><p>Sign up Rate Buddies and start swapping genuine Google Reviews with local buddies.</p>' +
       '<div class="cta-row"><a class="btn-lg btn-primary" href="#join">Sign up</a><a class="btn-lg btn-line" href="#signin">Sign in</a></div></div></div></section></div>';
   }
   function pagePhase2Parked() {
@@ -684,7 +684,7 @@
         title = "Continue with your phone"; sub = "We will send a one-time code. This is a prototype, no SMS is really sent.";
         body = '<form id="joinPhone" novalidate>' + jnField("Phone number", "jnPhone", "Mobile number", JN.phone, { type: "tel", attrs: ' autocomplete="tel"' }) + (JN.otpSent ? jnField("One-time code", "jnOtp", "6-digit code", "", { attrs: ' inputmode="numeric"' }) + '<p class="au-hint2">Prototype code: 482913. Use this to continue.</p><button type="submit" class="btn btn-primary auth-submit">Verify and continue</button>' : '<button type="button" class="btn btn-primary auth-submit" data-act="jn-sendotp">Send code</button>') + '</form><button type="button" class="btn btn-ghost auth-google" data-act="jn-method" data-v="">Back to options</button>';
       } else {
-        title = "Sign up for Rate Buddies"; sub = "Start with Facebook, email or your phone number. First and last name come next, then your business and areas.";
+        title = "Sign up Rate Buddies"; sub = "Start with Facebook, email or your phone number. First and last name come next, then your business and areas.";
         body = '<button type="button" class="btn btn-fb auth-google" data-act="jn-fb">' + FB_SVG + ' Sign up with Facebook</button><div class="auth-or"><span>or</span></div><button type="button" class="btn btn-primary auth-submit" data-act="jn-method" data-v="email">Sign up with email</button><button type="button" class="btn btn-ghost auth-google" data-act="jn-google" style="margin-top:10px">' + G_SVG + ' Sign up with Google</button><button type="button" class="btn btn-ghost auth-google" data-act="jn-method" data-v="phone" style="margin-top:10px">Sign up with phone number</button>';
       }
       body += '<p class="auth-swap">Already have an account? <a href="#signin">Sign in</a></p>';
