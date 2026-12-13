@@ -1,3 +1,4 @@
 *.r8-backup
 *.pre-*
 .DS_Store
+*.old-project
