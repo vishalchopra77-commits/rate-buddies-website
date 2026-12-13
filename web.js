@@ -383,7 +383,7 @@
     var g = document.getElementById("dirGrid"); if (!g) return;
     var list = dirResults();
     var where = DIR.regions.length ? DIR.regions.join(", ") : "all regions";
-    document.getElementById("dirCount").innerHTML = '<p style="margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em">' + list.length + " member" + (list.length === 1 ? "" : "s") + " in " + esc(where) + "</p><p>" + (DIR.trade ? esc(DIR.trade) + " · " : "") + "Showing your selected areas. " + mock() + "</p>";
+    document.getElementById("dirCount").innerHTML = '<p style="margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em">' + list.length + " member" + (list.length === 1 ? "" : "s") + " in " + esc(where) + "</p><p>" + (DIR.trade ? esc(DIR.trade) + " · " : "") + "Showing your selected areas. " + mock() + "</p>"; if (LIVE()) liveClean(document.getElementById("dirCount"));
     g.innerHTML = list.length ? list.map(function (m) {
       return '<article class="card tr"><div class="who">' + av(m) + '<div><div class="nm">' + esc(m.name) + '</div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + '</div></div></div><div class="stars">' + stars(m) + "</div><div>" + pills(m.regions) + '</div><div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Say hi</a></div></article>';
     }).join("") : '<div class="card" style="grid-column:1/-1"><h3>No members match</h3><p>Try another trade or add a region.</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset">Reset filters</button></div></div>';
@@ -567,6 +567,7 @@
       '<div class="card">' + list + '</div><form class="card" id="featForm" style="margin-top:16px"><label class="field"><span>Suggest a feature</span><input id="ftT" placeholder="Short title"></label><label class="field"><span>Details</span><textarea id="ftD" placeholder="What would it help you do?"></textarea></label><button type="submit" class="btn btn-primary">Add suggestion</button></form>');
   }
   function pageInvite() {
+    if (LIVE()) return acctShell("invite", "Invite members", "Invitations are coming soon.", '<div class="card"><p>You will be able to invite tradies you trust from here. For now, tell them to sign up free on this website.</p></div>');
     var link = "https://ratebuddies.com/invite/VC-DEMO";
     return acctShell("invite", "Invite members", "Invite tradies you know and trust. Demo invite link — it isn’t live.",
       '<div class="card"><label class="field"><span>Your invite link (demo)</span><input id="invLink" value="' + link + '" readonly></label><div class="actions"><button type="button" class="btn btn-primary" data-act="inv-copy">Copy link</button><button type="button" class="btn btn-ghost" data-act="inv-msg">Write an invite message</button></div><p class="note">Invites you send from the live app will show here.</p></div>');
@@ -891,6 +892,7 @@
     var y = window.scrollY;
     if (!PHASE2 && isPhase2Route(p.r)) fn = pagePhase2Parked;
     document.getElementById("view").innerHTML = fn(p);
+    if (LIVE()) liveClean(document.getElementById("view"));
     renderNav(p.r);
     renderFoot(p.r);
     if (p.r === "directory" || p.r === "members") fillDirectory();
@@ -903,6 +905,15 @@
 
   /* ---------- actions ---------- */
   function go(h) { if (location.hash === "#" + h) render(false); else location.hash = h; }
+  function liveClean(root) {
+    root.querySelectorAll(".mock").forEach(function (e) { e.remove(); });
+    root.querySelectorAll("*").forEach(function (e) { if (!e.children.length && /^\s*fictional data\s*$/i.test(e.textContent)) e.remove(); });
+    root.querySelectorAll('[data-act="reset-demo"]').forEach(function (b) { var r = b.closest(".row"); if (r) r.remove(); });
+    var subs = [[/Changes are saved in this browser only \(demo\)\./g, "Changes are saved to your account."], [/Saved in this browser only \(demo\)\./g, "Saved on this device."], [/Leave the demo account on this browser\./g, "Sign out of Rate Buddies on this browser."], [/Version [^·]+· test site · fictional demo data/g, "Rate Buddies beta"], [/Votes stay in this browser \(demo\)\./g, "Feature voting is not switched on yet."], [/Payments are not live on this test site\. Nothing is charged\./g, "Payments are not live yet. Nothing is charged."], [/Active \(demo\)/g, "Free beta"], [/Not live — demo only/g, "Not live yet"], [/Messages stay on this test site\./g, ""], [/\(not sent from this test site\)/g, "(not switched on yet)"], [/ \(demo\)/g, ""], [/\s*FICTIONAL DATA\s*/gi, ""]];
+    var wk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, nodes = [];
+    while ((n = wk.nextNode())) nodes.push(n);
+    nodes.forEach(function (t) { var v = t.nodeValue, o = v; subs.forEach(function (x) { v = v.replace(x[0], x[1]); }); if (v !== o) t.nodeValue = v; });
+  }
   function rerender() { render(true); }
   window.RBW = { S: S, M: M, ME: ME, save: save, rerender: rerender, go: go, toast: toast, getJN: function () { return JN; }, getLoc: function () { return AUTH_LOC; }, stateAbbrev: function () { var st = curState(); return ((st && st.abbrev) || "").toLowerCase(); } };
   function newMember() {

@@ -20,3 +20,4 @@
 *.pre-dial
 *.pre-audit
 *.pre-meta
+*.pre-liveclean
