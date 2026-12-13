@@ -864,7 +864,7 @@
     e.preventDefault();
     switch (a) {
       case "au-trade": document.getElementById("auTrade").value = v; document.getElementById("auTradeList").hidden = true; break;
-      case "jn-method": if (LIVE() && v !== "email") { modal("Email sign-up for now", "<p>Phone codes aren’t switched on yet. Please join with your email address.</p>", [["OK", "primary", "close"]]); break; } JN.method = v || ""; JN.otpSent = false; rerender(); break;
+      case "jn-method": if (LIVE() && v && v !== "email") { modal("Email sign-up for now", "<p>Phone codes aren’t switched on yet. Please join with your email address.</p>", [["OK", "primary", "close"]]); break; } JN.method = v || ""; JN.otpSent = false; rerender(); break;
       case "jn-back": JN.step = JN.step === 3 ? 2 : 1; rerender(); break;
       case "jn-google": if (LIVE()) { RBL.google(); break; } modal("Google sign-up isn’t live yet", "<p>This is the demo version, so nothing is sent to Google. Use email to try the demo, or open the live site.</p>", [["OK", "primary", "close"]]); break;
       case "jn-fb": if (LIVE()) { modal("Email sign-up for now", "<p>Facebook sign-in isn’t switched on for this website yet. Please join with your email address.</p>", [["OK", "primary", "close"]]); break; } modal("Facebook sign-in isn’t live yet", "<p>This test site doesn’t connect to Facebook, so nothing is sent to Facebook or the live app. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function (x) { if (x === "demo") { JN.fb = true; JN.first = JN.first || "Vishal"; JN.last = JN.last || "Chopra"; JN.step = 2; rerender(); } }); break;
