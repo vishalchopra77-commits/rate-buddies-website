@@ -621,7 +621,7 @@
     if (list) {
       if (top) h += selField(term(L.country, 0), "auState", list.map(function (x) { return x.name; }), L.state);
       var st = curState();
-      if (areas && !st) h += '<p class="au-hint">Go back and choose your country and ' + esc(term(L.country, 0).toLowerCase()) + " first.</p>";
+      if (areas && !st) h += '<p class="au-hint">Choose your country and ' + esc((L.country ? term(L.country, 0) : "state").toLowerCase()) + " above to see areas.</p>";
       if (areas && st) {
         h += '<div class="field"><span>Where do you work? (pick at least one)</span>';
         [["metro", "Metro"], ["regional", "Regional"]].forEach(function (k) {
@@ -637,7 +637,7 @@
     }
     return h;
   }
-  function whereRefresh(focusId) { var w = document.getElementById("auWhere"); if (!w) return; w.innerHTML = whereHTML(w.getAttribute("data-mode") || undefined); if (parse().r === "my-regions") { S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() }; if (LIVE() && window.RBL && RBL.saveWhere) RBL.saveWhere(); if (AUTH_LOC.regions.length) S.myRegions = regionNames(); save(); var rn = document.getElementById("regNote"); if (rn) rn.textContent = regNote(AUTH_LOC.regions.length); } var cn = document.getElementById("auCount"); if (cn) { var n = AUTH_LOC.regions.length; cn.textContent = n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region"; } if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e0) {} } } }
+  function whereRefresh(focusId) { var w = document.getElementById("auWhere"), wa = document.getElementById("auAreas"); if (!w && !wa) return; if (w) w.innerHTML = whereHTML(w.getAttribute("data-mode") || undefined); if (wa) wa.innerHTML = whereHTML("areas"); if (parse().r === "my-regions") { S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() }; if (LIVE() && window.RBL && RBL.saveWhere) RBL.saveWhere(); if (AUTH_LOC.regions.length) S.myRegions = regionNames(); save(); var rn = document.getElementById("regNote"); if (rn) rn.textContent = regNote(AUTH_LOC.regions.length); } var cn = document.getElementById("auCount"); if (cn) { var n = AUTH_LOC.regions.length; cn.textContent = n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region"; } if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e0) {} } } }
   function acItems(id, q) {
     q = (q || "").toLowerCase().trim(); var src = [], out = [];
     if (id === "auCountry") src = COUNTRIES;
@@ -692,6 +692,26 @@
         '<p class="au-hint2">' + (LIVE() ? "Sign in with the email and password you joined with. New members can sign in once they are approved." : "Sign in with your Rate Buddies test account. On this test site any email and a password of 8 or more characters opens the demo account.") + '</p><p class="auth-swap">New here? <a href="#join">Create an account</a></p>', authSide("Welcome back"));
     }
     var steps = JN.step === "pending" ? "" : jnSteps(JN.step), body = "", title = "Create account", sub = "";
+    if (JN.step !== "pending") {
+      var nReg = AUTH_LOC.regions.length;
+      var one = '<form id="joinAll" novalidate>' +
+        '<p class="au-group">Your login</p>' +
+        jnField("Email", "jnEmail", "you@example.com", JN.email, { type: "email", attrs: ' autocomplete="email"' }) +
+        jnField("Password", "jnPass", "At least 8 characters", "", { type: "password", attrs: ' autocomplete="new-password"' }) +
+        '<p class="au-group">About you</p><div class="au-two">' + jnField("First name", "jnFirst", "First name", JN.first, { attrs: ' autocomplete="given-name"' }) + jnField("Last name", "jnLast", "Last name", JN.last, { attrs: ' autocomplete="family-name"' }) + '</div>' +
+        '<p class="au-group">Where you are</p><div id="auWhere" data-mode="top">' + whereHTML("top") + '</div>' +
+        jnField("Suburb or town", "jnSuburb", "e.g. Joondalup", JN.suburb, { attrs: ' autocomplete="address-level2"' }) +
+        '<p class="au-group">Where do you work?</p><div id="auAreas" data-mode="areas">' + whereHTML("areas") + '</div><p class="au-count" id="auCount">' + (nReg ? nReg + " region" + (nReg > 1 ? "s" : "") + " selected" : "Select at least one region") + '</p>' +
+        '<p class="au-group">Your business</p>' +
+        jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
+        '<label class="field auth-trade"><span>Trade or business type</span>' + tradeSelect(JN.trade) + '</label>' +
+        jnField('ABN <em class="opt">(optional, Australia)</em>', "jnAbn", "11-digit ABN", JN.abn, { attrs: ' inputmode="numeric"' }) +
+        jnField("Business phone", "jnBizPhone", "Mobile number", JN.bizPhone, { type: "tel", attrs: ' autocomplete="tel"' }) +
+        '<button type="submit" class="btn btn-primary auth-submit">Send for approval</button></form>' +
+        '<p class="au-hint2">New members wait for a Rate Buddies admin to approve their profile before they appear in the circle. You can add a bio, links and more after you are approved.</p>' +
+        '<p class="auth-swap">Already have an account? <a href="#signin">Sign in</a></p>';
+      return authShell("Sign up Rate Buddies", "Fill in this one form and send it for approval. It takes about two minutes.", one, authSide("Join your local buddies"));
+    }
     if (JN.step === 1) {
       if (JN.method === "email") {
         title = "Sign up with email"; sub = "Use your email and choose a password. We’ll use this email to sign you in.";
@@ -973,6 +993,22 @@
     if (f.id === "forgotForm") { var fe = document.getElementById("fgEmail").value.trim(); if (fe.indexOf("@") < 1) { toast("Enter a valid email address."); return; } if (LIVE()) { RBL.forgot(fe); } else { toast("Demo only: no email is sent from the demo version."); } return; }
     if (f.id === "resetForm" || f.id === "changePwForm") { var a1 = document.getElementById(f.id === "resetForm" ? "rsPass" : "cpPass").value, a2 = document.getElementById(f.id === "resetForm" ? "rsPass2" : "cpPass2").value; if (a1.length < 8) { toast("Use a password of 8 characters or more."); return; } if (a1 !== a2) { toast("The two passwords don’t match."); return; } if (LIVE()) { RBL.setPassword(a1, f.id === "resetForm"); } else { toast("Demo only: no password is changed in the demo version."); } return; }
     if (f.id === "signinForm") { var em = document.getElementById("siEmail").value.trim(), pw = document.getElementById("siPass").value; if (em.indexOf("@") < 1) { toast("Enter a valid email address."); return; } if (pw.length < 8) { toast("Use a password of 8 characters or more."); return; } if (LIVE()) { RBL.login(em, pw); return; } demoSignIn(); }
+    else if (f.id === "joinAll") {
+      var ge = function (i) { return (document.getElementById(i) || {}).value || ""; };
+      var ae = ge("jnEmail").trim(), ap = ge("jnPass");
+      JN.first = ge("jnFirst").trim(); JN.last = ge("jnLast").trim(); JN.suburb = ge("jnSuburb").trim(); JN.business = ge("jnBiz").trim(); JN.trade = ge("auTrade").trim(); JN.abn = ge("jnAbn").trim(); JN.bizPhone = ge("jnBizPhone").trim(); JN.email = ae; JN.password = ap;
+      if (ae.indexOf("@") < 1) { toast("Enter a valid email address."); return; }
+      if (ap.length < 8) { toast("Use a password of 8 characters or more."); return; }
+      if (!JN.first || !JN.last) { toast("Please add your first and last name."); return; }
+      if (COUNTRIES.indexOf(AUTH_LOC.country) < 0) { toast("Choose your country."); return; }
+      if (!curState()) { toast("Choose your " + term(AUTH_LOC.country, 0).toLowerCase() + "."); return; }
+      if (!JN.suburb) { toast("Please add your suburb or town."); return; }
+      if (!AUTH_LOC.regions.length) { toast("Select at least one region where you work."); return; }
+      if (!JN.business) { toast("Please add your business name."); return; }
+      if (!JN.trade) { toast("Please choose your trade or business type."); return; }
+      if (LIVE()) { RBL.signup(); return; }
+      JN.step = "pending"; rerender(); window.scrollTo(0, 0); toast("Thanks. Your profile is waiting for approval.");
+    }
     else if (f.id === "joinEmail") { var e2 = document.getElementById("jnEmail").value.trim(), p2 = document.getElementById("jnPass").value; if (e2.indexOf("@") < 1) { toast("Enter a valid email address."); return; } if (p2.length < 8) { toast("Use a password of 8 characters or more."); return; } JN.email = e2; JN.password = p2; JN.step = 2; rerender(); window.scrollTo(0, 0); }
     else if (f.id === "completeForm") { S.profile.bio = document.getElementById("cpBio").value.trim(); S.profile.phone = document.getElementById("cpPhone").value.trim(); S.profile.web = document.getElementById("cpWeb").value.trim(); S.profile.google = document.getElementById("cpGoogle").value.trim(); if (LIVE()) { RBL.saveProfile({ bio: S.profile.bio, phone: S.profile.phone, google: S.profile.google }).then(function () { toast("Profile saved."); go("home"); }); return; } save(); toast("Profile saved in this browser."); go("home"); }
     else if (f.id === "joinPhone") { if (document.getElementById("jnOtp").value.trim() !== "482913") { toast("That code doesn’t match. Use 482913."); return; } JN.step = 2; rerender(); window.scrollTo(0, 0); }
