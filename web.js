@@ -598,7 +598,16 @@
   }
   var TERMS = { "Australia": ["State or territory", "Areas"], "New Zealand": ["Region", "Cities & districts"], "Canada": ["Province or territory", "Cities & regions"], "United Kingdom": ["Nation or region", "Counties & cities"], "United States": ["State", "Metro areas & regions"] };
   function term(c, i) { return (TERMS[c] || ["Region", "Areas"])[i]; }
-  function regionNames() { var st = curState(); return AUTH_LOC.regions.map(function (id) { var r = st && st.regions.filter(function (x) { return x.id === id; })[0]; return r ? r.name : id; }); }
+  function regionNames() {
+    var sts = curState() ? [curState()] : (worldStates(AUTH_LOC.country) || []);
+    return AUTH_LOC.regions.map(function (id) { var nm = id; sts.some(function (st) { var r = st.regions.filter(function (x) { return x.id === id; })[0]; if (r) { nm = r.name; return true; } return false; }); return nm; });
+  }
+  var AREA_OPEN = {};
+  function syncStateFromRegions() {
+    var sts = worldStates(AUTH_LOC.country) || [], found = "";
+    for (var i = 0; i < AUTH_LOC.regions.length && !found; i++) sts.some(function (st) { if (st.regions.some(function (r) { return r.id === AUTH_LOC.regions[i]; })) { found = st.name; return true; } return false; });
+    AUTH_LOC.state = found;
+  }
   function curState() { var l = worldStates(AUTH_LOC.country) || []; return l.filter(function (x) { return x.name.toLowerCase() === (AUTH_LOC.state || "").toLowerCase(); })[0] || null; }
   function selField(label, id, names, val) {
     var found = !val || names.indexOf(val) > -1;
@@ -617,7 +626,23 @@
   }
   function acField(label, id, ph, val) { return '<div class="field auth-ac"><span>' + label + '</span><input type="text" id="' + id + '" data-ac="' + id + '" autocomplete="off" placeholder="' + ph + '" value="' + esc(val || "") + '"><div class="ac" id="' + id + 'List" hidden></div></div>'; }
   function whereHTML(mode) {
-    var L = AUTH_LOC, top = mode !== "areas", areas = mode !== "top", h = top ? selField("Country", "auCountry", COUNTRIES, L.country) : "", list = worldStates(L.country);
+    var L = AUTH_LOC, ctry = mode === "country", allA = mode === "allareas", top = mode !== "areas" && !allA, areas = mode !== "top" && !ctry && !allA, h = top ? selField("Country", "auCountry", COUNTRIES, L.country) : "", list = worldStates(L.country);
+    if (ctry) return h;
+    if (allA) {
+      if (!list) return '<p class="au-hint">Choose your country above to see areas.</p>';
+      list.forEach(function (st) {
+        var sel = st.regions.filter(function (r) { return L.regions.indexOf(r.id) > -1; }).length, open = AREA_OPEN[st.name] || sel > 0;
+        h += '<details class="au-state" data-st="' + esc(st.name) + '"' + (open ? " open" : "") + '><summary><strong>' + esc(st.name) + '</strong>' + (sel ? ' <span class="au-sel">' + sel + " selected</span>" : "") + "</summary>";
+        [["metro", "Metro"], ["regional", "Regional"]].forEach(function (k) {
+          var ls = st.regions.filter(function (r) { return r.type === k[0]; }); if (!ls.length) return;
+          var all = ls.every(function (r) { return L.regions.indexOf(r.id) > -1; });
+          h += '<div class="au-kind"><div class="au-kind-h"><strong>' + k[1] + " (" + ls.length + ')</strong><button type="button" class="au-all' + (all ? " on" : "") + '" data-act="au-regall" data-v="' + k[0] + '" data-st="' + esc(st.name) + '">' + (all ? "Clear all" : "Select all") + '</button></div><div class="chips">' +
+            ls.map(function (r) { var on = L.regions.indexOf(r.id) > -1; return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-act="au-region" data-v="' + esc(r.id) + '">' + esc(r.name) + "</button>"; }).join("") + "</div></div>";
+        });
+        h += "</details>";
+      });
+      return h;
+    }
     if (list) {
       if (top) h += selField(term(L.country, 0), "auState", list.map(function (x) { return x.name; }), L.state);
       var st = curState();
@@ -637,7 +662,8 @@
     }
     return h;
   }
-  function whereRefresh(focusId) { var w = document.getElementById("auWhere"), wa = document.getElementById("auAreas"); if (!w && !wa) return; if (w) w.innerHTML = whereHTML(w.getAttribute("data-mode") || undefined); if (wa) wa.innerHTML = whereHTML("areas"); if (parse().r === "my-regions") { S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() }; if (LIVE() && window.RBL && RBL.saveWhere) RBL.saveWhere(); if (AUTH_LOC.regions.length) S.myRegions = regionNames(); save(); var rn = document.getElementById("regNote"); if (rn) rn.textContent = regNote(AUTH_LOC.regions.length); } var cn = document.getElementById("auCount"); if (cn) { var n = AUTH_LOC.regions.length; cn.textContent = n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region"; } if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e0) {} } } }
+  document.addEventListener("toggle", function (e) { var d = e.target; if (d && d.classList && d.classList.contains("au-state")) AREA_OPEN[d.getAttribute("data-st")] = d.open; }, true);
+  function whereRefresh(focusId) { var w = document.getElementById("auWhere"), wa = document.getElementById("auAreas"); if (!w && !wa) return; if (w) w.innerHTML = whereHTML(w.getAttribute("data-mode") || undefined); if (wa) wa.innerHTML = whereHTML(wa.getAttribute("data-mode") || "areas"); if (parse().r === "my-regions") { S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() }; if (LIVE() && window.RBL && RBL.saveWhere) RBL.saveWhere(); if (AUTH_LOC.regions.length) S.myRegions = regionNames(); save(); var rn = document.getElementById("regNote"); if (rn) rn.textContent = regNote(AUTH_LOC.regions.length); } var cn = document.getElementById("auCount"); if (cn) { var n = AUTH_LOC.regions.length; cn.textContent = n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region"; } if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e0) {} } } }
   function acItems(id, q) {
     q = (q || "").toLowerCase().trim(); var src = [], out = [];
     if (id === "auCountry") src = COUNTRIES;
@@ -699,9 +725,9 @@
         jnField("Email", "jnEmail", "you@example.com", JN.email, { type: "email", attrs: ' autocomplete="email"' }) +
         jnField("Password", "jnPass", "At least 8 characters", "", { type: "password", attrs: ' autocomplete="new-password"' }) +
         '<p class="au-group">About you</p><div class="au-two">' + jnField("First name", "jnFirst", "First name", JN.first, { attrs: ' autocomplete="given-name"' }) + jnField("Last name", "jnLast", "Last name", JN.last, { attrs: ' autocomplete="family-name"' }) + '</div>' +
-        '<p class="au-group">Where you are</p><div id="auWhere" data-mode="top">' + whereHTML("top") + '</div>' +
+        '<p class="au-group">Where you are</p><div id="auWhere" data-mode="country">' + whereHTML("country") + '</div>' +
         jnField("Suburb or town", "jnSuburb", "e.g. Joondalup", JN.suburb, { attrs: ' autocomplete="address-level2"' }) +
-        '<p class="au-group">Where do you work?</p><div id="auAreas" data-mode="areas">' + whereHTML("areas") + '</div><p class="au-count" id="auCount">' + (nReg ? nReg + " region" + (nReg > 1 ? "s" : "") + " selected" : "Select at least one region") + '</p>' +
+        '<p class="au-group">Where do you work?</p><div id="auAreas" data-mode="allareas">' + whereHTML("allareas") + '</div><p class="au-count" id="auCount">' + (nReg ? nReg + " region" + (nReg > 1 ? "s" : "") + " selected" : "Select at least one region") + '</p>' +
         '<p class="au-group">Your business</p>' +
         jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
         '<label class="field auth-trade"><span>Trade or business type</span>' + tradeSelect(JN.trade) + '</label>' +
@@ -909,8 +935,8 @@
       case "jn-approve": newMember(); S.signedIn = true; save(); toast("Approved. Welcome to the circle."); go("complete-profile"); break;
       case "au-ac": acPick(el.getAttribute("data-f"), v); break;
       case "au-area-del": AUTH_LOC.regions = AUTH_LOC.regions.filter(function (n) { return n !== v; }); whereRefresh(); break;
-      case "au-region": var ix = AUTH_LOC.regions.indexOf(v); if (ix > -1) AUTH_LOC.regions.splice(ix, 1); else AUTH_LOC.regions.push(v); whereRefresh(); break;
-      case "au-regall": var stx = curState(); var ids = stx ? stx.regions.filter(function (r) { return v === "all" || r.type === v; }).map(function (r) { return r.id; }) : []; var allOn = ids.length && ids.every(function (id) { return AUTH_LOC.regions.indexOf(id) > -1; }); AUTH_LOC.regions = AUTH_LOC.regions.filter(function (id) { return ids.indexOf(id) < 0; }); if (!allOn) AUTH_LOC.regions = AUTH_LOC.regions.concat(ids); whereRefresh(); break;
+      case "au-region": var ix = AUTH_LOC.regions.indexOf(v); if (ix > -1) AUTH_LOC.regions.splice(ix, 1); else AUTH_LOC.regions.push(v); if (document.getElementById("auAreas")) syncStateFromRegions(); whereRefresh(); break;
+      case "au-regall": var stn = el.getAttribute("data-st"), stx = stn ? (worldStates(AUTH_LOC.country) || []).filter(function (x) { return x.name === stn; })[0] : curState(); var ids = stx ? stx.regions.filter(function (r) { return v === "all" || r.type === v; }).map(function (r) { return r.id; }) : []; var allOn = ids.length && ids.every(function (id) { return AUTH_LOC.regions.indexOf(id) > -1; }); AUTH_LOC.regions = AUTH_LOC.regions.filter(function (id) { return ids.indexOf(id) < 0; }); if (!allOn) AUTH_LOC.regions = AUTH_LOC.regions.concat(ids); if (document.getElementById("auAreas")) syncStateFromRegions(); whereRefresh(); break;
       case "demo-signin": demoSignIn(); break;
       case "google-signin": modal("Google sign-in isn’t live yet", "<p>This test site doesn’t connect to Google, so nothing is sent anywhere. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function (v) { if (v === "demo") demoSignIn(); }); break;
       case "fb-signin": modal("Facebook sign-in isn’t live yet", "<p>This test site doesn’t connect to Facebook, so nothing is sent to Facebook or the live app. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function () { demoSignIn(); }); break;
@@ -1001,7 +1027,6 @@
       if (ap.length < 8) { toast("Use a password of 8 characters or more."); return; }
       if (!JN.first || !JN.last) { toast("Please add your first and last name."); return; }
       if (COUNTRIES.indexOf(AUTH_LOC.country) < 0) { toast("Choose your country."); return; }
-      if (!curState()) { toast("Choose your " + term(AUTH_LOC.country, 0).toLowerCase() + "."); return; }
       if (!JN.suburb) { toast("Please add your suburb or town."); return; }
       if (!AUTH_LOC.regions.length) { toast("Select at least one region where you work."); return; }
       if (!JN.business) { toast("Please add your business name."); return; }

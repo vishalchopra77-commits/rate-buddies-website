@@ -410,3 +410,10 @@ main#view .side{border-radius:18px}
 .legal-doc ul{padding-left:22px}
 .field label.showpw{display:flex;flex-direction:row;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#4a587a;cursor:pointer}
 .field label.showpw input{width:18px;height:18px;min-width:18px;padding:0;margin:0;flex:none}
+details.au-state{border:1px solid #D9E2F1;border-radius:14px;margin:0 0 10px;background:#fff}
+details.au-state>summary{cursor:pointer;list-style:none;padding:12px 14px;display:flex;align-items:center;gap:8px;font-size:15px}
+details.au-state>summary::-webkit-details-marker{display:none}
+details.au-state>summary::after{content:"›";margin-left:auto;font-size:20px;color:#6b778c;transition:transform .15s}
+details.au-state[open]>summary::after{transform:rotate(90deg)}
+details.au-state .au-sel{font-size:12px;font-weight:800;color:#1658C7;background:#E8F0FD;border-radius:999px;padding:2px 9px}
+details.au-state .au-kind{padding:0 14px 12px}
