@@ -417,3 +417,6 @@ details.au-state>summary::after{content:"›";margin-left:auto;font-size:20px;co
 details.au-state[open]>summary::after{transform:rotate(90deg)}
 details.au-state .au-sel{font-size:12px;font-weight:800;color:#1658C7;background:#E8F0FD;border-radius:999px;padding:2px 9px}
 details.au-state .au-kind{padding:0 14px 12px}
+.au-phone{display:flex;gap:8px}
+.au-phone select{flex:0 0 42%;min-width:0}
+.au-phone input{flex:1;min-width:0}

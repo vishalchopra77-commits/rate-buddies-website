@@ -624,6 +624,12 @@
     if (val && !seen[val]) h += '<option value="' + esc(val) + '" selected>' + esc(val) + "</option>";
     return h + "</select>";
   }
+  var DIALS = [["+61", "Australia"], ["+64", "New Zealand"], ["+1", "United States / Canada"], ["+44", "United Kingdom"], ["+353", "Ireland"], ["+27", "South Africa"], ["+65", "Singapore"], ["+60", "Malaysia"], ["+62", "Indonesia"], ["+63", "Philippines"], ["+66", "Thailand"], ["+81", "Japan"], ["+82", "South Korea"], ["+86", "China"], ["+852", "Hong Kong"], ["+91", "India"], ["+92", "Pakistan"], ["+94", "Sri Lanka"], ["+971", "United Arab Emirates"], ["+49", "Germany"], ["+33", "France"], ["+39", "Italy"], ["+34", "Spain"], ["+31", "Netherlands"], ["+679", "Fiji"], ["+675", "Papua New Guinea"]];
+  var DIAL_BY = { "Australia": "+61", "New Zealand": "+64", "Canada": "+1", "United States": "+1", "United Kingdom": "+44" };
+  function dialField(label, id, phVal) {
+    var cur = DIAL_BY[AUTH_LOC.country] || "+61";
+    return '<div class="field"><span>' + label + '</span><div class="au-phone"><select id="jnDial" aria-label="Country code">' + DIALS.map(function (d) { return '<option value="' + d[0] + '"' + (d[0] === cur ? " selected" : "") + ">" + d[0] + " " + d[1] + "</option>"; }).join("") + '</select><input type="tel" id="' + id + '" placeholder="Mobile number" autocomplete="tel-national" inputmode="tel" value="' + esc(phVal || "") + '"></div></div>';
+  }
   function acField(label, id, ph, val) { return '<div class="field auth-ac"><span>' + label + '</span><input type="text" id="' + id + '" data-ac="' + id + '" autocomplete="off" placeholder="' + ph + '" value="' + esc(val || "") + '"><div class="ac" id="' + id + 'List" hidden></div></div>'; }
   function whereHTML(mode) {
     var L = AUTH_LOC, ctry = mode === "country", allA = mode === "allareas", top = mode !== "areas" && !allA, areas = mode !== "top" && !ctry && !allA, h = top ? selField("Country", "auCountry", COUNTRIES, L.country) : "", list = worldStates(L.country);
@@ -729,7 +735,7 @@
         '<p class="au-group">Your business</p>' +
         jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
         acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", JN.trade) +
-        jnField("Business phone", "jnBizPhone", "Mobile number", JN.bizPhone, { type: "tel", attrs: ' autocomplete="tel"' }) +
+        dialField("Business phone", "jnBizPhone", "") +
         '<button type="submit" class="btn btn-primary auth-submit">Send for approval</button></form>' +
         '<p class="au-hint2">New members wait for a Rate Buddies admin to approve their profile before they appear in the circle. You can add a bio, links and more after you are approved.</p>' +
         '<p class="auth-swap">Already have an account? <a href="#signin">Sign in</a></p>';
@@ -752,7 +758,7 @@
       body = '<form id="joinDetails" novalidate><div class="au-two">' + jnField("First name", "jnFirst", "First name", JN.first, { attrs: ' autocomplete="given-name"' }) + jnField("Last name", "jnLast", "Last name", JN.last, { attrs: ' autocomplete="family-name"' }) + '</div><p class="au-group">Where you are</p><div id="auWhere" data-mode="top">' + whereHTML("top") + '</div>' + jnField("Suburb or town", "jnSuburb", "e.g. Joondalup", JN.suburb, { attrs: ' autocomplete="address-level2"' }) + '<p class="au-group">Business details</p>' +
         jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
         acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", JN.trade) +
-        jnField("Business phone", "jnBizPhone", "Mobile number", JN.bizPhone, { type: "tel", attrs: ' autocomplete="tel"' }) +
+        dialField("Business phone", "jnBizPhone", "") +
         '<button type="submit" class="btn btn-primary auth-submit">Continue</button></form><button type="button" class="btn btn-ghost auth-google" data-act="jn-back">Back</button>';
     } else if (JN.step === 3) {
       title = "Choose your regions"; sub = "Pick the areas you really work in, then send your profile for approval.";
@@ -1004,7 +1010,7 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.querySelector(".modal")) closeModal(); });
   document.addEventListener("change", function (e) {
     var t = e.target; if (t && t.getAttribute && t.getAttribute("data-showpw")) { var pe = document.getElementById(t.getAttribute("data-showpw")); if (pe) pe.type = t.checked ? "text" : "password"; return; } if (t && (t.id === "qhFrom" || t.id === "qhTo")) { S.settings[t.id] = t.value; save(); toast("Quiet hours saved (demo)."); return; } if (!t || !t.getAttribute || !t.getAttribute("data-ac")) return; var id = t.id, v = t.value.trim();
-    if (id === "auCountry") { var m = COUNTRIES.filter(function (c) { return c.toLowerCase() === v.toLowerCase(); })[0]; var nc = m || v; if (nc !== AUTH_LOC.country) { AUTH_LOC.country = nc; AUTH_LOC.state = ""; AUTH_LOC.regions = []; setTimeout(function () { whereRefresh(worldStates(AUTH_LOC.country) ? "auState" : null); }, 250); } }
+    if (id === "auCountry") { var m = COUNTRIES.filter(function (c) { return c.toLowerCase() === v.toLowerCase(); })[0]; var nc = m || v; if (nc !== AUTH_LOC.country) { AUTH_LOC.country = nc; AUTH_LOC.state = ""; AUTH_LOC.regions = []; var dl = document.getElementById("jnDial"); if (dl && DIAL_BY[nc]) dl.value = DIAL_BY[nc]; setTimeout(function () { whereRefresh(worldStates(AUTH_LOC.country) ? "auState" : null); }, 250); } }
     else if (id === "auState") { var sl = (worldStates(AUTH_LOC.country) || []).filter(function (x) { return x.name.toLowerCase() === v.toLowerCase() || (x.abbrev && x.abbrev.toLowerCase() === v.toLowerCase()); })[0]; if (sl && sl.name !== AUTH_LOC.state) { AUTH_LOC.state = sl.name; AUTH_LOC.regions = []; setTimeout(whereRefresh, 250); } }
   });
   document.addEventListener("input", function (e) { if (e.target && e.target.id === "auTrade") tradeListShow(); else if (e.target && e.target.getAttribute && e.target.getAttribute("data-ac")) acShow(e.target.id); });
@@ -1018,7 +1024,7 @@
     else if (f.id === "joinAll") {
       var ge = function (i) { return (document.getElementById(i) || {}).value || ""; };
       var ae = ge("jnEmail").trim(), ap = ge("jnPass");
-      JN.first = ge("jnFirst").trim(); JN.last = ge("jnLast").trim(); JN.business = ge("jnBiz").trim(); JN.trade = ge("auTrade").trim(); JN.bizPhone = ge("jnBizPhone").trim(); JN.email = ae; JN.password = ap;
+      JN.first = ge("jnFirst").trim(); JN.last = ge("jnLast").trim(); JN.business = ge("jnBiz").trim(); JN.trade = ge("auTrade").trim(); JN.bizPhone = (function () { var d = ge("jnBizPhone").replace(/[^0-9]/g, "").replace(/^0+/, ""); return d ? ge("jnDial") + " " + d : ""; })(); JN.email = ae; JN.password = ap;
       if (ae.indexOf("@") < 1) { toast("Enter a valid email address."); return; }
       if (ap.length < 8) { toast("Use a password of 8 characters or more."); return; }
       if (!JN.first || !JN.last) { toast("Please add your first and last name."); return; }
