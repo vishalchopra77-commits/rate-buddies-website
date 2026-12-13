@@ -84,6 +84,15 @@
     if (!JN.pw2) { w.toast("Sign in with your email and password to see if you’re approved."); w.go("signin"); return; }
   };
 
+  RBL.google = async function () {
+    var w = W();
+    try {
+      var st = await fetch(cfg.url + "/auth/v1/settings", { headers: { apikey: cfg.anonKey } }).then(function (r) { return r.json(); });
+      if (!st.external || !st.external.google) { w.modal ? 0 : 0; w.toast("Google sign-up isn’t switched on yet. Please sign up with email."); return; }
+      var r = await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+      if (r.error) w.toast(r.error.message);
+    } catch (e) { w.toast("Could not reach Google sign-up. Please sign up with email."); }
+  };
   RBL.logout = async function () { await db.auth.signOut({ scope: "local" }); me = null; };
 
   RBL.saveProfile = async function (patch) {
