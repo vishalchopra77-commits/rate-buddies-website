@@ -403,3 +403,5 @@ main#view .side{border-radius:18px}
   .acct-nav h2,.acct-nav .grp{width:100%}
 }
 @media (max-width:640px){#dirGrid{grid-template-columns:1fr !important}}
+.showpw{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:600;color:#4a587a;cursor:pointer}
+.showpw input{width:auto;margin:0}
