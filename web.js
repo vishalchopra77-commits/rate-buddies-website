@@ -729,7 +729,6 @@
         '<p class="au-group">Your business</p>' +
         jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
         acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", JN.trade) +
-        jnField('ABN <em class="opt">(optional, Australia)</em>', "jnAbn", "11-digit ABN", JN.abn, { attrs: ' inputmode="numeric"' }) +
         jnField("Business phone", "jnBizPhone", "Mobile number", JN.bizPhone, { type: "tel", attrs: ' autocomplete="tel"' }) +
         '<button type="submit" class="btn btn-primary auth-submit">Send for approval</button></form>' +
         '<p class="au-hint2">New members wait for a Rate Buddies admin to approve their profile before they appear in the circle. You can add a bio, links and more after you are approved.</p>' +
@@ -753,7 +752,6 @@
       body = '<form id="joinDetails" novalidate><div class="au-two">' + jnField("First name", "jnFirst", "First name", JN.first, { attrs: ' autocomplete="given-name"' }) + jnField("Last name", "jnLast", "Last name", JN.last, { attrs: ' autocomplete="family-name"' }) + '</div><p class="au-group">Where you are</p><div id="auWhere" data-mode="top">' + whereHTML("top") + '</div>' + jnField("Suburb or town", "jnSuburb", "e.g. Joondalup", JN.suburb, { attrs: ' autocomplete="address-level2"' }) + '<p class="au-group">Business details</p>' +
         jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
         acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", JN.trade) +
-        jnField('ABN <em class="opt">(optional, Australia)</em>', "jnAbn", "11-digit ABN", JN.abn, { attrs: ' inputmode="numeric"' }) +
         jnField("Business phone", "jnBizPhone", "Mobile number", JN.bizPhone, { type: "tel", attrs: ' autocomplete="tel"' }) +
         '<button type="submit" class="btn btn-primary auth-submit">Continue</button></form><button type="button" class="btn btn-ghost auth-google" data-act="jn-back">Back</button>';
     } else if (JN.step === 3) {
@@ -1020,7 +1018,7 @@
     else if (f.id === "joinAll") {
       var ge = function (i) { return (document.getElementById(i) || {}).value || ""; };
       var ae = ge("jnEmail").trim(), ap = ge("jnPass");
-      JN.first = ge("jnFirst").trim(); JN.last = ge("jnLast").trim(); JN.business = ge("jnBiz").trim(); JN.trade = ge("auTrade").trim(); JN.abn = ge("jnAbn").trim(); JN.bizPhone = ge("jnBizPhone").trim(); JN.email = ae; JN.password = ap;
+      JN.first = ge("jnFirst").trim(); JN.last = ge("jnLast").trim(); JN.business = ge("jnBiz").trim(); JN.trade = ge("auTrade").trim(); JN.bizPhone = ge("jnBizPhone").trim(); JN.email = ae; JN.password = ap;
       if (ae.indexOf("@") < 1) { toast("Enter a valid email address."); return; }
       if (ap.length < 8) { toast("Use a password of 8 characters or more."); return; }
       if (!JN.first || !JN.last) { toast("Please add your first and last name."); return; }
