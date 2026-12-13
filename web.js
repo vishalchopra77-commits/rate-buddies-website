@@ -621,7 +621,7 @@
     }
     return h;
   }
-  function whereRefresh(focusId) { var w = document.getElementById("auWhere"); if (!w) return; w.innerHTML = whereHTML(); if (parse().r === "my-regions") { S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() }; if (AUTH_LOC.regions.length) S.myRegions = regionNames(); save(); var rn = document.getElementById("regNote"); if (rn) rn.textContent = regNote(AUTH_LOC.regions.length); } var cn = document.getElementById("auCount"); if (cn) { var n = AUTH_LOC.regions.length; cn.textContent = n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region"; } if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } } }
+  function whereRefresh(focusId) { var w = document.getElementById("auWhere"); if (!w) return; w.innerHTML = whereHTML(); if (parse().r === "my-regions") { S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() }; if (LIVE() && window.RBL && RBL.saveWhere) RBL.saveWhere(); if (AUTH_LOC.regions.length) S.myRegions = regionNames(); save(); var rn = document.getElementById("regNote"); if (rn) rn.textContent = regNote(AUTH_LOC.regions.length); } var cn = document.getElementById("auCount"); if (cn) { var n = AUTH_LOC.regions.length; cn.textContent = n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region"; } if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } } }
   function acItems(id, q) {
     q = (q || "").toLowerCase().trim(); var src = [], out = [];
     if (id === "auCountry") src = COUNTRIES;

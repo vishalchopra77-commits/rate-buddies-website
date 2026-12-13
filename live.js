@@ -74,7 +74,7 @@
     if (r.error) { w.toast(/registered|already/i.test(r.error.message) ? "That email already has an account. Try signing in." : r.error.message); return; }
     var needsConfirm = !r.data.session;
     if (r.data.session) {
-      var upd = await db.from("profiles").update({ first_name: JN.first, last_name: JN.last, business: JN.business, trade: JN.trade, phone: JN.bizPhone || "", regions: L.regions, state: w.stateAbbrev(), city: "" }).eq("id", r.data.session.user.id);
+      var upd = await db.from("profiles").update({ first_name: JN.first, last_name: JN.last, business: JN.business, trade: JN.trade, phone: JN.bizPhone || "", regions: L.regions, country: L.country || "", state: w.stateAbbrev(), city: "" }).eq("id", r.data.session.user.id);
       if (upd.error) { err(upd.error); return; }
       await db.auth.signOut({ scope: "local" });
     }
@@ -123,6 +123,11 @@
   };
   RBL.logout = async function () { await db.auth.signOut({ scope: "local" }); me = null; };
 
+  RBL.saveWhere = async function () {
+    if (!me) return; var w = W(), L = w.getLoc();
+    var r = await db.from("profiles").update({ country: L.country || "", state: w.stateAbbrev(), regions: L.regions }).eq("id", me.id);
+    if (r.error) err(r.error, "Could not save your areas.");
+  };
   RBL.saveProfile = async function (patch) {
     var w = W(); var dbp = {};
     if (patch.first != null) dbp.first_name = patch.first; if (patch.last != null) dbp.last_name = patch.last;
