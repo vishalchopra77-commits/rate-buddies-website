@@ -664,7 +664,7 @@
   var FB_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>';
   function jnField(label, name, ph, val, extra) { return '<label class="field"><span>' + label + '</span><input type="' + ((extra && extra.type) || "text") + '" id="' + name + '" placeholder="' + ph + '" value="' + esc(val || "") + '"' + ((extra && extra.attrs) || "") + "></label>"; }
   function authShell(title, sub, body, side) {
-    return '<div class="auth">' + side + '<div class="auth-card">' + (title ? "<h1>" + title + "</h1>" : "") + (sub ? '<p class="au-sub">' + sub + "</p>" : "") + body + '<p class="auth-note">Test site: nothing you type here is sent anywhere.</p></div></div>';
+    return '<div class="auth">' + side + '<div class="auth-card">' + (title ? "<h1>" + title + "</h1>" : "") + (sub ? '<p class="au-sub">' + sub + "</p>" : "") + body + '<p class="auth-note">' + (LIVE() ? "Your details are saved securely in the Rate Buddies member database." : "Test site: nothing you type here is sent anywhere.") + '</p></div></div>';
   }
   function authSide(title) { return '<aside class="auth-side"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><h2>' + title + '</h2><ul><li>Find local buddies</li><li>Refer business to each other</li><li>Swap Google Reviews</li><li>Boost your reputation</li></ul><p>Free to join · Built for Perth tradies</p></aside>'; }
   function pageSignin(mode) {
@@ -672,7 +672,7 @@
     if (mode !== "join") {
       return authShell("Welcome back", "Sign in to see members in your areas.",
         '<form id="signinForm" novalidate>' + jnField("Email", "siEmail", "you@example.com", "", { type: "email", attrs: ' autocomplete="username"' }) + jnField("Password", "siPass", "Your password", "", { type: "password", attrs: ' autocomplete="current-password"' }) + '<button type="submit" class="btn btn-primary auth-submit">Sign in</button></form>' +
-        '<p class="au-hint2">Sign in with your Rate Buddies test account. On this test site any email and a password of 8 or more characters opens the demo account.</p><p class="auth-swap">New here? <a href="#join">Create an account</a></p>', authSide("Welcome back"));
+        '<p class="au-hint2">' + (LIVE() ? "Sign in with the email and password you joined with. New members can sign in once they are approved." : "Sign in with your Rate Buddies test account. On this test site any email and a password of 8 or more characters opens the demo account.") + '</p><p class="auth-swap">New here? <a href="#join">Create an account</a></p>', authSide("Welcome back"));
     }
     var steps = JN.step === "pending" ? "" : jnSteps(JN.step), body = "", title = "Create account", sub = "";
     if (JN.step === 1) {
