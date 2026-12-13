@@ -51,8 +51,9 @@
     me = p.data;
     try { var c = await db.rpc("member_contact", { target: u.id }); if (c.data && c.data[0]) me.phone = c.data[0].phone; } catch (e) {}
     if (me.status !== "approved") {
+      var why = ""; if (me.status === "suspended") { try { var sr = await db.from("profiles").select("suspended_reason").eq("id", u.id).maybeSingle(); why = (sr.data && sr.data.suspended_reason) || ""; } catch (e) {} }
       await db.auth.signOut({ scope: "local" }); w.S.signedIn = false; w.save();
-      w.toast(me.status === "pending" ? "Your profile is still waiting for approval." : "This account can’t sign in right now.");
+      w.toast(me.status === "pending" ? "Your profile is still waiting for approval." : me.status === "suspended" ? "Your account is suspended" + (why ? ": " + why : ".") + " Contact support if you think this is a mistake." : "This account can’t sign in right now.");
       return false;
     }
     applyMe(); w.save();

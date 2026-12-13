@@ -21,3 +21,4 @@
 *.pre-audit
 *.pre-meta
 *.pre-liveclean
+*.pre-susp
