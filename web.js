@@ -726,8 +726,6 @@
         jnField("Password", "jnPass", "At least 8 characters", "", { type: "password", attrs: ' autocomplete="new-password"' }) +
         '<p class="au-group">About you</p><div class="au-two">' + jnField("First name", "jnFirst", "First name", JN.first, { attrs: ' autocomplete="given-name"' }) + jnField("Last name", "jnLast", "Last name", JN.last, { attrs: ' autocomplete="family-name"' }) + '</div>' +
         '<p class="au-group">Where you are</p><div id="auWhere" data-mode="country">' + whereHTML("country") + '</div>' +
-        jnField("Suburb or town", "jnSuburb", "e.g. Joondalup", JN.suburb, { attrs: ' autocomplete="address-level2"' }) +
-        '<p class="au-group">Where do you work?</p><div id="auAreas" data-mode="allareas">' + whereHTML("allareas") + '</div><p class="au-count" id="auCount">' + (nReg ? nReg + " region" + (nReg > 1 ? "s" : "") + " selected" : "Select at least one region") + '</p>' +
         '<p class="au-group">Your business</p>' +
         jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
         '<label class="field auth-trade"><span>Trade or business type</span>' + tradeSelect(JN.trade) + '</label>' +
@@ -764,7 +762,7 @@
       body = '<div id="auWhere" data-mode="areas">' + whereHTML("areas") + '</div><p class="au-count" id="auCount">' + (n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region") + '</p><button type="button" class="btn btn-primary auth-submit" data-act="jn-send">Send for approval</button><p class="au-hint2">New members wait for a super admin to approve their profile before they appear in the circle. You can add a bio, links and more after you are approved.</p><button type="button" class="btn btn-ghost auth-google" data-act="jn-back">Back</button>';
     } else {
       title = "Thanks" + (JN.first ? ", " + esc(JN.first) : "") + ". We are reviewing your profile."; sub = "Your profile stays hidden until a Rate Buddies admin approves it. You will get a notification when you are in. This usually takes a day.";
-      body = '<div class="au-submitted"><strong>Submitted</strong><br>Name: ' + esc((JN.first + " " + JN.last).trim()) + "<br>Trade: " + esc(JN.trade || "To be added") + (JN.business ? "<br>Business: " + esc(JN.business) : "") + (JN.abn ? "<br>ABN: " + esc(JN.abn) : "") + "<br>Suburb: " + esc(JN.suburb || "") + "<br>Country: " + esc(AUTH_LOC.country) + "<br>State or region: " + esc(AUTH_LOC.state) + "<br>Areas: " + esc(regionNames().join(", ")) + '</div>' + (LIVE() ? '<p class="au-hint2">' + (JN.needsConfirm ? "We sent a confirmation link to " + esc(JN.email) + ". Open it first. " : "") + 'A Rate Buddies admin will approve your profile. Once approved, sign in with your email and password.</p><a class="btn btn-primary auth-submit" href="#signin">Go to sign in</a>' : '<button type="button" class="btn btn-primary auth-submit" data-act="jn-approve">Demo: simulate approval</button><p class="au-hint2">In the real app a super admin approves new members from the admin dashboard. This button is only here so you can try the next step.</p>');
+      body = '<div class="au-submitted"><strong>Submitted</strong><br>Name: ' + esc((JN.first + " " + JN.last).trim()) + "<br>Trade: " + esc(JN.trade || "To be added") + (JN.business ? "<br>Business: " + esc(JN.business) : "") + (JN.abn ? "<br>ABN: " + esc(JN.abn) : "") + "<br>Country: " + esc(AUTH_LOC.country) + '</div>' + (LIVE() ? '<p class="au-hint2">' + (JN.needsConfirm ? "We sent a confirmation link to " + esc(JN.email) + ". Open it first. " : "") + 'A Rate Buddies admin will approve your profile. Once approved, sign in with your email and password.</p><a class="btn btn-primary auth-submit" href="#signin">Go to sign in</a>' : '<button type="button" class="btn btn-primary auth-submit" data-act="jn-approve">Demo: simulate approval</button><p class="au-hint2">In the real app a super admin approves new members from the admin dashboard. This button is only here so you can try the next step.</p>');
     }
     return authShell(title, sub, steps + body, authSide("Join your local buddies"));
   }
@@ -1022,13 +1020,11 @@
     else if (f.id === "joinAll") {
       var ge = function (i) { return (document.getElementById(i) || {}).value || ""; };
       var ae = ge("jnEmail").trim(), ap = ge("jnPass");
-      JN.first = ge("jnFirst").trim(); JN.last = ge("jnLast").trim(); JN.suburb = ge("jnSuburb").trim(); JN.business = ge("jnBiz").trim(); JN.trade = ge("auTrade").trim(); JN.abn = ge("jnAbn").trim(); JN.bizPhone = ge("jnBizPhone").trim(); JN.email = ae; JN.password = ap;
+      JN.first = ge("jnFirst").trim(); JN.last = ge("jnLast").trim(); JN.business = ge("jnBiz").trim(); JN.trade = ge("auTrade").trim(); JN.abn = ge("jnAbn").trim(); JN.bizPhone = ge("jnBizPhone").trim(); JN.email = ae; JN.password = ap;
       if (ae.indexOf("@") < 1) { toast("Enter a valid email address."); return; }
       if (ap.length < 8) { toast("Use a password of 8 characters or more."); return; }
       if (!JN.first || !JN.last) { toast("Please add your first and last name."); return; }
       if (COUNTRIES.indexOf(AUTH_LOC.country) < 0) { toast("Choose your country."); return; }
-      if (!JN.suburb) { toast("Please add your suburb or town."); return; }
-      if (!AUTH_LOC.regions.length) { toast("Select at least one region where you work."); return; }
       if (!JN.business) { toast("Please add your business name."); return; }
       if (!JN.trade) { toast("Please choose your trade or business type."); return; }
       if (LIVE()) { RBL.signup(); return; }
