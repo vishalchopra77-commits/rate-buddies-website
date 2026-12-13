@@ -210,7 +210,7 @@
   };
   RBL.swapFor = function (reqId) { return rows.swaps.filter(function (s) { return s.id === reqId; })[0]; };
 
-  var st = document.querySelector(".test-strip span"); if (st) st.textContent = "Beta · Real member accounts. Payments, push notifications and AI are not live yet.";
+  var st = document.querySelector(".test-strip span"); if (st) st.textContent = "Beta · Real member accounts. Payments, push notifications and AI are not live yet."; var sl = document.querySelector(".test-strip a"); if (sl) sl.remove();
   if (!localStorage.getItem("rbw_note")) { var nb = document.createElement("div"); nb.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:#0f1a33;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:560px;margin:0 auto"; nb.innerHTML = '<span style="flex:1">We only store what is needed to keep you signed in. <a href="#privacy" style="color:#8ab4ff">Privacy Policy</a></span><button type="button" style="border:0;background:#2a5bd7;color:#fff;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer">OK</button>'; nb.querySelector("button").onclick = function () { localStorage.setItem("rbw_note", "1"); nb.remove(); }; document.body.appendChild(nb); }
   // live data refreshes every 30 seconds while signed in
   setInterval(function () { if (me && document.visibilityState === "visible") RBL.sync(); }, 30000);

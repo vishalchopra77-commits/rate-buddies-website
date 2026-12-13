@@ -420,3 +420,4 @@ details.au-state .au-kind{padding:0 14px 12px}
 .au-phone{display:flex;gap:8px}
 .au-phone select{flex:0 0 42%;min-width:0}
 .au-phone input{flex:1;min-width:0}
+@media (max-width:700px){.foot a,.hf a{display:inline-block;padding:7px 0}}

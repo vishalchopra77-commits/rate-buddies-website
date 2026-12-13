@@ -167,7 +167,7 @@
     try { document.execCommand("copy"); } catch (e) {} ta.remove(); done();
   }
   function signinPrompt(what) {
-    return '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Sign in to see ' + esc(what) + '</h2><p class="muted" style="margin:0 0 4px">This test site uses a fictional demo account. Live Facebook sign-in is not switched on.</p><div class="actions"><a class="btn btn-fb" href="#signin">Sign in with Facebook</a><button type="button" class="btn btn-primary" data-act="demo-signin">Continue with the demo</button></div></div></div>';
+    return '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Sign in to see ' + esc(what) + '</h2>' + (LIVE() ? '<p class="muted" style="margin:0 0 4px">Sign in with your Rate Buddies account, or sign up free.</p><div class="actions"><a class="btn btn-primary" href="#signin">Sign in</a><a class="btn btn-ghost" href="#join">Sign up</a></div>' : '<p class="muted" style="margin:0 0 4px">This test site uses a fictional demo account. Live Facebook sign-in is not switched on.</p><div class="actions"><a class="btn btn-fb" href="#signin">Sign in with Facebook</a><button type="button" class="btn btn-primary" data-act="demo-signin">Continue with the demo</button></div>') + '</div></div>';
   }
 
   /* ---------- nav + footer ---------- */
@@ -206,7 +206,7 @@
     var foot = document.getElementById("foot");
     if (!S.signedIn && (r === "home" || r === "join" || r === "signin")) {
       foot.className = "foot foot-home";
-      foot.innerHTML = '<div class="hf"><div><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><p>Find local buddies, refer business to each other, swap Google Reviews and boost your reputation.</p></div><div><h4>Get started</h4><ul><li><a href="#join">Sign up</a></li><li><a href="#signin">Sign in</a></li></ul></div><div><h4>More</h4><ul><li><a href="app.html?app=1">Phone version</a></li><li><a href="#home" data-scroll="how">How it works</a></li></ul></div></div><div class="hl"><div>Rate Buddies · ' + VERSION + ' · Desktop website · Test site · Fictional data · Not live</div></div>';
+      foot.innerHTML = '<div class="hf"><div><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><p>Find local buddies, refer business to each other, swap Google Reviews and boost your reputation.</p></div><div><h4>Get started</h4><ul><li><a href="#join">Sign up</a></li><li><a href="#signin">Sign in</a></li></ul></div><div><h4>More</h4><ul>' + (LIVE() ? "" : '<li><a href="app.html?app=1">Phone version</a></li>') + '<li><a href="#home" data-scroll="how">How it works</a></li><li><a href="#privacy">Privacy</a></li><li><a href="#terms">Terms</a></li></ul></div></div><div class="hl"><div>' + (LIVE() ? "© Rate Buddies · Beta" : "Rate Buddies · " + VERSION + " · Desktop website · Test site · Fictional data · Not live") + '</div></div>';
       return;
     }
     foot.className = "foot";
@@ -218,12 +218,12 @@
       account = account.filter(function (i) { return i[1] !== "badges"; });
     }
     foot.innerHTML = '<div class="wrap"><div class="foot-grid">' +
-      '<div><a class="brand" href="#home" style="color:#fff;margin:0 0 10px"><img src="logo-192.png" alt="" style="width:32px;height:32px;border-radius:9px"> Rate Buddies</a><p style="margin:0;opacity:.75;font-weight:650;font-size:13px;max-width:28ch">Find local buddies, refer business to each other, swap Google Reviews and boost your reputation. Test site with fictional demo data.</p></div>' +
+      '<div><a class="brand" href="#home" style="color:#fff;margin:0 0 10px"><img src="logo-192.png" alt="" style="width:32px;height:32px;border-radius:9px"> Rate Buddies</a><p style="margin:0;opacity:.75;font-weight:650;font-size:13px;max-width:28ch">Find local buddies, refer business to each other, swap Google Reviews and boost your reputation.' + (LIVE() ? "" : " Test site with fictional demo data.") + '</p></div>' +
       ul("Find work", findWork) +
-      ul("Your account", account) +
-      ul("Tools", [["AI assistant", "ai-assistant"], ["Review ideas", "review-ideas"], ["Feature board", "feature-board"], ["Messages", "messages"], ["Invite members", "invite"]]) +
-      ul("Help", [["How it works", "how-it-works"], ["Tutorials", "tutorials"], ["FAQs", "faqs"], ["Support", "support"], ["Privacy Policy", "privacy"], ["Terms of Use", "terms"], ["Phone version", "app.html?app=1"]]) +
-      '</div><div class="legal"><span>Rate Buddies · ' + VERSION + ' · Test site · Fictional demo data · Not the live app</span><span>Computers (1024px and up) get this website; phones get the app layout. Illustrations are generated graphics.</span></div></div>';
+      (LIVE() && !S.signedIn ? "" : ul("Your account", account)) +
+      (LIVE() && !S.signedIn ? "" : ul("Tools", [["AI assistant", "ai-assistant"], ["Review ideas", "review-ideas"], ["Feature board", "feature-board"], ["Messages", "messages"], ["Invite members", "invite"]])) +
+      ul("Help", [["How it works", "how-it-works"], ["Tutorials", "tutorials"], ["FAQs", "faqs"], ["Support", "support"], ["Privacy Policy", "privacy"], ["Terms of Use", "terms"]].concat(LIVE() ? [] : [["Phone version", "app.html?app=1"]])) +
+      '</div><div class="legal">' + (LIVE() ? '<span>© Rate Buddies · Beta · Google Review swaps for local tradies</span><span>Illustrations are generated graphics.</span>' : '<span>Rate Buddies · ' + VERSION + ' · Test site · Fictional demo data · Not the live app</span><span>Computers (1024px and up) get this website; phones get the app layout. Illustrations are generated graphics.</span>') + '</div></div>';
   }
 
   function memberCardFeatured(m) {
@@ -308,7 +308,7 @@
       '<section class="sec alt" id="how"><div class="w head-c"><p class="kicker">How it works</p><h2>Three simple steps to a stronger Google profile</h2>' +
       '<p class="sub">No paid reviews and no strangers. Just local businesses that know each other’s work.</p>' +
       '<div class="steps" style="text-align:left">' +
-      '<div class="rstep"><div class="n">1</div><h3>Join and pick your areas</h3><p>Sign up in a minute and choose the suburbs you work in, so you only meet buddies near you.</p></div>' +
+      '<div class="rstep"><div class="n">1</div><h3>Join Rate Buddies</h3><p>Sign up in a minute with your email, trade and country. An admin approves new members so you only meet real local businesses.</p></div>' +
       '<div class="rstep"><div class="n">2</div><h3>Ask a buddy who knows your work</h3><p>Send a Google Review request to a member who has seen the job first hand. They can ask you back.</p></div>' +
       '<div class="rstep"><div class="n">3</div><h3>Swap genuine Google Reviews</h3><p>Leave an honest Google Review for each other and watch your profile build trust with new customers.</p></div>' +
       "</div></div></section>" +
@@ -327,14 +327,15 @@
   function pagePhase2Parked() {
     return '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Coming in phase 2</h2><p class="muted" style="margin:0 0 8px">Facebook vouches and recommendations are parked for phase 2. Nothing was deleted. This test site is phase 1: Google Review swaps only.</p><div class="actions"><a class="btn btn-primary" href="#home">Go home</a><a class="btn btn-ghost" href="#reviews">Google Reviews</a></div></div></div>';
   }
+  function how1() { return LIVE() ? '<div class="card"><div class="step">Step 1</div><h3>Sign up with your email</h3><p>Create your free account with your email and trade details. An admin approves new members before they appear.</p></div>' : '<div class="card"><div class="step">Step 1</div><h3>Sign in with Facebook</h3><p>Use the Facebook account you already have. We never post to your profile unless you choose to.</p></div>'; }
   function howStepsLegacy() {
-    return '<div class="card"><div class="step">Step 1</div><h3>Sign in with Facebook</h3><p>Use the Facebook account you already have. We never post to your profile unless you choose to.</p></div>' +
+    return how1() +
       '<div class="card"><div class="step">Step 2</div><h3>Choose your areas</h3><p>Pick the regions you work in. You’ll only see members and requests that overlap those areas.</p></div>' +
       '<div class="card"><div class="step">Step 3</div><h3>Connect and get work</h3><p>Say hi, swap a Google Business Review for work you’ve had done, and answer Facebook recommendation requests from people near you.</p></div>';
   }
   function howSteps() {
     if (PHASE2) return howStepsLegacy();
-    return '<div class="card"><div class="step">Step 1</div><h3>Sign in with Facebook</h3><p>Use the Facebook account you already have. We never post to your profile unless you choose to.</p></div>' +
+    return how1() +
       '<div class="card"><div class="step">Step 2</div><h3>Choose your areas</h3><p>Pick the regions you work in. You’ll only see members and Google Review requests that overlap those areas.</p></div>' +
       '<div class="card"><div class="step">Step 3</div><h3>Swap Google Reviews</h3><p>Say hi, and swap Google Reviews with your local buddies to boost your reputation.</p></div>';
   }
@@ -344,7 +345,7 @@
     if (DIR.regions === null) DIR.regions = S.myRegions.slice();
     if (params.trade !== undefined) DIR.trade = params.trade;
     if (params.area) DIR.regions = params.area === "all" ? S.myRegions.slice() : [params.area];
-    return pageHero("Find a tradie", "Search members in your areas. Illustrations and members are fictional on this test site.", "img/illust-banner-directory.jpg") +
+    return pageHero("Find a tradie", (LIVE() ? "Search approved members by trade and area." : "Search members in your areas. Illustrations and members are fictional on this test site."), "img/illust-banner-directory.jpg") +
       crumb([["Home", "home"], ["Find a tradie"]]) +
       '<div class="split"><aside class="side" aria-label="Filters"><h2>Filters</h2>' +
       '<div class="seg" role="tablist"><button type="button" class="' + (DIR.regions.length === S.myRegions.length && S.myRegions.every(function (r) { return DIR.regions.indexOf(r) > -1; }) ? "on" : "") + '" data-act="dir-scope" data-v="mine">My areas</button><button type="button" class="' + (DIR.regions.length === REGIONS.length ? "on" : "") + '" data-act="dir-scope" data-v="all">All metro</button></div>' +
@@ -575,18 +576,19 @@
     return pageHero(title, sub, "img/illust-banner-account.jpg") + crumb([["Home", "home"], ["Help", "faqs"], [title]]) + '<div class="view-wrap">' + inner + "</div>";
   }
   function pageHow() {
-    return helpShell("how-it-works", "How it works", "Three steps, the same as the app.", '<div class="cols-3">' + howSteps() + '</div><div class="actions" style="margin-top:20px"><a class="btn btn-fb" href="#signin">Sign in with Facebook</a><a class="btn btn-ghost" href="#directory">Find a tradie</a><a class="btn btn-ghost" href="#tutorials">Watch tutorials</a></div>');
+    return helpShell("how-it-works", "How it works", "Three steps, the same as the app.", '<div class="cols-3">' + howSteps() + '</div><div class="actions" style="margin-top:20px">' + (LIVE() ? '<a class="btn btn-primary" href="#join">Sign up free</a>' : '<a class="btn btn-fb" href="#signin">Sign in with Facebook</a>') + '<a class="btn btn-ghost" href="#directory">Find a tradie</a><a class="btn btn-ghost" href="#tutorials">Watch tutorials</a></div>');
   }
   var TUTS = [["Set up your profile", "Add your trade, bio and photo so members know who you are."], ["Choose your regions", "Pick up to 2 free regions where you work."], ["Swap Google Business Reviews", "Ask buddies you’ve worked with, and leave honest reviews back."], ["Answer Facebook requests", "Recommend people whose work you know. You post it yourself."], ["Earn badges", "Collect vouches and help others to earn badges."]];
+  function tuts() { return LIVE() ? TUTS.filter(function (t) { return !/Facebook/.test(t[0]); }) : TUTS; }
   function pageTutorials() {
-    return helpShell("tutorials", "Tutorials", "Short guides to every part of Rate Buddies.", '<div class="cols-3">' + TUTS.map(function (t, i) { return '<div class="card"><div class="rstep">Tutorial ' + (i + 1) + "</div><h3>" + t[0] + "</h3><p>" + t[1] + '</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="tut" data-v="' + i + '">Watch</button></div></div>'; }).join("") + "</div>");
+    return helpShell("tutorials", "Tutorials", "Short guides to every part of Rate Buddies.", '<div class="cols-3">' + tuts().map(function (t, i) { return '<div class="card"><div class="rstep">Tutorial ' + (i + 1) + "</div><h3>" + t[0] + "</h3><p>" + t[1] + '</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="tut" data-v="' + i + '">Watch</button></div></div>'; }).join("") + "</div>");
   }
-  var FAQS = [["Is this the live app?", "No. This is a test site with fictional demo data. Nothing you do here is sent to Facebook, Google or the live app."], ["Does Rate Buddies post to my Facebook?", "Never, unless you choose to post something yourself."], ["How many regions do I get?", "2 regions are free on your plan. Extra regions follow your plan rates."], ["What counts as a genuine Google Review?", "A review written in your own words about real work you’ve had done or seen."], ["How do I get a badge?", "Collect vouches from members, leave genuine Google Reviews and answer recommendation requests."]];
+  var FAQS_DEMO = ["Is this the live app?", "No. This is a test site with fictional demo data. Nothing you do here is sent to Facebook, Google or the live app."], FAQS_LIVE = ["Is Rate Buddies open to everyone?", "Rate Buddies is in beta for local tradies. Sign up free and an admin approves your profile before you appear to other members."]; var FAQS = [["Does Rate Buddies post to my Facebook?", "Never, unless you choose to post something yourself."], ["How many regions do I get?", "2 regions are free on your plan. Extra regions follow your plan rates."], ["What counts as a genuine Google Review?", "A review written in your own words about real work you’ve had done or seen."], ["How do I get a badge?", "Collect vouches from members, leave genuine Google Reviews and answer recommendation requests."]];
   function pageFaqs() {
-    return helpShell("faqs", "FAQs", "Quick answers to common questions.", '<div class="faq">' + FAQS.map(function (f) { return "<details><summary>" + f[0] + "</summary><p>" + f[1] + "</p></details>"; }).join("") + '</div><div class="actions"><a class="btn btn-primary" href="#support">Still stuck? Contact support</a></div>');
+    return helpShell("faqs", "FAQs", "Quick answers to common questions.", '<div class="faq">' + (LIVE() ? [FAQS_LIVE] : [FAQS_DEMO]).concat(FAQS.filter(function (f) { return !(LIVE() && /Facebook/.test(f[0])); })).map(function (f) { return "<details><summary>" + f[0] + "</summary><p>" + f[1] + "</p></details>"; }).join("") + '</div><div class="actions"><a class="btn btn-primary" href="#support">Still stuck? Contact support</a></div>');
   }
   function pageSupport() {
-    return helpShell("support", "Support", "Messages from this test site are not sent.", '<form class="card" id="supForm" style="max-width:720px"><label class="field"><span>Topic</span><select id="spTopic"><option>Account and sign-in</option><option>Google Reviews</option><option>Recommendations</option><option>Billing</option><option>Something else</option></select></label><label class="field"><span>Message</span><textarea id="spMsg" placeholder="How can we help?"></textarea></label><div class="actions"><button type="submit" class="btn btn-primary">Send message</button><a class="btn btn-ghost" href="#faqs">Read the FAQs</a></div></form>');
+    return helpShell("support", "Support", LIVE() ? (S.signedIn ? "Tell us what you need and we will get back to you." : "Sign in first, then tell us what you need.") : "Messages from this test site are not sent.", '<form class="card" id="supForm" style="max-width:720px"><label class="field"><span>Topic</span><select id="spTopic"><option>Account and sign-in</option><option>Google Reviews</option><option>Recommendations</option><option>Billing</option><option>Something else</option></select></label><label class="field"><span>Message</span><textarea id="spMsg" placeholder="How can we help?"></textarea></label><div class="actions"><button type="submit" class="btn btn-primary">Send message</button><a class="btn btn-ghost" href="#faqs">Read the FAQs</a></div></form>');
   }
   var COUNTRIES = ["Australia", "New Zealand", "Canada", "United Kingdom", "United States"];
   var AUTH_LOC = { country: "", state: "", regions: [] };
@@ -829,7 +831,7 @@
       "<h2>Contact</h2><p>Use the <a href=\"#support\">Support</a> page.</p>");
   }
   function pageNotFound() {
-    return '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Page not found</h2><div class="actions"><a class="btn btn-primary" href="#home">Go home</a></div></div></div>';
+    return '<div class="view-wrap"><div class="card prompt-card"><h1 style="margin:0 0 8px;font-size:26px">Page not found</h1><p class="muted" style="margin:0 0 10px">That page doesn’t exist or has moved. Head back home and try again.</p><div class="actions"><a class="btn btn-primary" href="#home">Go home</a></div></div></div>';
   }
 
   /* ---------- router ---------- */
@@ -893,7 +895,7 @@
     renderFoot(p.r);
     if (p.r === "directory" || p.r === "members") fillDirectory();
     noOrphans(document.getElementById("view"));
-    document.title = "Rate Buddies — " + (TITLES[p.r] || p.r.replace(/-/g, " ")) + " · " + VERSION + " test";
+    var tt = TITLES[p.r] || p.r.replace(/-/g, " "); tt = tt.charAt(0).toUpperCase() + tt.slice(1); document.title = (p.r === "home" ? "Rate Buddies — Swap Google Reviews with local tradies" : tt + " · Rate Buddies");
     var ms = document.getElementById("msgs"); if (ms) ms.scrollTop = ms.scrollHeight;
     if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
   }
@@ -992,7 +994,7 @@
       case "vote": var f = S.features.filter(function (x) { return x.id === v; })[0]; f.mine = !f.mine; f.votes += f.mine ? 1 : -1; save(); toast(f.mine ? "Vote added." : "Vote removed."); rerender(); break;
       case "inv-copy": copy(document.getElementById("invLink").value, "Invite link copied"); break;
       case "inv-msg": modal("Invite message", '<label class="field"><span>Message</span><textarea id="invTxt">G’day! I’m using Rate Buddies to swap Google Business Reviews and recommendations with tradies I trust. Join me: https://ratebuddies.com/invite/VC-DEMO</textarea></label>', [["Close", "ghost", "close"], ["Copy message", "primary", "copy"]], function () {}); modalCb = function () { copy("G’day! I’m using Rate Buddies to swap Google Business Reviews and recommendations with tradies I trust. Join me: https://ratebuddies.com/invite/VC-DEMO", "Invite message copied"); }; break;
-      case "tut": modal(TUTS[+v][0], "<p>" + TUTS[+v][1] + "</p><p>Tutorial videos play in the app. This test site shows the written steps.</p>", [["Close", "ghost", "close"], ["Next tutorial", "primary", "next"]], function () { var nx = (+v + 1) % TUTS.length; document.querySelector('[data-act="tut"][data-v="' + nx + '"]').click(); }); break;
+      case "tut": modal(tuts()[+v][0], "<p>" + tuts()[+v][1] + "</p><p>Tutorial videos play in the app. This test site shows the written steps.</p>", [["Close", "ghost", "close"], ["Next tutorial", "primary", "next"]], function () { var nx = (+v + 1) % TUTS.length; document.querySelector('[data-act="tut"][data-v="' + nx + '"]').click(); }); break;
       case "preview-profile": modal("Your public profile", '<div class="who" style="gap:14px"><span class="av av-lg">' + esc(ME.initials) + '</span><div><div style="font-size:20px;font-weight:800">' + esc(ME.name) + '</div><div class="muted">' + esc(S.profile.trade) + " · " + S.received.length + " Google Reviews</div></div></div><p style=\"margin-top:12px\">" + esc(S.profile.bio) + "</p>", [["Close", "primary", "close"]]); break;
     }
   });
