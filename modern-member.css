@@ -88,3 +88,4 @@ main#view .side.acct-nav a.on { background: rgba(26,102,196,.45); color: #fff; }
   body.has-side main#view .side.acct-nav h2, body.has-side main#view .side.acct-nav .grp { color: #64748B; }
 }
 @media (max-width: 991px) { .nav .nav-acct { display: none; } }
+@media (max-width: 991px) { body.has-side .nav:not(.nav-home) .nav-links.nav-acct { display: none; } }
