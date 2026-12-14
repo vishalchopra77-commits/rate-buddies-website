@@ -549,7 +549,7 @@
   }
   function pagePlan() {
     return acctShell("subscription", "Plan and billing", "Payments are not live on this test site. Nothing is charged.",
-      '<div class="card"><div class="sec-title"><h2>BizPro</h2><span class="status ok">Active (demo)</span></div><dl class="kv"><dt>Price</dt><dd>$50/month, first month free</dd><dt>Regions</dt><dd>2 free · ' + S.myRegions.length + " in use</dd><dt>Next bill</dt><dd>Not live — demo only</dd></dl><div class=\"actions\"><button type=\"button\" class=\"btn btn-primary\" data-act=\"manage-plan\">Manage plan</button><a class=\"btn btn-ghost\" href=\"#my-regions\">Change regions</a></div></div>");
+      '<div class="card"><div class="sec-title"><h2>BizPro</h2><span class="status ok">Active (demo)</span></div><dl class="kv"><dt>Price</dt><dd>7 days free, then $18/month</dd><dt>Regions</dt><dd>2 free · ' + S.myRegions.length + " in use</dd><dt>Next bill</dt><dd>Not live — demo only</dd></dl><div class=\"actions\"><button type=\"button\" class=\"btn btn-primary\" data-act=\"manage-plan\">Manage plan</button><a class=\"btn btn-ghost\" href=\"#my-regions\">Change regions</a></div></div>");
   }
   function pageIdeas() {
     var ideas = S.ideas.map(function (t, i) { return '<div class="idea"><p>' + esc(t) + '</p><button type="button" class="btn btn-ghost btn-sm" data-act="idea-copy" data-v="' + i + '">Copy</button></div>'; }).join("");
@@ -1010,7 +1010,7 @@
       case "notif": var n = S.notifs.filter(function (x) { return x.id === v; })[0]; n.read = true; save(); go(n.go); break;
       case "notif-all": S.notifs.forEach(function (x) { x.read = true; }); save(); toast("All notifications marked as read."); rerender(); break;
       case "reset-demo": var si = S.signedIn; S = clone(DEFAULT); S.signedIn = si; save(); DIR.regions = null; toast("Demo data reset."); rerender(); break;
-      case "manage-plan": modal("Payments aren’t live", "<p>This test site doesn’t take payments or open Stripe. On the live website you’ll start or manage your $50/month plan (first month free) and extra regions here.</p>", [["OK", "primary", "close"]]); break;
+      case "manage-plan": modal("Payments aren’t live", "<p>This test site doesn’t take payments or open Stripe. On the live website you’ll start or manage your $18/month plan (7 days free first) and extra regions here.</p>", [["OK", "primary", "close"]]); break;
       case "idea-copy": copy(S.ideas[+v], "Idea copied"); break;
       case "ai-q": aiAsk(v); break;
       case "vote": var f = S.features.filter(function (x) { return x.id === v; })[0]; f.mine = !f.mine; f.votes += f.mine ? 1 : -1; save(); toast(f.mine ? "Vote added." : "Vote removed."); rerender(); break;

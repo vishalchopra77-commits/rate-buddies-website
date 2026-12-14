@@ -8297,7 +8297,7 @@ html body .screen.screen .rb-web-verline.rb-web-verline { display: block !import
       <div class="studio-notes">
         <ul>
           <li><strong>Confirmed:</strong> review ideas have a Copy button and are unique per member (daily Google review cap of 3 per business, Perth midnight reset); website and social links on profiles; richer profile sections (about, expertise, gallery, ideal referral partner, goals); first and last name are separate; new members wait for admin approval; AI assistant (mock) with voice commands that open pages for you to tap; chat photos, files and emoji; a long Australian list of trades and local business types (hairdressers, barbers, cafes, shops and clinics as well as plumbers and electricians); recommendation alerts; a member Home dashboard with separate Google, Facebook and Messages sections; Chat in the top bar next to notifications; a Facebook tab with Circle, Recommend (admin-posted Facebook group links to open, copy a unique vouch idea, and mark as done) and Promotion queue (queue stays easy to find) and a queue row on profile (paid jump later, price to be set); trade cover photos and a small trade icon after each trade name; Your areas on My profile; Facebook-style friend buttons; Instagram-style Review back; a polished, mobile-friendly admin dashboard; and a Devi automation preview (simulated Facebook-group matches wait for a one-tap Approve from Grok Bot, then go to the Recommend feed and alert members in that trade and area).</li>
-          <li><strong>Open questions:</strong> the real app name, and the price of a queue jump (shown as Price to be set). Membership: 1 month free, then $50 / month (AUD, incl. GST).</li>
+          <li><strong>Open questions:</strong> the real app name, and the price of a queue jump (shown as Price to be set). Membership: 7 days free, then $18 / month (AUD, incl. GST).</li>
           <li><strong>Data:</strong> 13 fictional members only. No real people or businesses.</li>
         </ul>
       </div>
@@ -14722,7 +14722,7 @@ window.TC_BUSINESS_CATEGORIES = {
     { id: "more", title: "More menu", sub: "Search, shortcuts and account in an apps grid" },
     { id: "tutorials", title: "Video tutorials", sub: "Short guides on how to use Rate Buddies" },
     { id: "drawer", title: "More menu", sub: "Search, shortcuts and account in an apps grid" },
-    { id: "subscription", title: "Subscription", sub: "1 month free, then $50 / month (AUD, incl. GST)" },
+    { id: "subscription", title: "Subscription", sub: "7 days free, then $18 / month (AUD, incl. GST)" },
     { id: "invite", title: "Invite a tradie", sub: "Share a join link" },
     { id: "help", title: "Help & how it works", sub: "Circle rules and review guidance" },
     { id: "my-regions", title: "Your areas", sub: "State, then metro or regional, then regions" },
@@ -17593,8 +17593,8 @@ function facebookF(size, color) {
       '<div class="auth-hero"><h2>Your plan</h2><p>One simple membership. Try everything free for a month.</p></div>' +
       '<article class="plan-card current rb-plan">' +
         '<div class="plan-top"><h3>Rate Buddies membership</h3><span class="plan-badge trial">' + (trialLeft > 0 ? 'Free trial · ' + trialLeft + ' day' + (trialLeft === 1 ? '' : 's') + ' left' : 'Free month ended') + '</span></div>' +
-        '<p class="plan-hero">1 month free</p>' +
-        '<p class="plan-price">$50 / month after your free month</p>' +
+        '<p class="plan-hero">7 days free</p>' +
+        '<p class="plan-price">$18 / month after your 7-day free trial</p>' +
         '<p class="plan-gst">AUD, incl. GST. Cancel any time before the free month ends and you will not be charged.</p>' +
         '<ul class="plan-list">' +
           '<li>Profile, regions and member list</li>' +
@@ -32673,7 +32673,7 @@ document.addEventListener("DOMContentLoaded", function () { setTimeout(function 
       e.stopPropagation();
       draftSheet(
         "Payments are not live",
-        "This test site does not take payments or open Stripe. In the live website, members will start a $50/month plan (first month free) and manage extra regions here.",
+        "This test site does not take payments or open Stripe. In the live website, members will start a $18/month plan (7 days free first) and manage extra regions here.",
         "OK"
       );
       return;
