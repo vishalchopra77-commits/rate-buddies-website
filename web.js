@@ -222,7 +222,7 @@
       ul("Find work", findWork) +
       (LIVE() && !S.signedIn ? "" : ul("Your account", account)) +
       (LIVE() && !S.signedIn ? "" : ul("Tools", [["AI assistant", "ai-assistant"], ["Review ideas", "review-ideas"], ["Feature board", "feature-board"], ["Messages", "messages"], ["Invite members", "invite"]])) +
-      ul("Help", [["How it works", "how-it-works"], ["Tutorials", "tutorials"], ["FAQs", "faqs"], ["Support", "support"], ["Privacy Policy", "privacy"], ["Terms of Use", "terms"]].concat(LIVE() ? [] : [["Phone version", "app.html?app=1"]])) +
+      ul("Help", [["How it works", "how-it-works"], ["Tutorials", "tutorials"], ["FAQs", "faqs"], ["Support", "support"], ["Join the waitlist", "waitlist"], ["Privacy Policy", "privacy"], ["Terms of Use", "terms"]].concat(LIVE() ? [] : [["Phone version", "app.html?app=1"]])) +
       '</div><div class="legal">' + (LIVE() ? '<span>© Rate Buddies · Beta · Google Review swaps for local tradies</span><span>Illustrations are generated graphics.</span>' : '<span>Rate Buddies · ' + VERSION + ' · Test site · Fictional demo data · Not the live app</span><span>Computers (1024px and up) get this website; phones get the app layout. Illustrations are generated graphics.</span>') + '</div></div>';
   }
 
@@ -793,6 +793,16 @@
     return acctShell("ai-assistant", "AI voice command", "A hands-free demo with sample answers. No microphone or AI is connected on this test site.",
       '<div class="card voice"><button type="button" class="voice-mic" data-act="voice-listen" aria-label="Tap to talk"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p class="voice-state" id="voiceState">Tap the microphone, then pick something to ask</p><div class="chips voice-chips">' + Object.keys(VOICE_A).map(function (q) { return '<button type="button" class="chip" data-act="voice-ask" data-v="' + esc(q) + '">' + esc(q) + "</button>"; }).join("") + '</div><div class="voice-out" id="voiceOut" aria-live="polite"></div></div>');
   }
+  var WL = { done: "" };
+  var FB_GROUP = "https://www.facebook.com/groups/1759241485177001";
+  function pageWaitlist() {
+    if (WL.done) return authShell("You’re on the list", WL.done === "dup" ? "That email is already on the waitlist. Nothing more to do." : "Thanks. We will email you the moment Rate Buddies opens.",
+      '<p class="au-hint2">Want to hear first? Join our Facebook group and you will be notified there too when we go live.</p><div class="auth-actions"><a class="btn btn-primary" href="' + FB_GROUP + '" target="_blank" rel="noopener noreferrer">Join our Facebook group</a><a class="btn btn-ghost" href="#home">Back to home</a></div>', authSide("You’re on the list"));
+    return authShell("Join the waitlist", "Rate Buddies is opening soon. Leave your details and we will email you the day it goes live.",
+      '<form id="waitForm" novalidate>' + jnField("First name", "wlFirst", "e.g. Sam", "", { attrs: ' autocomplete="given-name"' }) + jnField("Email", "wlEmail", "you@example.com", "", { type: "email", attrs: ' autocomplete="email"' }) + acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", "") +
+      '<div style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" id="wlHp" tabindex="-1" autocomplete="off"></div><button type="submit" class="btn btn-primary auth-submit">Join the waitlist</button></form>' +
+      '<p class="au-hint2">Free to join. No spam: one email when we open.</p><p class="auth-swap"><a href="' + FB_GROUP + '" target="_blank" rel="noopener noreferrer">Or join our Facebook group</a> to be notified there.</p>', authSide("Be first in when we open"));
+  }
   function pageForgot() {
     return authShell("Forgot your password?", "Enter your email and we’ll send you a link to choose a new one.",
       '<form id="forgotForm" novalidate>' + jnField("Email", "fgEmail", "you@example.com", "", { type: "email", attrs: ' autocomplete="username"' }) + '<button type="submit" class="btn btn-primary auth-submit">Send reset link</button></form>' +
@@ -877,6 +887,7 @@
     "google-connect": function () { return pageGoogleConnect(); },
     "ai-voice": function () { return pageAIVoice(); },
     forgot: function () { return pageForgot(); },
+    waitlist: function () { return pageWaitlist(); },
     reset: function () { return pageReset(); },
     "change-password": function () { return pageChangePassword(); },
     privacy: function () { return pagePrivacy(); },
@@ -1031,6 +1042,17 @@
   document.addEventListener("click", function (e) { var b = document.getElementById("auTradeList"); if (b && !b.hidden && !(e.target.closest && e.target.closest(".auth-trade"))) b.hidden = true; if (!(e.target.closest && e.target.closest(".auth-ac"))) document.querySelectorAll(".auth-ac .ac").forEach(function (x) { x.hidden = true; }); });
   document.addEventListener("submit", function (e) {
     var f = e.target; e.preventDefault();
+    if (f.id === "waitForm") {
+      if (document.getElementById("wlHp").value) { WL.done = "ok"; rerender(); return; }
+      var wf = document.getElementById("wlFirst").value.trim(), we = document.getElementById("wlEmail").value.trim(), wt = document.getElementById("auTrade").value.trim();
+      if (!wf) { toast("Enter your first name."); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(we)) { toast("Enter a valid email address."); return; }
+      if (!wt) { toast("Pick your trade from the list as you type."); return; }
+      var wm = tradeList().filter(function (x) { return x.toLowerCase() === wt.toLowerCase(); })[0];
+      if (!wm) { toast("Pick your trade from the list as you type."); return; }
+      if (LIVE()) { if (WL.busy) return; WL.busy = true; RBL.waitlist({ first: wf, email: we, trade: wm }).then(function (r) { WL.busy = false; if (r) { WL.done = r; rerender(); } }); } else { WL.done = "ok"; rerender(); }
+      return;
+    }
     if (f.id === "forgotForm") { var fe = document.getElementById("fgEmail").value.trim(); if (fe.indexOf("@") < 1) { toast("Enter a valid email address."); return; } if (LIVE()) { RBL.forgot(fe); } else { toast("Demo only: no email is sent from the demo version."); } return; }
     if (f.id === "resetForm" || f.id === "changePwForm") { var a1 = document.getElementById(f.id === "resetForm" ? "rsPass" : "cpPass").value, a2 = document.getElementById(f.id === "resetForm" ? "rsPass2" : "cpPass2").value; if (a1.length < 8) { toast("Use a password of 8 characters or more."); return; } if (a1 !== a2) { toast("The two passwords don’t match."); return; } if (LIVE()) { RBL.setPassword(a1, f.id === "resetForm"); } else { toast("Demo only: no password is changed in the demo version."); } return; }
     if (f.id === "signinForm") { var em = document.getElementById("siEmail").value.trim(), pw = document.getElementById("siPass").value; if (em.indexOf("@") < 1) { toast("Enter a valid email address."); return; } if (pw.length < 8) { toast("Use a password of 8 characters or more."); return; } if (LIVE()) { RBL.login(em, pw); return; } demoSignIn(); }

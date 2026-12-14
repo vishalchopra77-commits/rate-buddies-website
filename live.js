@@ -122,6 +122,11 @@
     if (r.error) { W().toast("Could not send: " + r.error.message); return false; }
     return true;
   };
+  RBL.waitlist = async function (d) {
+    var r = await db.from("waitlist").insert({ first_name: d.first, email: d.email, trade: d.trade });
+    if (r.error) { if (r.error.code === "23505") return "dup"; W().toast("Could not join the waitlist. Please try again."); return false; }
+    return "ok";
+  };
   RBL.logout = async function () { await db.auth.signOut({ scope: "local" }); me = null; };
 
   RBL.saveWhere = async function () {
