@@ -209,3 +209,10 @@ details.au-state { border-radius: 16px; border-color: #CBD5E1; background: var(-
   .btn-primary:not(.btn-sm):not(.nav .btn) { padding: 14px 22px; }
   .auth-card h1 { font-size: 28px; }
 }
+
+/* ---- progress card on member home ---- */
+.dash-goal { margin: 0 0 18px; background: linear-gradient(135deg, #EFF6FF, #FFFFFF 60%, #FFFBEB); }
+.dash-goal .dash-ico { background: var(--sun-soft); color: var(--sun-deep); font-size: 20px; }
+.dash-goal-t { margin: 14px 0 2px; font-size: 18px; font-weight: 700; color: var(--sl-ink); }
+.dash-goal-s { margin: 0; color: var(--sl-muted); font-size: 16px; }
+.sl-star.on { box-shadow: 0 6px 16px -6px rgba(217,119,6,.55); }

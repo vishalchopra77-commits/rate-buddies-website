@@ -145,6 +145,21 @@
   function crumb(parts) { return '<div class="crumb">' + parts.map(function (p) { return p[1] ? '<a href="#' + p[1] + '">' + esc(p[0]) + "</a>" : esc(p[0]); }).join(" / ") + "</div>"; }
 
   var toastTimer;
+  function confetti() {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var box = document.createElement("div"); box.className = "sl-confetti"; box.setAttribute("aria-hidden", "true");
+    var cols = ["#3B82F6", "#FBBF24", "#22C55E", "#A855F7"];
+    for (var i = 0; i < 48; i++) { var p = document.createElement("i"); p.style.left = (Math.random() * 100) + "%"; p.style.background = cols[i % 4]; p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px"); p.style.animationDelay = (Math.random() * 0.3) + "s"; box.appendChild(p); }
+    document.body.appendChild(box); setTimeout(function () { box.remove(); }, 2200);
+  }
+  window.RBConfetti = confetti;
+  function starSvg() { return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.2 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>'; }
+  function progressCard(today, cap, given) {
+    var left = cap - today, stars = "";
+    for (var i = 0; i < cap; i++) stars += '<span class="sl-star' + (i < today ? " on" : "") + '">' + starSvg() + "</span>";
+    var msg = today >= cap ? "All " + cap + " reviews in for today. Nice work." : today ? today + " of " + cap + " today. " + left + " more to reach your daily goal." : "No reviews yet today. Ask a buddy to get your first star.";
+    return '<section class="dash-card dash-goal"><div class="dash-head"><span class="dash-ico">&#9733;</span><h2>Today\u2019s progress</h2></div><div class="sl-stars sl-badge-wrap">' + stars + '</div><div class="sl-progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + cap + '" aria-valuenow="' + today + '"><i style="width:' + Math.round(today * 100 / cap) + '%"></i></div><p class="dash-goal-t">' + msg + '</p><p class="dash-goal-s">' + given + ' Google Review' + (given === 1 ? "" : "s") + ' given so far</p></section>';
+  }
   function toast(msg) {
     var old = document.querySelector(".toast"); if (old) old.remove();
     var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
@@ -257,6 +272,7 @@
   function openReqFor(id) { return S.requests.filter(function (q) { return q.from === id && q.status === "open"; })[0]; }
   function greetHi() { var h = new Date().getHours(); return h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 17 ? "Good afternoon" : h >= 17 && h < 21 ? "Good evening" : "Hello"; }
   function pageDashboard() {
+    try { var dk = 'rb_goal_' + new Date().toDateString(); if (Math.min(S.received.length, 3) >= 3 && !sessionStorage.getItem(dk)) { sessionStorage.setItem(dk, '1'); setTimeout(confetti, 400); } } catch (e) {}
     var G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/></svg>';
     var cap = 3, today = Math.min(S.received.length, cap), given = S.given == null ? 2 : S.given;
     var backs = S.received.map(function (r) { var m = byId(r.from); if (m && S.me && !openReqFor(m.id)) return ""; return m ? '<div class="dash-row"><a class="dash-who" href="#member/' + m.id + '">' + av(m) + "<span><strong>" + esc(m.name) + "</strong><em>left you a Google review</em></span></a><button type=\"button\" class=\"btn btn-primary btn-sm\" data-act=\"leave-review\" data-v=\"" + (openReqFor(m.id) ? openReqFor(m.id).id : "") + "\">Review back</button></div>" : ""; }).join("") || '<p class="dash-empty">No review-backs waiting.</p>';
@@ -270,7 +286,7 @@
     var acts = [["directory", "Find a tradie"], ["reviews", "Google Reviews"], ["review-ideas", "Review ideas"], ["ai-assistant", "AI assistant"], ["invite", "Invite a tradie"]];
     var feed = visibleNotifs().slice(0, 5).map(function (n) { return '<a class="dash-feed" href="#' + esc(n.go || "notifications") + '"><i></i><span>' + esc(n.t) + "<small>" + esc(n.w || "") + "</small></span></a>"; }).join("") || '<p class="dash-empty">Nothing yet. Your activity will show here.</p>';
     return '<div class="dash"><div class="dash-hello"><span class="av av-lg">' + esc(ME.initials) + '</span><div><p class="dash-greet">' + greetHi() + ", " + esc(ME.first) + '</p><p class="dash-biz">' + esc(ME.biz) + "</p></div></div>" +
-      '<div class="dash-grid"><section class="dash-card"><div class="dash-head"><span class="dash-ico">' + G + "</span><h2>Google Reviews</h2></div>" + tiles([[today + " of " + cap, "Received today"], [String(given), "Given"]]) +
+      progressCard(today, cap, given) + '<div class="dash-grid"><section class="dash-card"><div class="dash-head"><span class="dash-ico">' + G + "</span><h2>Google Reviews</h2></div>" + tiles([[today + " of " + cap, "Received today"], [String(given), "Given"]]) +
       '<p class="dash-sub">Review back</p>' + backs + '<a class="dash-cta" href="#reviews">Open Google Reviews</a></section>' +
       '<section class="dash-card"><div class="dash-head"><span class="dash-ico msg">' + "&#9993;" + "</span><h2>Messages</h2></div>" + tiles([[String(unread), "Unread"], [String(keys.length), "Chats"]]) + chats + '<a class="dash-cta" href="#messages">Open chats</a></section></div>' +
       '<p class="dash-label">Quick actions</p><div class="dash-actions">' + acts.map(function (a) { return '<a class="dash-action" href="#' + a[0] + '">' + a[1] + "</a>"; }).join("") + "</div>" +
