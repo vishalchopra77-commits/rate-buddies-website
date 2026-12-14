@@ -170,3 +170,14 @@ a.goal-stat { text-decoration: none; color: inherit; } a.goal-stat:hover span { 
 .rp-empty { padding: 28px 18px; color: #64748B; margin: 0; }
 @media (max-width: 760px) { .rp-kpis { grid-template-columns: 1fr 1fr; gap: 10px; } .rp-table thead { display: none; } .rp-table, .rp-table tbody, .rp-table tr, .rp-table td { display: block; } .rp-table tr { padding: 10px 14px; border-bottom: 1px solid #F1F5F9; } .rp-table td { border: 0; padding: 4px 0; } .rp-table td::before { content: attr(data-label); display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #94A3B8; } .rp-table td[data-label=""]::before { display: none; } }
 @media (min-width: 992px) { body.has-side .view-wrap, body.has-side .ph .wrap, body.has-side main#view .wrap { width: auto; } }
+
+/* ---- notification rows: padding and spacing ---- */
+main#view .card > .notif, main#view .notif { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; padding: 14px 18px; margin: 0 0 10px; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; box-shadow: none; }
+main#view .card > .notif:last-child { margin-bottom: 0; }
+main#view .notif.unread { background: #EEF4FC; border-color: #BFD5F2; }
+main#view .notif .t { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.4; color: #0F172A; }
+main#view .notif .dot { flex: none; width: 8px; height: 8px; margin: 0; border-radius: 999px; background: #1A66C4; }
+main#view .notif .muted { margin-top: 2px; font-size: 13px; }
+main#view .notif.unread .muted { padding-left: 18px; }
+main#view .notif .btn { min-height: 36px; padding: 6px 16px; }
+@media (max-width: 560px) { main#view .notif { padding: 12px 14px; gap: 10px; } }
