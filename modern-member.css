@@ -126,3 +126,24 @@ main#view .side.acct-nav a.on { background: rgba(26,102,196,.45); color: #fff; }
 .composer input { flex: 1 1 auto; min-width: 0; width: auto; }
 .composer .btn { flex: none; width: auto; }
 .composer .voice-note { padding: 8px 12px; min-height: 38px; }
+
+/* ---- daily goal card ---- */
+.dash-goal { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px; padding: 24px 28px; margin: 0 0 18px; background: #fff; }
+.goal-ring { position: relative; width: 112px; height: 112px; flex: none; }
+.goal-ring svg { width: 100%; height: 100%; }
+.gr-track { fill: none; stroke: #E8F0FB; stroke-width: 9; }
+.gr-bar { fill: none; stroke: #1A66C4; stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 600ms ease-out; }
+.dash-goal.done .gr-bar { stroke: #22C55E; }
+.gr-t { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.gr-t b { font-size: 30px; font-weight: 700; color: #0F172A; } .gr-t span { font-size: 13px; color: #64748B; }
+.goal-eyebrow { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: #1A66C4; }
+.goal-h { margin: 2px 0 4px; font-size: 20px; font-weight: 700; color: #0F172A; }
+.goal-msg { margin: 0 0 12px; color: #475569; font-size: 14px; }
+.goal-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.gs { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border: 1px solid #E2E8F0; border-radius: 999px; font-size: 13px; color: #64748B; background: #F8FAFC; }
+.gs-dot { width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; background: #E2E8F0; color: #64748B; font-size: 12px; font-weight: 500; }
+.gs-dot svg { width: 13px; height: 13px; }
+.gs.on { background: #DCFCE7; border-color: #BBF7D0; color: #15803D; } .gs.on .gs-dot { background: #22C55E; color: #fff; }
+.goal-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; text-align: right; }
+.goal-stat b { display: block; font-size: 26px; font-weight: 700; color: #0F172A; line-height: 1.1; } .goal-stat span { font-size: 13px; color: #64748B; }
+@media (max-width: 760px) { .dash-goal { grid-template-columns: auto 1fr; gap: 16px; padding: 18px; } .goal-ring { width: 84px; height: 84px; } .gr-t b { font-size: 22px; } .goal-side { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; text-align: left; border-top: 1px solid #F1F5F9; padding-top: 12px; } .goal-h { font-size: 18px; } }

@@ -155,10 +155,17 @@
   window.RBConfetti = confetti;
   function starSvg() { return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.2 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>'; }
   function progressCard(today, cap, given) {
-    var left = cap - today, stars = "";
-    for (var i = 0; i < cap; i++) stars += '<span class="sl-star' + (i < today ? " on" : "") + '">' + starSvg() + "</span>";
-    var msg = today >= cap ? "All " + cap + " reviews in for today. Nice work." : today ? today + " of " + cap + " today. " + left + " more to reach your daily goal." : "No reviews yet today. Ask a buddy to get your first star.";
-    return '<section class="dash-card dash-goal"><div class="dash-head"><span class="dash-ico">&#9733;</span><h2>Today\u2019s progress</h2></div><div class="sl-stars sl-badge-wrap">' + stars + '</div><div class="sl-progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + cap + '" aria-valuenow="' + today + '"><i style="width:' + Math.round(today * 100 / cap) + '%"></i></div><p class="dash-goal-t">' + msg + '</p><p class="dash-goal-s">' + given + ' Google Review' + (given === 1 ? "" : "s") + ' given so far</p></section>';
+    var pct = Math.round(today * 100 / cap), done = today >= cap, left = cap - today, steps = "";
+    var chk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5L19 7"/></svg>';
+    for (var i = 0; i < cap; i++) steps += '<li class="gs' + (i < today ? " on" : "") + '"><span class="gs-dot">' + (i < today ? chk : (i + 1)) + '</span><span>Review ' + (i + 1) + '</span></li>';
+    var C = 2 * Math.PI * 44, off = C - (C * pct / 100);
+    var title = done ? "Daily goal reached" : "Daily review goal";
+    var msg = done ? "All " + cap + " Google Reviews are in for today. Nice work." : today ? left + " more review" + (left === 1 ? "" : "s") + " to reach today\u2019s goal." : "Ask a buddy for your first review today.";
+    return '<section class="dash-card dash-goal' + (done ? " done" : "") + '"><div class="goal-ring" role="progressbar" aria-valuemin="0" aria-valuemax="' + cap + '" aria-valuenow="' + today + '" aria-label="Reviews received today">' +
+      '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="gr-track"/><circle cx="50" cy="50" r="44" class="gr-bar" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 50 50)"/></svg>' +
+      '<div class="gr-t"><b>' + today + '</b><span>of ' + cap + '</span></div></div>' +
+      '<div class="goal-body"><p class="goal-eyebrow">Today</p><h2 class="goal-h">' + title + '</h2><p class="goal-msg">' + msg + '</p><ul class="goal-steps">' + steps + '</ul></div>' +
+      '<div class="goal-side"><div class="goal-stat"><b>' + given + '</b><span>Google Review' + (given === 1 ? "" : "s") + ' given</span></div>' + (done ? "" : '<a class="btn btn-primary" href="#directory">Find a buddy</a>') + "</div></section>";
   }
   function toast(msg) {
     var old = document.querySelector(".toast"); if (old) old.remove();
