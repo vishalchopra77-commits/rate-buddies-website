@@ -89,3 +89,40 @@ main#view .side.acct-nav a.on { background: rgba(26,102,196,.45); color: #fff; }
 }
 @media (max-width: 991px) { .nav .nav-acct { display: none; } }
 @media (max-width: 991px) { body.has-side .nav:not(.nav-home) .nav-links.nav-acct { display: none; } }
+
+/* ---- tidy sidebar: user card, uniform items ---- */
+@media (min-width: 992px) {
+  body.has-side { --sbw: 248px; }
+  body.has-side .nav .nav-inner { padding: 18px 14px 16px; }
+  body.has-side .nav .brand { gap: 10px; font-size: 16px; padding: 2px 6px 18px; }
+  body.has-side .nav .brand img { width: 34px; height: 34px; border-radius: 8px; }
+  body.has-side .nav .nav-links a { font-size: 14px; min-height: 40px; gap: 12px; margin: 0; }
+  body.has-side .nav .nav-links a.on { font-weight: 500; }
+  body.has-side .nav .nav-end { margin-top: auto; display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-left: 0; width: 100%; padding-top: 14px; }
+  body.has-side .nav .side-user { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; background: rgba(255,255,255,.06); text-decoration: none; color: #fff; }
+  body.has-side .nav .side-user .av { width: 36px; height: 36px; font-size: 13px; flex: none; }
+  body.has-side .nav .side-user-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+  body.has-side .nav .side-user-t b { font-size: 14px; font-weight: 500; color: #fff; }
+  body.has-side .nav .side-user-t small { font-size: 12px; color: rgba(255,255,255,.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.has-side .nav .side-alert { display: block; text-align: center; font-size: 13px; font-weight: 500; color: #FDE68A; background: rgba(245,158,11,.16); border-radius: 6px; padding: 7px 10px; text-decoration: none; }
+  body.has-side .nav .side-out { width: 100%; min-height: 38px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); background: transparent; color: rgba(255,255,255,.9); font-size: 14px; font-weight: 500; cursor: pointer; }
+  body.has-side .nav .side-out:hover { background: rgba(255,255,255,.08); }
+}
+@media (max-width: 991px) { .nav .side-user { display: flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-weight: 500; } .nav .side-user small { display: none; } .nav .side-user .av { width: 32px; height: 32px; font-size: 12px; } .nav .side-user-t b { color: #fff; font-size: 14px; } .nav .side-alert { display: inline-flex; align-items: center; min-height: 38px; padding: 6px 12px; border-radius: 6px; background: rgba(245,158,11,.2); color: #FDE68A; font-size: 14px; font-weight: 500; text-decoration: none; } .nav .nav-end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .nav .side-out { min-height: 38px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.1); color: #fff; padding: 6px 14px; font-weight: 500; } }
+
+/* ---- layout polish with sidebar: full-width content, slim footer, tidy composer ---- */
+@media (min-width: 992px) {
+  body.has-side .ph .wrap, body.has-side main#view .wrap, body.has-side .view-wrap, body.has-side .dash, body.has-side .crumb { max-width: none; margin-left: 0; margin-right: 0; padding-left: 32px; padding-right: 32px; }
+  body.has-side .crumb { padding-top: 18px; }
+  body.has-side .dash { margin: 24px 0; }
+  body.has-side .test-strip .wrap { max-width: none; padding: 0 32px; display: flex; justify-content: space-between; }
+  body.has-side footer.foot { background: transparent; color: #64748B; padding: 0; margin-top: 24px; border-top: 1px solid #E2E8F0; }
+  body.has-side footer.foot .foot-grid { display: none; }
+  body.has-side footer.foot .wrap { max-width: none; padding: 16px 32px; }
+  body.has-side footer.foot .legal { display: flex; gap: 16px; justify-content: space-between; font-size: 13px; color: #64748B; border: 0; margin: 0; padding: 0; }
+  body.has-side footer.foot .legal a { color: #1A66C4; }
+}
+.composer { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 8px; }
+.composer input { flex: 1 1 auto; min-width: 0; width: auto; }
+.composer .btn { flex: none; width: auto; }
+.composer .voice-note { padding: 8px 12px; min-height: 38px; }

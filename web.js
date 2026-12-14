@@ -237,7 +237,7 @@
       navEl.innerHTML = '<div class="nav-inner"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a>' +
         '<div class="side-grp">Menu</div><nav class="nav-links" aria-label="Primary">' + main.map(function (n) { return lk(n, on === n[0]); }).join("") + "</nav>" +
         '<div class="side-grp">Account</div><nav class="nav-links nav-acct" aria-label="Account">' + acct.map(function (n) { return lk(n, cur === n[0]); }).join("") + "</nav>" +
-        '<div class="nav-end">' + end + "</div></div>";
+        '<div class="nav-end"><a class="side-user" href="#account"><span class="av">' + esc(ME.initials) + '</span><span class="side-user-t"><b>' + esc(ME.first) + '</b><small>' + esc(ME.biz || "Member") + '</small></span></a>' + (unread ? '<a class="side-alert" href="#notifications">' + unread + ' new alert' + (unread === 1 ? "" : "s") + '</a>' : "") + '<button type="button" class="side-out" data-act="signout">Sign out</button></div></div>';
       return;
     }
     navEl.innerHTML = '<div class="nav-inner"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a>' + mid + '<div class="nav-end">' + end + "</div></div>";
