@@ -213,7 +213,33 @@
     }
     if (!S.signedIn && r === "home") mid = '<nav class="home-links" aria-label="Page sections"><a href="#home" data-scroll="video">Video</a><a href="#home" data-scroll="how">How it works</a><a href="#home" data-scroll="why">Why join</a></nav>';
     var navEl = document.getElementById("nav");
+    var side = S.signedIn && !authR;
+    document.body.classList.toggle("has-side", !!side);
     navEl.className = "nav" + (!S.signedIn && (r === "home" || authR) ? " nav-home" : "");
+    if (side) {
+      var IC = {
+        home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+        directory: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+        reviews: '<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.2 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/>',
+        recommendations: '<path d="M3 11v2a2 2 0 0 0 2 2h2l5 4V5L7 9H5a2 2 0 0 0-2 2zM16 8a5 5 0 0 1 0 8"/>',
+        badges: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-3 5 3-1.5-7.5"/>',
+        messages: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+        notifications: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
+        account: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+        subscription: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+        settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
+      };
+      var ico = function (k) { return '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[k] || IC.home) + "</svg>"; };
+      var acct = [["notifications", "Notifications"], ["account", "My profile"], ["subscription", "Plan and billing"], ["settings", "Settings"]];
+      var main = NAVS.filter(function (n) { return PHASE2 || (n[0] !== "recommendations" && n[0] !== "badges"); });
+      var cur = r;
+      var lk = function (n, isOn) { return '<a href="#' + n[0] + '"' + (isOn ? ' class="on" aria-current="page"' : "") + ">" + ico(n[0]) + "<span>" + n[1] + "</span></a>"; };
+      navEl.innerHTML = '<div class="nav-inner"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a>' +
+        '<div class="side-grp">Menu</div><nav class="nav-links" aria-label="Primary">' + main.map(function (n) { return lk(n, on === n[0]); }).join("") + "</nav>" +
+        '<div class="side-grp">Account</div><nav class="nav-links nav-acct" aria-label="Account">' + acct.map(function (n) { return lk(n, cur === n[0]); }).join("") + "</nav>" +
+        '<div class="nav-end">' + end + "</div></div>";
+      return;
+    }
     navEl.innerHTML = '<div class="nav-inner"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a>' + mid + '<div class="nav-end">' + end + "</div></div>";
   }
   function renderFoot(r) {
