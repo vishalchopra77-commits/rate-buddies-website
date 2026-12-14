@@ -259,10 +259,10 @@
     var rv = await db.from("google_reviews").select("id,from_member_id,to_member_id,status,swap_id,done_at,created_at");
     var sw = await db.from("review_swaps").select("id,requester_id,recipient_id,mode,review_text,note,status,created_at").order("created_at", { ascending: false });
     rows.reviews = rv.data || []; rows.swaps = sw.data || [];
-    var reviewedBack = {}; var given = 0; S.received = [];
+    var reviewedBack = {}; var given = 0; S.received = []; S.givenList = [];
     rows.reviews.forEach(function (r) {
       if (r.status !== "done") return;
-      if (r.from_member_id === me.id) { given++; reviewedBack[r.to_member_id] = true; }
+      if (r.from_member_id === me.id) { given++; reviewedBack[r.to_member_id] = true; S.givenList.push({ to: r.to_member_id, when: when(r.done_at || r.created_at) }); }
       if (r.to_member_id === me.id && byId[r.from_member_id]) S.received.push({ from: r.from_member_id, stars: 5, text: "Left you a Google Review.", when: when(r.done_at || r.created_at) });
     });
     S.given = given; S.requests = []; S.pending = [];

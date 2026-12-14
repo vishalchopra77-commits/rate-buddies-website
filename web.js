@@ -164,8 +164,8 @@
     return '<section class="dash-card dash-goal' + (done ? " done" : "") + '"><div class="goal-ring" role="progressbar" aria-valuemin="0" aria-valuemax="' + cap + '" aria-valuenow="' + today + '" aria-label="Reviews received today">' +
       '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="gr-track"/><circle cx="50" cy="50" r="44" class="gr-bar" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 50 50)"/></svg>' +
       '<div class="gr-t"><b>' + today + '</b><span>of ' + cap + '</span></div></div>' +
-      '<div class="goal-body"><p class="goal-eyebrow">Today</p><h2 class="goal-h">' + title + '</h2><p class="goal-msg">' + msg + '</p><ul class="goal-steps">' + steps + '</ul></div>' +
-      '<div class="goal-side"><div class="goal-stat"><b>' + given + '</b><span>Google Review' + (given === 1 ? "" : "s") + ' given</span></div>' + (done ? "" : '<a class="btn btn-primary" href="#directory">Find a buddy</a>') + "</div></section>";
+      '<div class="goal-body"><p class="goal-eyebrow">Today &middot; <a href="#report/received">Full report</a></p><h2 class="goal-h">' + title + '</h2><p class="goal-msg">' + msg + '</p><ul class="goal-steps">' + steps + '</ul></div>' +
+      '<div class="goal-side"><a class="goal-stat" href="#report/given"><b>' + given + '</b><span>Google Review' + (given === 1 ? "" : "s") + ' given</span></a>' + (done ? "" : '<a class="btn btn-primary" href="#directory">Find a buddy</a>') + "</div></section>";
   }
   function toast(msg) {
     var old = document.querySelector(".toast"); if (old) old.remove();
@@ -196,7 +196,7 @@
   var NAVS = [["home", "Home"], ["directory", "Find a tradie"], ["reviews", "Google Reviews"], ["recommendations", "Recommendations"], ["badges", "Badges"], ["messages", "Messages"]];
   function navSection(r) {
     if (r === "member" || r === "directory") return "directory";
-    if (r === "reviews" || r === "incoming-swap" || r === "pending") return "reviews";
+    if (r === "reviews" || r === "incoming-swap" || r === "pending" || r === "report") return "reviews";
     if (r === "recommendations" || r === "rec-compose" || r === "fb-recommend" || r === "promo-queue") return "recommendations";
     if (r === "badges") return "badges";
     if (r === "messages") return "messages";
@@ -304,6 +304,50 @@
 
   function openReqFor(id) { return S.requests.filter(function (q) { return q.from === id && q.status === "open"; })[0]; }
   function greetHi() { var h = new Date().getHours(); return h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 17 ? "Good afternoon" : h >= 17 && h < 21 ? "Good evening" : "Hello"; }
+  function stars5(n) { var o = ""; for (var i = 0; i < 5; i++) o += i < n ? "\u2605" : "\u2606"; return '<span class="stars" aria-label="' + n + ' out of 5">' + o + "</span>"; }
+  function pageReport(kind) {
+    var KINDS = { received: "Received reviews", given: "Given reviews", waiting: "Waiting for you", unread: "Unread messages", chats: "All chats" };
+    if (!KINDS[kind]) kind = "received";
+    var cap = 3, today = Math.min(S.received.length, cap), given = S.given == null ? 2 : S.given;
+    var reqs = S.requests || [], open = reqs.filter(function (q) { return q.status === "open"; });
+    var doneReqs = reqs.filter(function (q) { return q.status === "done"; });
+    var keys = Object.keys(S.threads || {});
+    var unreadKeys = keys.filter(function (k) { var t = S.threads[k], l = t[t.length - 1]; return l && !l.me; });
+    var who = function (m, fallback) { return m ? '<a class="rp-who" href="#member/' + m.id + '">' + av(m) + "<span><strong>" + esc(m.name) + "</strong><small>" + esc(m.trade || "") + "</small></span></a>" : "<span>" + esc(fallback || "Member") + "</span>"; };
+    var kpis, head, rows, empty;
+    if (kind === "received") {
+      var avg = S.received.length ? (S.received.reduce(function (a, r) { return a + (r.stars || 5); }, 0) / S.received.length).toFixed(1) : "0.0";
+      var back = S.received.filter(function (r) { return doneReqs.some(function (q) { return q.from === r.from; }); }).length;
+      kpis = [["Today", today + " of " + cap], ["Total received", S.received.length], ["Average rating", avg], ["Reviewed back", back + " of " + S.received.length]];
+      head = ["Member", "Rating", "Comment", "When"];
+      rows = S.received.map(function (r) { var m = byId(r.from); return [who(m), stars5(r.stars || 5), esc(r.text || ""), esc(r.when || "")]; });
+      empty = "No reviews received yet. Ask a buddy to leave you one.";
+    } else if (kind === "given") {
+      var gl = S.givenList && S.givenList.length ? S.givenList : doneReqs.map(function (q) { return { to: q.from, when: q.when || "" }; });
+      kpis = [["Total given", given], ["Total received", S.received.length], ["Balance", (S.received.length - given >= 0 ? "+" : "") + (S.received.length - given)], ["Listed below", gl.length]];
+      head = ["Member", "Trade", "When"];
+      rows = gl.map(function (g) { var m = byId(g.to); return [who(m), esc(m ? m.trade : ""), esc(g.when || "")]; });
+      empty = "You have not given a review yet. Review back someone who reviewed you.";
+    } else if (kind === "waiting") {
+      kpis = [["Waiting for you", open.length], ["Reviewed back", doneReqs.length], ["Received today", today + " of " + cap], ["Total requests", reqs.length]];
+      head = ["Member", "Request", "Status", ""];
+      rows = reqs.map(function (q) { var m = byId(q.from); return [who(m), esc(q.text || ""), '<span class="rp-badge ' + (q.status === "done" ? "ok" : "wait") + '">' + (q.status === "done" ? "Done" : "Waiting") + "</span>", q.status === "open" ? '<a class="btn btn-primary btn-sm" href="#reviews">Review back</a>' : ""]; });
+      empty = "No one is waiting for a review from you.";
+    } else {
+      var list = kind === "unread" ? unreadKeys : keys, total = keys.reduce(function (a, k) { return a + S.threads[k].length; }, 0);
+      kpis = [["Chats", keys.length], ["Unread", unreadKeys.length], ["Messages", total], ["Groups", keys.filter(function (k) { return k === "group"; }).length]];
+      head = ["Chat", "Last message", "When", "Status"];
+      rows = list.map(function (k) { var t = S.threads[k], l = t[t.length - 1], m = byId(k), un = l && !l.me; return ['<a class="rp-who" href="#messages/' + k + '">' + (m ? av(m) : '<span class="bd">H</span>') + "<span><strong>" + esc(k === "group" ? "Hills tradies" : (m ? m.name : k)) + "</strong><small>" + esc(m ? m.trade : "Group") + "</small></span></a>", esc(l ? l.t : ""), esc(l ? l.w : ""), '<span class="rp-badge ' + (un ? "wait" : "ok") + '">' + (un ? "Unread" : "Read") + "</span>"]; });
+      empty = kind === "unread" ? "No unread messages. You are all caught up." : "No conversations yet.";
+    }
+    var tabs = Object.keys(KINDS).map(function (k) { return '<a href="#report/' + k + '"' + (k === kind ? ' class="on" aria-current="page"' : "") + ">" + KINDS[k] + "</a>"; }).join("");
+    return '<div class="ph"><div class="wrap"><h1>' + KINDS[kind] + '</h1><p>Full report. Every item behind the numbers on your home page.</p></div></div>' +
+      '<div class="crumb"><a href="#home">Home</a> / Reports / ' + KINDS[kind] + "</div>" +
+      '<div class="view-wrap"><nav class="rp-tabs" aria-label="Reports">' + tabs + "</nav>" +
+      '<div class="rp-kpis">' + kpis.map(function (k) { return '<div class="rp-kpi"><b>' + k[1] + "</b><span>" + k[0] + "</span></div>"; }).join("") + "</div>" +
+      '<div class="card rp-card"><div class="rp-bar"><strong>' + rows.length + " item" + (rows.length === 1 ? "" : "s") + '</strong><button type="button" class="btn btn-ghost btn-sm" data-act="report-csv" data-v="' + kind + '">Download CSV</button></div>' +
+      (rows.length ? '<div class="rp-scroll"><table class="rp-table" id="reportTable" data-name="' + kind + '"><thead><tr>' + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.map(function (r) { return "<tr>" + r.map(function (c, i) { return '<td data-label="' + esc(head[i]) + '">' + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>" : '<p class="rp-empty">' + empty + "</p>") + "</div></div>";
+  }
   function pageDashboard() {
     try { var dk = 'rb_goal_' + new Date().toDateString(); if (Math.min(S.received.length, 3) >= 3 && !sessionStorage.getItem(dk)) { sessionStorage.setItem(dk, '1'); setTimeout(confetti, 400); } } catch (e) {}
     var G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/></svg>';
@@ -315,13 +359,13 @@
       if (last && !last.me) unread++;
       return '<a class="dash-row dash-chat" href="#messages/' + k + '"><span class="dash-who">' + (m ? av(m) : '<span class="bd">H</span>') + "<span><strong>" + esc(name) + "</strong><em>" + esc(last ? last.t : "") + "</em></span></span><small>" + esc(last ? last.w : "") + "</small></a>";
     }).join("") || '<p class="dash-empty">No conversations yet.</p>';
-    var tiles = function (a) { return '<div class="dash-tiles">' + a.map(function (x) { return '<div class="dash-tile"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>"; };
+    var tiles = function (a) { return '<div class="dash-tiles">' + a.map(function (x) { return x[2] ? '<a class="dash-tile link" href="#report/' + x[2] + '"><b>' + x[0] + "</b><span>" + x[1] + '</span><i class="tile-go">Full report &rarr;</i></a>' : '<div class="dash-tile"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>"; };
     var acts = [["directory", "Find a tradie"], ["reviews", "Google Reviews"], ["review-ideas", "Review ideas"], ["ai-assistant", "AI assistant"], ["invite", "Invite a tradie"]];
     var feed = visibleNotifs().slice(0, 5).map(function (n) { return '<a class="dash-feed" href="#' + esc(n.go || "notifications") + '"><i></i><span>' + esc(n.t) + "<small>" + esc(n.w || "") + "</small></span></a>"; }).join("") || '<p class="dash-empty">Nothing yet. Your activity will show here.</p>';
     return '<div class="dash"><div class="dash-hello"><span class="av av-lg">' + esc(ME.initials) + '</span><div><p class="dash-greet">' + greetHi() + ", " + esc(ME.first) + '</p><p class="dash-biz">' + esc(ME.biz) + "</p></div></div>" +
-      progressCard(today, cap, given) + '<div class="dash-grid"><section class="dash-card"><div class="dash-head"><span class="dash-ico">' + G + "</span><h2>Google Reviews</h2></div>" + tiles([[today + " of " + cap, "Received today"], [String(given), "Given"]]) +
+      progressCard(today, cap, given) + '<div class="dash-grid"><section class="dash-card"><div class="dash-head"><span class="dash-ico">' + G + "</span><h2>Google Reviews</h2></div>" + tiles([[today + " of " + cap, "Received today", "received"], [String(given), "Given", "given"]]) +
       '<p class="dash-sub">Review back</p>' + backs + '<a class="dash-cta" href="#reviews">Open Google Reviews</a></section>' +
-      '<section class="dash-card"><div class="dash-head"><span class="dash-ico msg">' + "&#9993;" + "</span><h2>Messages</h2></div>" + tiles([[String(unread), "Unread"], [String(keys.length), "Chats"]]) + chats + '<a class="dash-cta" href="#messages">Open chats</a></section></div>' +
+      '<section class="dash-card"><div class="dash-head"><span class="dash-ico msg">' + "&#9993;" + "</span><h2>Messages</h2></div>" + tiles([[String(unread), "Unread", "unread"], [String(keys.length), "Chats", "chats"]]) + chats + '<a class="dash-cta" href="#messages">Open chats</a></section></div>' +
       '<p class="dash-label">Quick actions</p><div class="dash-actions">' + acts.map(function (a) { return '<a class="dash-action" href="#' + a[0] + '">' + a[1] + "</a>"; }).join("") + "</div>" +
       '<p class="dash-label">Recent activity</p><div class="dash-feedbox">' + feed + "</div></div>";
   }
@@ -472,7 +516,7 @@
     }
     if (S.settings.swapOn === undefined) S.settings.swapOn = true;
     var swapOn = !!S.settings.swapOn, gc = !!S.settings.googleConnected;
-    var head = '<div class="view-wrap" style="padding-bottom:0"><div class="dash-tiles rv-tiles"><div class="dash-tile"><b>' + Math.min(S.received.length, 3) + ' of 3</b><span>Received today</span></div><div class="dash-tile"><b>' + (S.given == null ? 2 : S.given) + '</b><span>Given</span></div><div class="dash-tile"><b>' + open + '</b><span>Waiting for you</span></div></div>' +
+    var head = '<div class="view-wrap" style="padding-bottom:0"><div class="dash-tiles rv-tiles"><a class="dash-tile link" href="#report/received"><b>' + Math.min(S.received.length, 3) + ' of 3</b><span>Received today</span><i class="tile-go">Full report &rarr;</i></a><a class="dash-tile link" href="#report/given"><b>' + (S.given == null ? 2 : S.given) + '</b><span>Given</span><i class="tile-go">Full report &rarr;</i></a><a class="dash-tile link" href="#report/waiting"><b>' + open + '</b><span>Waiting for you</span><i class="tile-go">Full report &rarr;</i></a></div>' +
       '<div class="card rv-swap">' + toggleRow("swapOn", "Swap Google Reviews", swapOn ? "On: buddies in your areas can ask you for a Google Review, and you can ask them." : "Off: you won’t get new swap requests until you turn this back on.") +
       '<div class="row"><div><strong>Google Business Profile</strong><p class="muted">' + (gc ? "Connected (demo)" : "Connect so members can link straight to your Google reviews.") + '</p></div><a class="btn ' + (gc ? "btn-ghost" : "btn-primary") + ' btn-sm" href="#google-connect">' + (gc ? "Manage" : "Connect") + "</a></div></div></div>";
     return pageHero("Google Reviews", "Genuine Google Reviews and Google Business Review swaps with your buddies.", "") + crumb([["Home", "home"], ["Google Reviews"]]) + head +
@@ -924,6 +968,7 @@
     members: function (p) { return pageDirectory(p.q); },
     member: function (p) { return pageMember(p.id); },
     reviews: function () { return pageReviews("received"); },
+    report: function (p) { return pageReport(p.id); },
     "incoming-swap": function () { return pageReviews("swaps"); },
     pending: function () { return pageReviews("pending"); },
     recommendations: function () { if (RECF.show === "promo") RECF.show = "open"; return pageRecs(); },
@@ -961,7 +1006,7 @@
     join: function () { return pageSignin("join"); }
   };
   window.RB_ROUTES = Object.keys(ROUTES);
-  var TITLES = { forgot: "Forgot password", reset: "New password", "change-password": "Change password", privacy: "Privacy Policy", terms: "Terms of Use", "complete-profile": "Complete your profile", "google-connect": "Connect Google Business", "ai-voice": "AI voice command", home: "Home", directory: "Find a tradie", member: "Tradie profile", reviews: "Google Reviews", recommendations: "Recommendations", badges: "Badges", messages: "Messages", account: "My profile", signin: "Sign in", join: "Sign up" };
+  var TITLES = { forgot: "Forgot password", reset: "New password", "change-password": "Change password", privacy: "Privacy Policy", terms: "Terms of Use", "complete-profile": "Complete your profile", "google-connect": "Connect Google Business", "ai-voice": "AI voice command", home: "Home", directory: "Find a tradie", member: "Tradie profile", reviews: "Google Reviews", report: "Report", recommendations: "Recommendations", badges: "Badges", messages: "Messages", account: "My profile", signin: "Sign in", join: "Sign up" };
   function render(keepScroll) {
     var p = parse();
     var fn = ROUTES[p.r] || pageNotFound;
@@ -1059,6 +1104,7 @@
         modal("Leave a Google Review for " + first(rm), "<p>On the live site this opens " + esc(rm.name) + "’s Google Business profile so you can write a genuine review about the real job. This test site doesn’t open Google.</p>", [["Cancel", "ghost", "close"], ["Mark as done", "primary", "done"]], function () { if (LIVE()) { RBL.leaveReview(rq.from, rq.id).then(function (ok) { if (ok) toast("Marked as done — thanks for reviewing " + first(rm) + "."); }); return; } rq.status = "done"; S.given = (S.given == null ? 2 : S.given) + 1; save(); toast("Marked as done — thanks for reviewing " + first(rm) + "."); rerender(); });
         break;
       case "demo-reply": var dp = S.pending.filter(function (r) { return r.id === v; })[0], dm = byId(dp.to); dp.status = "replied"; dp.when = "Just now"; S.received.unshift({ from: dm.id, stars: 5, text: ME.first + " did a great job and was easy to deal with. Highly recommend.", when: "Just now" }); S.requests.unshift({ id: "rq" + Date.now(), from: dm.id, text: first(dm) + " left you a Google Review and would like one back.", status: "open" }); save(); toast(first(dm) + " left you a Google Review (demo)."); rerender(); break;
+      case "report-csv": var rt = document.getElementById("reportTable"); if (!rt) break; var csvRows = [].slice.call(rt.querySelectorAll("tr")).map(function (tr) { return [].slice.call(tr.children).map(function (c) { return '"' + c.textContent.replace(/\s+/g, " ").trim().replace(/"/g, '""') + '"'; }).join(","); }).join("\n"); var ca = document.createElement("a"); ca.href = URL.createObjectURL(new Blob([csvRows], { type: "text/csv" })); ca.download = "rate-buddies-" + (rt.getAttribute("data-name") || "report") + ".csv"; document.body.appendChild(ca); ca.click(); ca.remove(); break;
       case "remind": var pd = S.pending.filter(function (r) { return r.id === v; })[0]; pd.status = "reminded"; pd.when = "Just now"; save(); toast("Reminder noted (demo) — nothing is sent from this test site."); rerender(); break;
       case "rec-show": if (RECF.show === v) { toast("Already showing " + el.textContent + "."); break; } if (v === "promo") { go("promo-queue"); break; } RECF.show = v; if (parse().r !== "recommendations") go("recommendations"); else rerender(); break;
       case "rec-area": if (RECF.area === v) { toast("Already showing " + el.textContent + "."); break; } RECF.area = v; rerender(); break;
