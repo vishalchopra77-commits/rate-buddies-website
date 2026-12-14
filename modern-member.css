@@ -1,0 +1,62 @@
+/* ModernAdmin-style theme for the signed-in member area (not the public pages). Loaded after skylearn.css. */
+html:root { --sl-display: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif; --sl-body: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --accent: #1A66C4; --accent-2: #155AB0; --accent-soft: #E8F0FB; --accent-ink: #1A66C4; --sky: #1A66C4; --sky-deep: #155AB0; --sky-soft: #E8F0FB; --bg: #F0F4F9; --card: #fff; --line: #E2E8F0; --sl-surface: #fff; --sl-outline: #E2E8F0; }
+body:has(.nav:not(.nav-home)) { background: #F0F4F9; font-family: "Roboto", system-ui, sans-serif; letter-spacing: 0; font-size: 15px; }
+body:has(.nav:not(.nav-home)) :is(h1,h2,h3,h4,button,input,select,textarea) { font-family: "Roboto", system-ui, sans-serif; letter-spacing: 0; }
+/* top bar */
+.nav:not(.nav-home) { background: #051831; border-bottom: 0; backdrop-filter: none; }
+.nav:not(.nav-home) .brand, .nav:not(.nav-home) .brand * { color: #fff; }
+.nav:not(.nav-home) .nav-links a { color: rgba(255,255,255,.85); font-size: 14px; font-weight: 400; border-radius: 6px; min-height: 40px; padding: 8px 14px; }
+.nav:not(.nav-home) .nav-links a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav:not(.nav-home) .nav-links a.on { background: rgba(26,102,196,.4); color: #fff; font-weight: 500; }
+.nav:not(.nav-home) .btn { min-height: 38px; font-size: 14px; border-radius: 6px; padding: 6px 14px; }
+.nav:not(.nav-home) .btn-ghost { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.18); }
+.nav:not(.nav-home) .btn-ghost:hover { background: rgba(255,255,255,.18); }
+.nav:not(.nav-home) .nav-end * { color: #fff; }
+.nav:not(.nav-home) .av { box-shadow: 0 0 0 2px rgba(255,255,255,.4); background: #1A66C4; }
+/* page header = title + breadcrumb strip */
+.ph { background: #fff; border-bottom: 1px solid #E2E8F0; padding: 22px 0 18px; }
+.ph h1 { font-size: 24px; font-weight: 700; line-height: 1.3; margin: 0 0 4px; color: #0F172A; }
+.ph p { color: #64748B; font-size: 14px; margin: 0; }
+.crumb, .crumb a { font-size: 13px; color: #64748B; } .crumb a { color: #1A66C4; text-decoration: none; }
+/* cards */
+main#view .card, main#view .side, .dash-card, .dash-feedbox, .g-card, .feat-card, .auth-card, .rec, .review, .notif, .idea, .prompt-card {
+  background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+a.card:hover, .dash-action:hover, .dash-tile:hover, .feat-card:hover, .g-card:hover { transform: none; box-shadow: 0 4px 6px -1px rgba(0,0,0,.1); }
+.dash { max-width: 1200px; }
+.dash-greet { font-size: 22px; font-weight: 700; } .dash-hello { background: linear-gradient(135deg, #DCE7F7, #EAF1FB); border: 1px solid #C9D9F0; border-radius: 8px; padding: 20px 24px; margin-bottom: 20px; }
+.dash-biz { color: #475569; font-size: 14px; font-weight: 400; }
+.dash-tile { background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; display: flex; flex-direction: column; padding: 14px 16px; }
+.dash-tile b { font-size: 24px; font-weight: 700; color: #0F172A; font-family: "Roboto", sans-serif; }
+.dash-tile span { color: #64748B; font-size: 13px; }
+.dash-ico { border-radius: 8px; background: #E8F0FB; }
+.dash-goal { background: #fff; } .dash-goal .dash-ico { background: #FEF3C7; }
+.dash-action { border-radius: 8px; min-height: 64px; font-size: 14px; font-weight: 500; background: #fff; }
+.dash-cta { border-radius: 6px; min-height: 40px; font-size: 14px; background: #E8F0FB; color: #1A66C4; font-weight: 500; }
+.dash-sub, .dash-label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #64748B; font-weight: 500; }
+.sl-star { width: 48px; height: 48px; } .sl-star svg { width: 24px; height: 24px; }
+/* buttons, inputs, chips */
+main#view .btn, .auth .btn, .modal .btn { border-radius: 6px; min-height: 38px; font-size: 14px; font-weight: 500; padding: 8px 16px; }
+main#view .btn-primary, .auth .btn-primary, .modal .btn-primary { background: #1A66C4; box-shadow: none; } main#view .btn-primary:hover { background: #155AB0; }
+main#view .btn-ghost, .modal .btn-ghost { background: #fff; border: 1px solid #CBD5E1; color: #1E293B; } main#view .btn-ghost:hover { border-color: #1A66C4; color: #1A66C4; background: #F8FAFC; }
+.field input, .field select, .field textarea, .search input, .search select, .composer input { min-height: 38px; border: 1px solid #CBD5E1; border-radius: 6px; background: #fff; font-size: 14px; padding: 8px 12px; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: #1A66C4; box-shadow: 0 0 0 3px rgba(26,102,196,.15); }
+.field > span, .field label { font-size: 13px; font-weight: 500; color: #334155; }
+.chip { border-radius: 6px; min-height: 34px; font-size: 13px; padding: 6px 12px; } main#view .chip.on { background: #E8F0FB; color: #1A66C4; border-color: #1A66C4; }
+.pill, .status, .tag { border-radius: 4px; font-size: 12px; font-weight: 500; }
+.seg { border-radius: 6px; } .seg button { border-radius: 4px; min-height: 36px; font-size: 14px; }
+.modal { border-radius: 8px; } .toast { border-radius: 6px; font-size: 14px; }
+/* account side menu -> dark navy like the template sidebar */
+.acct-nav { background: #051831; border-radius: 8px; padding: 10px; border: 0; }
+.acct-nav a, .acct-nav .btn { color: rgba(255,255,255,.85); border-radius: 6px; font-size: 14px; min-height: 40px; display: flex; align-items: center; padding: 8px 12px; text-decoration: none; }
+.acct-nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.acct-nav a.on { background: rgba(26,102,196,.4); color: #fff; font-weight: 500; }
+.acct-nav h2, .acct-nav .grp { color: rgba(255,255,255,.5); font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; padding: 12px 12px 4px; }
+/* kv list + tables */
+.kv dt { color: #64748B; font-size: 13px; } .kv dd { color: #0F172A; font-weight: 500; }
+table { font-size: 14px; } th { background: #F8FAFC; color: #64748B; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+@media (max-width: 600px) { .ph h1 { font-size: 22px; } .nav:not(.nav-home) .nav-links a { min-height: 40px; padding: 6px 10px; font-size: 14px; } .dash-hello { padding: 14px 16px; } }
+main#view .side.acct-nav { background: #051831; border: 0; box-shadow: none; }
+main#view .side.acct-nav a { color: rgba(255,255,255,.88); }
+main#view .side.acct-nav a.on { background: rgba(26,102,196,.45); color: #fff; }
+.stars, .stars-lg, .rbh .stars { color: #D97706; }
