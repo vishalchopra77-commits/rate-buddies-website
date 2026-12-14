@@ -407,3 +407,7 @@ h1, h2, .hero h1 { text-wrap: balance; }
   .home-cols { padding: 28px 0 40px; }
   .cols-grid { grid-template-columns: 1fr; }
 }
+
+/* billing page: label/value rows stack on narrow screens so nothing scrolls sideways */
+.kv dd { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .kv { grid-template-columns: 1fr; gap: 0; } .kv dt { margin-top: 10px; font-size: 13px; } .kv dd { margin-bottom: 2px; } }

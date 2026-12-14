@@ -540,6 +540,8 @@
   function regNote(n) { return n > 2 ? (n - 2) + " extra area" + (n - 2 === 1 ? "" : "s") + " would follow your plan rates. Payments aren’t live on this test site." : "You’re using " + n + " of 2 free areas."; }
   function pageNotifs() {
     var list = visibleNotifs().map(function (n) { return '<div class="notif' + (n.read ? "" : " unread") + '"><div><div class="t">' + (n.read ? "" : '<span class="dot" aria-hidden="true"></span>') + esc(n.t) + '</div><div class="muted" style="font-size:13px">' + esc(n.w) + '</div></div><button type="button" class="btn btn-ghost btn-sm" data-act="notif" data-v="' + n.id + '">Open</button></div>'; }).join("");
+    if (LIVE()) return acctShell("notifications", "Notifications", "Alerts from your regions and your account.",
+      '<div class="card" id="pushCard"><p class="muted">Checking notifications on this device…</p></div><div class="card" style="margin-top:16px">' + (list || '<p class="muted">Nothing new yet. Alerts will show here.</p>') + "</div>", '<button type="button" class="btn btn-ghost btn-sm" data-act="notif-all">Mark all as read</button>');
     return acctShell("notifications", "Notifications", "Alerts from your regions. Push notifications are not live on this test site.",
       '<div class="card">' + list + "</div>", '<button type="button" class="btn btn-ghost btn-sm" data-act="notif-all">Mark all as read</button>');
   }
@@ -547,7 +549,21 @@
     return acctShell("settings", "Settings", "Saved in this browser only (demo).",
       '<div class="card">' + toggleRow("newMembers", "New members in my regions", "Alert me when someone new joins an area I work in.") + toggleRow("recAlerts", "Recommendation alerts", "Tell me about new requests in my areas.") + toggleRow("available", "Available for work", "Show “Available now” on your profile.") + (LIVE() ? '<div class="row"><div><strong>Password</strong><p class="muted">Change the password you sign in with.</p></div><a class="btn btn-ghost btn-sm" href="#change-password">Change password</a></div><div class="row"><div><strong>Delete my account</strong><p class="muted">Ask us to remove your account and data.</p></div><button type="button" class="btn btn-ghost btn-sm" data-act="delete-account">Delete account</button></div>' : "") + toggleRow("emailDigest", "Weekly email summary", "A short email each Monday (not sent from this test site).") + toggleRow("notifReviews", "Google Review alerts", "Tell me when a buddy leaves or asks for a Google Review.") + toggleRow("notifMessages", "Message alerts", "Tell me about new messages.") + toggleRow("quiet", "Quiet hours", "Pause alerts overnight.") + '<div class="row qh"><div><strong>Quiet hours window</strong><p class="muted">Alerts wait until the end of this window.</p></div><div class="qh-sel"><label>From <select id="qhFrom">' + ["8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"].map(function (t) { return "<option" + (t === (S.settings.qhFrom || "9:00 pm") ? " selected" : "") + ">" + t + "</option>"; }).join("") + '</select></label><label>To <select id="qhTo">' + ["5:00 am", "6:00 am", "7:00 am", "8:00 am"].map(function (t) { return "<option" + (t === (S.settings.qhTo || "7:00 am") ? " selected" : "") + ">" + t + "</option>"; }).join("") + '</select></label></div></div><div class="row"><div><strong>Google Business Profile</strong><p class="muted">' + (S.settings.googleConnected ? "Connected (demo)" : "Not connected") + '</p></div><a class="btn btn-ghost btn-sm" href="#google-connect">' + (S.settings.googleConnected ? "Manage" : "Connect") + "</a></div>" + '<div class="row"><div><strong>Version</strong><p class="muted">' + BUILD + ' · test site · fictional demo data</p></div><a class="btn btn-ghost btn-sm" href="app.html?app=1">Phone version</a></div><div class="row"><div><strong>Reset demo</strong><p class="muted">Put the demo data back to how it started.</p></div><button type="button" class="btn btn-ghost btn-sm" data-act="reset-demo">Reset demo data</button></div><div class="row"><div><strong>Sign out</strong><p class="muted">Leave the demo account on this browser.</p></div><button type="button" class="btn btn-navy btn-sm" data-act="signout">Sign out</button></div></div>');
   }
+  function pagePlanLive() {
+    var b = RBL.billing || {}, r = b.row, st = (r && r.status) || "none";
+    function d(iso) { try { return new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "Australia/Perth" }); } catch (e) { return ""; } }
+    var label = { trialing: "Free trial", active: "Active", past_due: "Payment failed", canceled: "Cancelled", unpaid: "Unpaid", incomplete: "Not finished", incomplete_expired: "Expired", paused: "Paused", none: "Not started" }[st] || "Not started";
+    var has = st === "trialing" || st === "active" || st === "past_due";
+    var rows = "<dt>Price</dt><dd>7 days free, then $18/month</dd><dt>Regions</dt><dd>2 free · " + S.myRegions.length + " in use</dd>";
+    if (st === "trialing" && r.trial_end) rows += "<dt>" + (r.cancel_at_period_end ? "Ends on" : "First payment") + "</dt><dd>" + esc(d(r.trial_end)) + "</dd>";
+    if ((st === "active" || st === "past_due") && r.current_period_end) rows += "<dt>" + (r.cancel_at_period_end ? "Ends on" : "Next bill") + "</dt><dd>" + esc(d(r.current_period_end)) + "</dd>";
+    var acts = !b.loaded ? "" : has ? '<button type="button" class="btn btn-primary" data-act="bill-manage">Manage billing</button>' : '<button type="button" class="btn btn-primary" data-act="bill-start">Start 7-day free trial</button>';
+    var note = !b.loaded ? "Loading your plan…" : has ? "Update your card, see invoices or cancel any time in Manage billing." : "You pay nothing for 7 days. After that it is $18/month (AUD, incl. GST). Cancel any time. Payments are handled securely by Stripe.";
+    return acctShell("subscription", "Plan and billing", "Your Rate Buddies membership.",
+      '<div class="card"><div class="sec-title"><h2>Membership</h2><span class="status' + (st === "trialing" || st === "active" ? " ok" : "") + '">' + label + '</span></div><dl class="kv">' + rows + '</dl><div class="actions">' + acts + '<a class="btn btn-ghost" href="#my-regions">Change regions</a></div><p class="note" style="margin-top:12px">' + note + "</p></div>");
+  }
   function pagePlan() {
+    if (LIVE()) return pagePlanLive();
     return acctShell("subscription", "Plan and billing", "Payments are not live on this test site. Nothing is charged.",
       '<div class="card"><div class="sec-title"><h2>BizPro</h2><span class="status ok">Active (demo)</span></div><dl class="kv"><dt>Price</dt><dd>7 days free, then $18/month</dd><dt>Regions</dt><dd>2 free · ' + S.myRegions.length + " in use</dd><dt>Next bill</dt><dd>Not live — demo only</dd></dl><div class=\"actions\"><button type=\"button\" class=\"btn btn-primary\" data-act=\"manage-plan\">Manage plan</button><a class=\"btn btn-ghost\" href=\"#my-regions\">Change regions</a></div></div>");
   }
@@ -904,6 +920,7 @@
     if (!PHASE2 && isPhase2Route(p.r)) fn = pagePhase2Parked;
     document.getElementById("view").innerHTML = fn(p);
     if (LIVE()) liveClean(document.getElementById("view"));
+    if (LIVE() && document.getElementById("pushCard")) paintPush();
     renderNav(p.r);
     renderFoot(p.r);
     if (p.r === "directory" || p.r === "members") fillDirectory();
@@ -916,6 +933,18 @@
 
   /* ---------- actions ---------- */
   function go(h) { if (location.hash === "#" + h) render(false); else location.hash = h; }
+  function paintPush() {
+    var box = document.getElementById("pushCard"); if (!box || !RBL.push) return;
+    RBL.push.state().then(function (st) {
+      var box2 = document.getElementById("pushCard"); if (!box2) return;
+      var h = "<h3>Notifications on this device</h3>";
+      if (st === "unsupported") h += '<p class="muted">This browser can’t show notifications. On iPhone, tap Share, then Add to Home Screen, and open Rate Buddies from your home screen.</p>';
+      else if (st === "denied") h += '<p class="muted">Notifications are blocked for this site. Allow them in your browser’s site settings, then come back here.</p>';
+      else if (st === "on") h += '<p class="muted">On. You will get an alert here when something happens in your account.</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="push-test">Send a test</button><button type="button" class="btn btn-ghost btn-sm" data-act="push-off">Turn off</button></div>';
+      else h += '<p class="muted">Get an alert on this device when a buddy sends you a request or message.</p><div class="actions"><button type="button" class="btn btn-primary btn-sm" data-act="push-on">Turn on notifications</button></div>';
+      box2.innerHTML = h;
+    });
+  }
   function liveClean(root) {
     root.querySelectorAll(".mock").forEach(function (e) { e.remove(); });
     root.querySelectorAll("*").forEach(function (e) { if (!e.children.length && /^\s*fictional data\s*$/i.test(e.textContent)) e.remove(); });
@@ -1007,8 +1036,13 @@
       case "dir-ac": DIR.trade = v; DIR.q = ""; rerender(); break;
       case "toggle": S.settings[v] = !S.settings[v]; save(); el.classList.toggle("on", S.settings[v]); el.setAttribute("aria-checked", String(S.settings[v])); toast((el.getAttribute("aria-label") || "Setting") + (S.settings[v] ? " on" : " off") + " (saved in this browser)."); break;
       case "region": break;
-      case "notif": var n = S.notifs.filter(function (x) { return x.id === v; })[0]; n.read = true; save(); go(n.go); break;
-      case "notif-all": S.notifs.forEach(function (x) { x.read = true; }); save(); toast("All notifications marked as read."); rerender(); break;
+      case "notif": var n = S.notifs.filter(function (x) { return x.id === v; })[0]; n.read = true; save(); if (LIVE()) RBL.markRead(n.id); go(n.go); break;
+      case "notif-all": S.notifs.forEach(function (x) { x.read = true; }); save(); if (LIVE()) RBL.markAllRead(); toast("All notifications marked as read."); rerender(); break;
+      case "bill-start": if (LIVE()) { el.disabled = true; RBL.checkout().then(function (ok) { if (!ok) el.disabled = false; }); } break;
+      case "bill-manage": if (LIVE()) { el.disabled = true; RBL.portal().then(function (ok) { if (!ok) el.disabled = false; }); } break;
+      case "push-on": if (LIVE()) { el.disabled = true; RBL.push.enable().then(function (ok) { if (ok) toast("Notifications are on for this device."); paintPush(); }); } break;
+      case "push-off": if (LIVE()) { el.disabled = true; RBL.push.disable().then(paintPush); } break;
+      case "push-test": if (LIVE()) { el.disabled = true; RBL.push.test().then(function () { el.disabled = false; }); } break;
       case "reset-demo": var si = S.signedIn; S = clone(DEFAULT); S.signedIn = si; save(); DIR.regions = null; toast("Demo data reset."); rerender(); break;
       case "manage-plan": modal("Payments aren’t live", "<p>This test site doesn’t take payments or open Stripe. On the live website you’ll start or manage your $18/month plan (7 days free first) and extra regions here.</p>", [["OK", "primary", "close"]]); break;
       case "idea-copy": copy(S.ideas[+v], "Idea copied"); break;

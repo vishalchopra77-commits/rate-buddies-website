@@ -1,0 +1,11 @@
+{
+  "name": "Rate Buddies",
+  "short_name": "Rate Buddies",
+  "description": "Swap Google Reviews with local tradies you trust.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1658C7",
+  "icons": [{ "src": "logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }]
+}

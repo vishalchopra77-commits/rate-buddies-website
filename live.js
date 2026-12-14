@@ -127,7 +127,79 @@
     if (r.error) { if (r.error.code === "23505") return "dup"; W().toast("Could not join the waitlist. Please try again."); return false; }
     return "ok";
   };
-  RBL.logout = async function () { await db.auth.signOut({ scope: "local" }); me = null; };
+
+  /* ---------- browser notifications (web push) and billing ---------- */
+  var FN = cfg.url.replace(/\/$/, "") + "/functions/v1/";
+  function b64u(str) { var pad = "=".repeat((4 - str.length % 4) % 4), raw = atob((str + pad).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i); return a; }
+  async function callFn(name, body) {
+    var s = (await db.auth.getSession()).data.session, out = { status: 0, body: {} };
+    try {
+      var r = await fetch(FN + name, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (s ? s.access_token : "") }, body: JSON.stringify(body || {}) });
+      out.status = r.status; try { out.body = await r.json(); } catch (e) {}
+    } catch (e) { out.body = { error: "No connection. Please try again." }; }
+    return out;
+  }
+  RBL.push = {
+    supported: function () { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; },
+    state: async function () {
+      if (!RBL.push.supported()) return "unsupported";
+      if (Notification.permission === "denied") return "denied";
+      var reg = await navigator.serviceWorker.getRegistration();
+      var sub = reg && await reg.pushManager.getSubscription();
+      return sub && Notification.permission === "granted" ? "on" : "off";
+    },
+    enable: async function () {
+      if (!RBL.push.supported() || !me) return false;
+      var perm = await Notification.requestPermission();
+      if (perm !== "granted") { W().toast("Notifications were not allowed on this device."); return false; }
+      try {
+        var reg = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
+        var k = await fetch(FN + "push-send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vapid: true }) }).then(function (r) { return r.json(); });
+        if (!k.publicKey) { W().toast("Notifications are not ready yet. Please try again soon."); return false; }
+        var old = await reg.pushManager.getSubscription();
+        if (old) { await db.from("push_subscriptions").delete().eq("endpoint", old.endpoint); await old.unsubscribe(); }
+        var sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.publicKey) });
+        var j = sub.toJSON();
+        var r = await db.from("push_subscriptions").insert({ member_id: me.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, user_agent: navigator.userAgent.slice(0, 300) });
+        if (r.error) { await sub.unsubscribe(); W().toast("Could not turn on notifications. Please try again."); return false; }
+        return true;
+      } catch (e) { W().toast("Could not turn on notifications on this device."); return false; }
+    },
+    disable: async function (quiet) {
+      try {
+        var reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+        if (sub) { await db.from("push_subscriptions").delete().eq("endpoint", sub.endpoint); await sub.unsubscribe(); }
+      } catch (e) {}
+      if (!quiet) W().toast("Notifications are off on this device.");
+    },
+    test: async function () {
+      var r = await callFn("push-send", { test: true });
+      W().toast(r.body && r.body.sent ? "Test sent. It should appear in a moment." : (r.body && r.body.error) || "Could not send a test.");
+    }
+  };
+  var bill = RBL.billing = { row: null, loaded: false };
+  RBL.loadBilling = async function () {
+    if (!me) return;
+    var r = await db.from("subscriptions").select("status,trial_end,current_period_end,cancel_at_period_end").eq("member_id", me.id).maybeSingle();
+    bill.row = r.data || null; bill.loaded = true; W().rerender();
+  };
+  async function goStripe(name) {
+    var r = await callFn(name, {});
+    if (r.body.url && /^https:\/\//.test(r.body.url)) { location.href = r.body.url; return true; }
+    if (r.body.already) { W().toast("You already have a plan. Opening your billing."); await RBL.loadBilling(); return false; }
+    W().toast(r.body.code === "not_configured" ? "Billing opens soon. We will let you know when it is ready." : (r.body.error || "Could not open billing. Please try again."));
+    return false;
+  }
+  RBL.checkout = function () { return goStripe("create-checkout"); };
+  RBL.portal = function () { return goStripe("billing-portal"); };
+  RBL.markRead = async function (id) { if (me) await db.from("notifications").update({ read: true }).eq("id", id).eq("member_id", me.id); };
+  RBL.markAllRead = async function () { if (me) await db.from("notifications").update({ read: true }).eq("member_id", me.id).eq("read", false); };
+  (function () {
+    var q = new URLSearchParams(location.search), c = q.get("checkout"); if (!c) return;
+    q.delete("checkout"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q.toString() : "") + location.hash);
+    RBL.afterCheckout = c;
+  })();
+  RBL.logout = async function () { try { if (RBL.push && RBL.push.supported()) await RBL.push.disable(true); } catch (e) {} await db.auth.signOut({ scope: "local" }); me = null; bill.row = null; bill.loaded = false; };
 
   RBL.saveWhere = async function () {
     if (!me) return; var w = W(), L = w.getLoc();
@@ -212,11 +284,14 @@
         S.threads[other] = (ms.data || []).filter(function (m) { return m.conversation_id === c.id && !m.hidden; }).map(function (m) { return { me: m.sender_id === me.id, t: m.body, w: when(m.created_at) }; });
       });
     }
-    S.notifs = []; w.save(); w.rerender();
+    var nt = await db.from("notifications").select("id,title,body,read,created_at,payload").eq("member_id", me.id).order("created_at", { ascending: false }).limit(30);
+    S.notifs = (nt.data || []).map(function (n) { var rt = n.payload && typeof n.payload.route === "string" && /^[a-z0-9-]+$/i.test(n.payload.route) ? n.payload.route : "notifications"; return { id: n.id, t: n.title, w: (n.body ? n.body + " · " : "") + when(n.created_at), read: !!n.read, go: rt }; });
+    w.save(); w.rerender();
+    if (!bill.loaded) RBL.loadBilling().then(function () { if (RBL.afterCheckout) { var c = RBL.afterCheckout; RBL.afterCheckout = null; if (c === "success") { w.toast("Thanks! Your free trial is being set up."); var tries = 0, t = setInterval(function () { tries++; var s2 = bill.row && bill.row.status; if (s2 === "trialing" || s2 === "active" || tries > 6) { clearInterval(t); if (s2 === "trialing" || s2 === "active") w.toast("Your 7-day free trial has started."); } else RBL.loadBilling(); }, 3000); } else w.toast("Checkout was cancelled. You were not charged."); } });
   };
   RBL.swapFor = function (reqId) { return rows.swaps.filter(function (s) { return s.id === reqId; })[0]; };
 
-  var st = document.querySelector(".test-strip span"); if (st) st.textContent = "Beta · Real member accounts. Payments, push notifications and AI are not live yet."; var sl = document.querySelector(".test-strip a"); if (sl) sl.remove();
+  var st = document.querySelector(".test-strip span"); if (st) st.textContent = "Beta · Real member accounts."; var sl = document.querySelector(".test-strip a"); if (sl) sl.remove();
   if (!localStorage.getItem("rbw_note")) { var nb = document.createElement("div"); nb.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:#0f1a33;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:560px;margin:0 auto"; nb.innerHTML = '<span style="flex:1">We only store what is needed to keep you signed in. <a href="#privacy" style="color:#8ab4ff">Privacy Policy</a></span><button type="button" style="border:0;background:#2a5bd7;color:#fff;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer">OK</button>'; nb.querySelector("button").onclick = function () { localStorage.setItem("rbw_note", "1"); nb.remove(); }; document.body.appendChild(nb); }
   // live data refreshes every 30 seconds while signed in
   setInterval(function () { if (me && document.visibilityState === "visible") RBL.sync(); }, 30000);
