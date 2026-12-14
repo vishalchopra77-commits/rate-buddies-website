@@ -167,7 +167,7 @@
     try { document.execCommand("copy"); } catch (e) {} ta.remove(); done();
   }
   function signinPrompt(what) {
-    return '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Sign in to see ' + esc(what) + '</h2>' + (LIVE() ? '<p class="muted" style="margin:0 0 4px">Sign in with your Rate Buddies account, or sign up free.</p><div class="actions"><a class="btn btn-primary" href="#signin">Sign in</a><a class="btn btn-ghost" href="#join">Sign up</a></div>' : '<p class="muted" style="margin:0 0 4px">This test site uses a fictional demo account. Live Facebook sign-in is not switched on.</p><div class="actions"><a class="btn btn-fb" href="#signin">Sign in with Facebook</a><button type="button" class="btn btn-primary" data-act="demo-signin">Continue with the demo</button></div>') + '</div></div>';
+    return '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Sign in to see ' + esc(what) + '</h2>' + (LIVE() ? '<p class="muted" style="margin:0 0 4px">Sign in with your Rate Buddies account, or start your 7-day free trial.</p><div class="actions"><a class="btn btn-primary" href="#signin">Sign in</a><a class="btn btn-ghost" href="#join">Sign up</a></div>' : '<p class="muted" style="margin:0 0 4px">This test site uses a fictional demo account. Live Facebook sign-in is not switched on.</p><div class="actions"><a class="btn btn-fb" href="#signin">Sign in with Facebook</a><button type="button" class="btn btn-primary" data-act="demo-signin">Continue with the demo</button></div>') + '</div></div>';
   }
 
   /* ---------- nav + footer ---------- */
@@ -282,7 +282,7 @@
     function ini(t, a, b) { return '<span class="bd" style="background:linear-gradient(135deg,' + a + ',' + b + ')">' + t + "</span>"; }
     return '<div class="rbh">' +
       '<section class="hero2" id="home"><div class="w hero2-grid"><div>' +
-      '<span class="eyebrow"><i></i> Free to join · Built for Perth tradies</span>' +
+      '<span class="eyebrow"><i></i> 7 days free · Built for Perth tradies</span>' +
       "<h1>Swap Google Reviews from <em>Your Local Buddies</em></h1>" +
       '<p class="lead">Find local buddies, refer business to each other, swap Google Reviews and boost your reputation.</p>' +
       '<div class="cta-row"><a class="btn-lg btn-primary" href="#join">Sign up <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn-lg btn-line" href="#signin">Sign in</a></div>' +
@@ -327,7 +327,7 @@
   function pagePhase2Parked() {
     return '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Coming in phase 2</h2><p class="muted" style="margin:0 0 8px">Facebook vouches and recommendations are parked for phase 2. Nothing was deleted. This test site is phase 1: Google Review swaps only.</p><div class="actions"><a class="btn btn-primary" href="#home">Go home</a><a class="btn btn-ghost" href="#reviews">Google Reviews</a></div></div></div>';
   }
-  function how1() { return LIVE() ? '<div class="card"><div class="step">Step 1</div><h3>Sign up with your email</h3><p>Create your free account with your email and trade details. An admin approves new members before they appear.</p></div>' : '<div class="card"><div class="step">Step 1</div><h3>Sign in with Facebook</h3><p>Use the Facebook account you already have. We never post to your profile unless you choose to.</p></div>'; }
+  function how1() { return LIVE() ? '<div class="card"><div class="step">Step 1</div><h3>Sign up with your email</h3><p>Start your 7-day free trial with your email and trade details. An admin approves new members before they appear.</p></div>' : '<div class="card"><div class="step">Step 1</div><h3>Sign in with Facebook</h3><p>Use the Facebook account you already have. We never post to your profile unless you choose to.</p></div>'; }
   function howStepsLegacy() {
     return how1() +
       '<div class="card"><div class="step">Step 2</div><h3>Choose your areas</h3><p>Pick the regions you work in. You’ll only see members and requests that overlap those areas.</p></div>' +
@@ -567,7 +567,7 @@
       '<div class="card">' + list + '</div><form class="card" id="featForm" style="margin-top:16px"><label class="field"><span>Suggest a feature</span><input id="ftT" placeholder="Short title"></label><label class="field"><span>Details</span><textarea id="ftD" placeholder="What would it help you do?"></textarea></label><button type="submit" class="btn btn-primary">Add suggestion</button></form>');
   }
   function pageInvite() {
-    if (LIVE()) return acctShell("invite", "Invite members", "Invitations are coming soon.", '<div class="card"><p>You will be able to invite tradies you trust from here. For now, tell them to sign up free on this website.</p></div>');
+    if (LIVE()) return acctShell("invite", "Invite members", "Invitations are coming soon.", '<div class="card"><p>You will be able to invite tradies you trust from here. For now, tell them to start a 7-day free trial on this website.</p></div>');
     var link = "https://ratebuddies.com/invite/VC-DEMO";
     return acctShell("invite", "Invite members", "Invite tradies you know and trust. Demo invite link — it isn’t live.",
       '<div class="card"><label class="field"><span>Your invite link (demo)</span><input id="invLink" value="' + link + '" readonly></label><div class="actions"><button type="button" class="btn btn-primary" data-act="inv-copy">Copy link</button><button type="button" class="btn btn-ghost" data-act="inv-msg">Write an invite message</button></div><p class="note">Invites you send from the live app will show here.</p></div>');
@@ -577,14 +577,14 @@
     return pageHero(title, sub, "img/illust-banner-account.jpg") + crumb([["Home", "home"], ["Help", "faqs"], [title]]) + '<div class="view-wrap">' + inner + "</div>";
   }
   function pageHow() {
-    return helpShell("how-it-works", "How it works", "Three steps, the same as the app.", '<div class="cols-3">' + howSteps() + '</div><div class="actions" style="margin-top:20px">' + (LIVE() ? '<a class="btn btn-primary" href="#join">Sign up free</a>' : '<a class="btn btn-fb" href="#signin">Sign in with Facebook</a>') + '<a class="btn btn-ghost" href="#directory">Find a tradie</a><a class="btn btn-ghost" href="#tutorials">Watch tutorials</a></div>');
+    return helpShell("how-it-works", "How it works", "Three steps, the same as the app.", '<div class="cols-3">' + howSteps() + '</div><div class="actions" style="margin-top:20px">' + (LIVE() ? '<a class="btn btn-primary" href="#join">Start free trial</a>' : '<a class="btn btn-fb" href="#signin">Sign in with Facebook</a>') + '<a class="btn btn-ghost" href="#directory">Find a tradie</a><a class="btn btn-ghost" href="#tutorials">Watch tutorials</a></div>');
   }
   var TUTS = [["Set up your profile", "Add your trade, bio and photo so members know who you are."], ["Choose your regions", "Pick up to 2 free regions where you work."], ["Swap Google Business Reviews", "Ask buddies you’ve worked with, and leave honest reviews back."], ["Answer Facebook requests", "Recommend people whose work you know. You post it yourself."], ["Earn badges", "Collect vouches and help others to earn badges."]];
   function tuts() { return LIVE() ? TUTS.filter(function (t) { return !/Facebook/.test(t[0]); }) : TUTS; }
   function pageTutorials() {
     return helpShell("tutorials", "Tutorials", "Short guides to every part of Rate Buddies.", '<div class="cols-3">' + tuts().map(function (t, i) { return '<div class="card"><div class="rstep">Tutorial ' + (i + 1) + "</div><h3>" + t[0] + "</h3><p>" + t[1] + '</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="tut" data-v="' + i + '">Watch</button></div></div>'; }).join("") + "</div>");
   }
-  var FAQS_DEMO = ["Is this the live app?", "No. This is a test site with fictional demo data. Nothing you do here is sent to Facebook, Google or the live app."], FAQS_LIVE = ["Is Rate Buddies open to everyone?", "Rate Buddies is in beta for local tradies. Sign up free and an admin approves your profile before you appear to other members."]; var FAQS = [["Does Rate Buddies post to my Facebook?", "Never, unless you choose to post something yourself."], ["How many regions do I get?", "2 regions are free on your plan. Extra regions follow your plan rates."], ["What counts as a genuine Google Review?", "A review written in your own words about real work you’ve had done or seen."], ["How do I get a badge?", "Collect vouches from members, leave genuine Google Reviews and answer recommendation requests."]];
+  var FAQS_DEMO = ["Is this the live app?", "No. This is a test site with fictional demo data. Nothing you do here is sent to Facebook, Google or the live app."], FAQS_LIVE = ["Is Rate Buddies open to everyone?", "Rate Buddies is in beta for local tradies. Start your 7-day free trial and an admin approves your profile before you appear to other members."]; var FAQS = [["Does Rate Buddies post to my Facebook?", "Never, unless you choose to post something yourself."], ["How many regions do I get?", "2 regions are free on your plan. Extra regions follow your plan rates."], ["What counts as a genuine Google Review?", "A review written in your own words about real work you’ve had done or seen."], ["How do I get a badge?", "Collect vouches from members, leave genuine Google Reviews and answer recommendation requests."]];
   function pageFaqs() {
     return helpShell("faqs", "FAQs", "Quick answers to common questions.", '<div class="faq">' + (LIVE() ? [FAQS_LIVE] : [FAQS_DEMO]).concat(FAQS.filter(function (f) { return !(LIVE() && /Facebook/.test(f[0])); })).map(function (f) { return "<details><summary>" + f[0] + "</summary><p>" + f[1] + "</p></details>"; }).join("") + '</div><div class="actions"><a class="btn btn-primary" href="#support">Still stuck? Contact support</a></div>');
   }
@@ -718,7 +718,7 @@
   function authShell(title, sub, body, side) {
     return '<div class="auth">' + side + '<div class="auth-card">' + (title ? "<h1>" + title + "</h1>" : "") + (sub ? '<p class="au-sub">' + sub + "</p>" : "") + body + '<p class="auth-note">' + (LIVE() ? "Your details are saved securely in the Rate Buddies member database." : "Test site: nothing you type here is sent anywhere.") + '</p></div></div>';
   }
-  function authSide(title) { return '<aside class="auth-side"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><h2>' + title + '</h2><ul><li>Find local buddies</li><li>Refer business to each other</li><li>Swap Google Reviews</li><li>Boost your reputation</li></ul><p>Free to join · Built for Perth tradies</p></aside>'; }
+  function authSide(title) { return '<aside class="auth-side"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><h2>' + title + '</h2><ul><li>Find local buddies</li><li>Refer business to each other</li><li>Swap Google Reviews</li><li>Boost your reputation</li></ul><p>7 days free · Built for Perth tradies</p></aside>'; }
   function pageSignin(mode) {
     if (S.signedIn) return '<div class="auth"><div class="auth-card"><h1>You’re signed in as ' + esc(ME.first) + '</h1><div class="auth-actions"><a class="btn btn-primary" href="#account">Go to my account</a><button type="button" class="btn btn-ghost" data-act="signout">Sign out</button></div></div></div>';
     if (mode !== "join") {
@@ -801,7 +801,7 @@
     return authShell("Join the waitlist", "Rate Buddies is opening soon. Leave your details and we will email you the day it goes live.",
       '<form id="waitForm" novalidate>' + jnField("First name", "wlFirst", "e.g. Sam", "", { attrs: ' autocomplete="given-name"' }) + jnField("Email", "wlEmail", "you@example.com", "", { type: "email", attrs: ' autocomplete="email"' }) + acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", "") +
       '<div style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" id="wlHp" tabindex="-1" autocomplete="off"></div><button type="submit" class="btn btn-primary auth-submit">Join the waitlist</button></form>' +
-      '<p class="au-hint2">Free to join. No spam: one email when we open.</p><p class="auth-swap"><a href="' + FB_GROUP + '" target="_blank" rel="noopener noreferrer">Or join our Facebook group</a> to be notified there.</p>', authSide("Be first in when we open"));
+      '<p class="au-hint2">7 days free, then $18/month. No spam: one email when we open.</p><p class="auth-swap"><a href="' + FB_GROUP + '" target="_blank" rel="noopener noreferrer">Or join our Facebook group</a> to be notified there.</p>', authSide("Be first in when we open"));
   }
   function pageForgot() {
     return authShell("Forgot your password?", "Enter your email and we’ll send you a link to choose a new one.",
