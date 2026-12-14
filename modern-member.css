@@ -181,3 +181,10 @@ main#view .notif .muted { margin-top: 2px; font-size: 13px; }
 main#view .notif.unread .muted { padding-left: 18px; }
 main#view .notif .btn { min-height: 36px; padding: 6px 16px; }
 @media (max-width: 560px) { main#view .notif { padding: 12px 14px; gap: 10px; } }
+
+/* ---- account pages beside the sidebar: left-aligned, full width ---- */
+@media (min-width: 992px) {
+  body.has-side main#view .split { width: auto; max-width: none; margin: 24px 32px 48px; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
+  body.has-side main#view .split > aside.side.acct-nav { position: sticky; top: 16px; }
+  body.has-side main#view .split > :not(aside) { min-width: 0; max-width: 960px; }
+}
