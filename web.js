@@ -614,7 +614,7 @@
     return crumb([["Home", "home"], ["Find a Buddie", "directory"], [m.name]]) +
       '<div class="profile"><aside class="card sticky">' + photo + '<div class="who" style="gap:14px">' + av(m, "av av-lg") + '<div class="who-t"><div style="font-size:22px;font-weight:700;line-height:1.2">' + esc(m.name) + '</div>' + gstars(m) + '</div></div><div class="meta" style="font-weight:500;color:var(--muted);margin-top:12px">' + esc(m.trade) + " · " + esc(m.biz) + '</div>' + fbLine(m) + '<div style="margin-top:12px">' + locPill(m) + pills(m.regions) + '<span class="pill">Available now</span></div><p style="margin:10px 0 0;font-weight:600">' + esc(m.bio) + " Fictional demo profile.</p>" +
       '<div class="actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a>' + frBtn + '<button type="button" class="btn btn-ghost" data-act="ask-review" data-v="' + m.id + '">Request a Google Review</button><button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button></div></aside>' +
-      '<div><div class="card"><h2 style="margin:0 0 6px;font-size:22px">Google Reviews ' + mock() + '</h2><p class="muted" style="margin:0 0 6px">Reviews members have left for ' + esc(first(m)) + " on Google. Ideas only — you write the real words.</p>" + memberReviews(m) + "</div>" +
+      '<div><div class="card"><h2 style="margin:0 0 6px;font-size:22px">Google Reviews ' + mock() + '</h2><p class="muted" style="margin:0 0 6px">Reviews members have left for ' + esc(first(m)) + " on Google. Ideas only — you write the real words.</p>" + memberReviews(m) + "</div>" + extrasView(m.extras, false) +
       (PHASE2 ? '<div class="card" style="margin-top:16px"><h2 style="margin:0 0 6px;font-size:22px">Badges and vouches</h2><p>3 vouches from members in ' + (m.id === "amelia" || m.id === "mei" ? "her" : "their") + ' areas. <a href="#badges">How badges work</a></p></div>' : "") + "</div></div>";
   }
 
@@ -634,7 +634,7 @@
     }
     if (S.settings.swapOn === undefined) S.settings.swapOn = true;
     var swapOn = !!S.settings.swapOn, gc = !!S.settings.googleConnected;
-    var head = '<div class="view-wrap" style="padding-bottom:0"><div class="dash-tiles rv-tiles"><a class="dash-tile link" href="#report/received"><b>' + Math.min(S.received.length, 3) + ' of 3</b><span>Received today</span><i class="tile-go">Full report &rarr;</i></a><a class="dash-tile link" href="#report/given"><b>' + (S.given == null ? 2 : S.given) + '</b><span>Given</span><i class="tile-go">Full report &rarr;</i></a><a class="dash-tile link" href="#report/waiting"><b>' + open + '</b><span>Waiting for you</span><i class="tile-go">Full report &rarr;</i></a></div>' +
+    var head = '<div class="view-wrap" style="padding-bottom:0"><div class="dash-tiles rv-tiles"><a class="dash-tile link" href="#report/received"><b>' + Math.min(S.received.length, 3) + ' of 3</b><span>Received today</span><i class="tile-go">Full report &rarr;</i></a><a class="dash-tile link" href="#report/given"><b>' + (S.given == null ? 2 : S.given) + '</b><span>Given</span><i class="tile-go">Full report &rarr;</i></a><a class="dash-tile link" href="#report/waiting"><b>' + open + '</b><span>Waiting for you</span><i class="tile-go">Full report &rarr;</i></a></div>' + capLine(Math.min(S.received.length, 3), 3) +
       '<div class="card rv-swap">' + toggleRow("swapOn", "Swap Google Reviews", swapOn ? "On: buddies in your areas can ask you for a Google Review, and you can ask them." : "Off: you won’t get new swap requests until you turn this back on.") +
       '<div class="row"><div><strong>Google Business Profile</strong><p class="muted">' + (gc ? "Connected (demo)" : "Connect so members can link straight to your Google reviews.") + '</p></div><a class="btn ' + (gc ? "btn-ghost" : "btn-primary") + ' btn-sm" href="#google-connect">' + (gc ? "Manage" : "Connect") + "</a></div></div></div>";
     return pageHero("Google Reviews", "Genuine Google Reviews and Google Business Review swaps with your buddies.", "") + crumb([["Home", "home"], ["Google Reviews"]]) + head +
@@ -705,7 +705,7 @@
     var msgs = S.threads[THREAD].map(function (x, i) { return '<div class="msg' + (x.me ? " me" : "") + '">' + (x.who ? "<b>" + esc(x.who) + ":</b> " : "") + esc(x.t) + "<small>" + esc(x.w) + (x.me ? ' <span class="ticks" title="Read">&#10003;&#10003;</span>' : "") + '</small><div class="react">' + (x.r ? '<span class="rx">' + x.r + "</span>" : "") + ["\uD83D\uDC4D", "\u2764\uFE0F", "\uD83D\uDE02"].map(function (e) { return '<button type="button" class="rxb" data-act="react" data-v="' + i + "|" + e + '" aria-label="React ' + e + '">' + e + "</button>"; }).join("") + "</div></div>"; }).join("") || '<p class="muted">Say hi to start the conversation.</p>';
     var m = THREAD === "group" ? null : byId(THREAD);
     return pageHero("Messages", "Chat with members in your areas. Messages stay on this test site.", "img/illust-banner-directory.jpg") + crumb([["Home", "home"], ["Messages"]]) +
-      '<div class="view-wrap"><div class="chat"><nav class="threads" aria-label="Conversations">' + list + '<button type="button" class="btn btn-ghost btn-sm" data-act="new-chat">New message</button></nav><section class="card chat-panel" aria-label="Conversation"><div class="sec-title"><h2>' + esc(threadName(THREAD)) + "</h2>" + '<button type="button" class="btn btn-ghost btn-sm" data-act="pin" data-v="' + THREAD + '">' + (S.pins.indexOf(THREAD) > -1 ? "Unpin" : "Pin") + "</button>" + (m ? '<a class="btn btn-ghost btn-sm" href="#member/' + m.id + '">View profile</a>' : '<span class="status info">Group chat</span>') + '</div><div class="msgs" id="msgs">' + msgs + '</div>' + (THREAD === "group" ? '<div class="chips mentions"><span class="muted" style="font-size:12px">Mention:</span>' + ["Mei", "Omar", "Grace", "Amelia"].map(function (n) { return '<button type="button" class="chip" data-act="mention" data-v="' + n + '">@' + n + "</button>"; }).join("") + "</div>" : "") + '<form class="composer" id="chatForm"><button type="button" class="btn btn-ghost voice-note" data-act="voice-note" aria-label="Voice note">&#127908;</button><input id="chatIn" aria-label="Message" placeholder="Write a message" value="' + esc(prefill) + '"><button type="submit" class="btn btn-primary">Send</button></form></section></div></div>';
+      '<div class="view-wrap"><div class="chat"><nav class="threads" aria-label="Conversations">' + list + '<button type="button" class="btn btn-ghost btn-sm" data-act="new-chat">New message</button></nav><section class="card chat-panel" aria-label="Conversation"><div class="sec-title"><h2>' + esc(threadName(THREAD)) + "</h2>" + '<button type="button" class="btn btn-ghost btn-sm" data-act="chat-opts" aria-label="Chat options">&middot;&middot;&middot;</button><button type="button" class="btn btn-ghost btn-sm" data-act="pin" data-v="' + THREAD + '">' + (S.pins.indexOf(THREAD) > -1 ? "Unpin" : "Pin") + "</button>" + (m ? '<a class="btn btn-ghost btn-sm" href="#member/' + m.id + '">View profile</a>' : '<span class="status info">Group chat</span>') + '</div><div class="msgs" id="msgs">' + msgs + '</div>' + (THREAD === "group" ? '<div class="chips mentions"><span class="muted" style="font-size:12px">Mention:</span>' + ["Mei", "Omar", "Grace", "Amelia"].map(function (n) { return '<button type="button" class="chip" data-act="mention" data-v="' + n + '">@' + n + "</button>"; }).join("") + "</div>" : "") + '<div class="chat-quick"><button type="button" class="chip" data-act="chat-review">' + bico("star") + 'Send review request</button><button type="button" class="chip" data-act="chat-profile">Share my profile</button><button type="button" class="chip" data-act="chat-loc">Share location</button></div><form class="composer" id="chatForm"><button type="button" class="btn btn-ghost" data-act="chat-attach" aria-label="Attach">&#128206;</button><button type="button" class="btn btn-ghost" data-act="chat-emoji" aria-label="Emoji">&#128522;</button><button type="button" class="btn btn-ghost voice-note" data-act="voice-note" aria-label="Voice note">&#127908;</button><input id="chatIn" aria-label="Message" placeholder="Write a message" value="' + esc(prefill) + '"><button type="submit" class="btn btn-primary">Send</button></form></section></div></div>';
   }
 
   /* ---------- account ---------- */
@@ -726,10 +726,52 @@
   function pageMe() {
     return acctShell("account", "My profile", "Your public Rate Buddies profile and account shortcuts. " + mock(),
       '<div class="card">' + (myPhoto("cover") ? '<img class="profile-photo" src="' + esc(myPhoto("cover")) + '" alt="Your cover photo">' : "") + '<div class="who" style="gap:16px">' + meAv("av av-lg") + '<div><div style="font-size:22px;font-weight:800">' + esc(ME.name) + '</div><div class="meta" style="font-weight:700;color:var(--muted)">' + esc(S.profile.trade) + " · " + esc(ME.biz) + '</div><div style="margin-top:6px">' + myLocPill() + pills(S.myRegions) + "</div></div></div><p style=\"margin:12px 0 0;font-weight:600\">" + esc(S.profile.bio) + '</p><div class="actions"><a class="btn btn-ghost btn-sm" href="#reviews">' + S.received.length + ' Google Reviews</a>' + (PHASE2 ? '<a class="btn btn-ghost btn-sm" href="#badges">' + S.vouchesGot.length + ' vouches</a>' : '') + '<button type="button" class="btn btn-ghost btn-sm" data-act="preview-profile">Preview public profile</button></div></div>' +
-      '<div class="card" style="margin-top:16px"><h3>Settings</h3>' + toggleRow("newMembers", "New members in my regions", "Alert me when someone new joins an area I work in.") + (PHASE2 ? toggleRow("recAlerts", "Recommendation alerts", "Tell me about new requests in my areas.") : "") + toggleRow("available", "Available for work", "Show “Available now” on your profile.") + '<div class="row"><div><strong>Plan</strong><p class="muted">BizPro · 2 free regions, extra areas as today.</p></div><a class="btn btn-ghost btn-sm" href="#subscription">Manage plan</a></div></div>',
+      extrasView(S.profile.extras, true) + '<div class="card" style="margin-top:16px"><h3>Settings</h3>' + toggleRow("newMembers", "New members in my regions", "Alert me when someone new joins an area I work in.") + (PHASE2 ? toggleRow("recAlerts", "Recommendation alerts", "Tell me about new requests in my areas.") : "") + toggleRow("available", "Available for work", "Show “Available now” on your profile.") + '<div class="row"><div><strong>Plan</strong><p class="muted">BizPro · 2 free regions, extra areas as today.</p></div><a class="btn btn-ghost btn-sm" href="#subscription">Manage plan</a></div></div>',
       '<a class="btn btn-primary btn-sm" href="#edit-profile">Edit profile</a>');
   }
   function toggleRow(k, t, d) { var on = !!S.settings[k]; return '<div class="row"><div><strong>' + t + '</strong><p class="muted">' + d + '</p></div><button type="button" class="toggle' + (on ? " on" : "") + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(t) + '" data-act="toggle" data-v="' + k + '"><i></i></button></div>'; }
+  var EXPERT = { "Pest Control": ["Termite inspections", "General pests", "Rodent control", "Commercial", "Residential", "Emergency call-outs", "Pre-purchase inspections"], "Plumber": ["Blocked drains", "Hot water systems", "Bathroom renovations", "Gas fitting", "Emergency call-outs", "Commercial", "Residential"], "Electrician": ["Switchboards", "Lighting", "Safety inspections", "Solar", "Emergency call-outs", "Commercial", "Residential"] };
+  var EXPERT_DEF = ["Residential", "Commercial", "Emergency call-outs", "Renovations", "New builds", "Repairs and maintenance", "Free quotes"];
+  var PARTNERS = ["Plumber", "Electrician", "Builder", "Carpenter", "Roofer", "Painter", "Landscaper", "Air conditioning", "Tiler", "Handyman", "Cleaner", "Pest Control"];
+  var LINKS = [["website", "Website", "https://"], ["instagram", "Instagram", "https://instagram.com/"], ["linkedin", "LinkedIn", "https://linkedin.com/company/"], ["tiktok", "TikTok", "https://tiktok.com/@"], ["youtube", "YouTube", "https://youtube.com/"], ["google", "Google Business / review link", "https://search.google.com/local/writereview?placeid="], ["other", "Other link", "https://"]];
+  function xp() { S.profile.extras = S.profile.extras || {}; return S.profile.extras; }
+  function pxChips(group, opts, sel) { return '<div class="chips" data-pxg="' + group + '">' + opts.map(function (o) { var on = (sel || []).indexOf(o) > -1; return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-act="px-chip" data-v="' + esc(o) + '">' + esc(o) + "</button>"; }).join("") + "</div>"; }
+  function pxText(id, label, max, val, rows, hint) { return '<label class="field"><span>' + label + '</span>' + (rows ? '<textarea id="' + id + '" rows="' + rows + '" maxlength="' + max + '" data-max="' + max + '">' + esc(val || "") + "</textarea>" : '<input id="' + id + '" maxlength="' + max + '" data-max="' + max + '" value="' + esc(val || "") + '">') + '<small class="px-count" data-for="' + id + '">' + (val || "").length + " / " + max + "</small>" + (hint ? '<small class="px-hint">' + hint + "</small>" : "") + "</label>"; }
+  function profileExtrasForm() {
+    var e = xp(), L = e.links || {}, tr = S.profile.trade || "", ex = EXPERT[tr] || EXPERT_DEF;
+    return '<p class="au-group">About you</p>' +
+      pxText("pxHead", "A short sentence", 80, e.headline, 0, "A one-line headline that sits at the top of your profile.") +
+      pxText("pxGoal", "My goal", 140, e.goal, 3, "What you hope to get from Rate Buddies.") +
+      pxText("pxAbout", "About my business", 400, e.about, 4) +
+      '<div class="au-two"><label class="field"><span>Years in business <em class="opt">(optional)</em></span><input id="pxYears" type="number" min="0" max="80" value="' + esc(e.years || "") + '"></label><label class="field"><span>Licences <em class="opt">(optional)</em></span><input id="pxLic" maxlength="120" value="' + esc(e.licences || "") + '" placeholder="e.g. Pest management technician licence (WA)"></label></div>' +
+      '<p class="au-group">Expertise</p><p class="px-hint">Pick the work you are known for.</p>' + pxChips("expertise", ex, e.expertise) +
+      '<p class="au-group">My ideal referral partner</p><p class="px-hint">Who would you most like to swap work with?</p>' + pxChips("partners", PARTNERS, e.partners) +
+      pxText("pxNote", "A short note", 160, e.partnerNote, 0, "Optional. One sentence is enough.") +
+      '<p class="au-group">Links <em class="opt">(optional)</em></p><p class="px-hint">Only the ones you fill in will show on your profile.</p>' +
+      LINKS.map(function (l) { return '<label class="field"><span>' + l[1] + '</span><input id="pxl_' + l[0] + '" type="url" inputmode="url" placeholder="' + esc(l[2]) + '" value="' + esc(L[l[0]] || "") + '"></label>'; }).join("");
+  }
+  function readExtras() {
+    var e = xp(), g = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; };
+    e.headline = g("pxHead"); e.goal = g("pxGoal"); e.about = g("pxAbout"); e.years = g("pxYears"); e.licences = g("pxLic"); e.partnerNote = g("pxNote");
+    ["expertise", "partners"].forEach(function (k) { var box = document.querySelector('[data-pxg="' + k + '"]'); if (box) e[k] = [].map.call(box.querySelectorAll(".chip.on"), function (c) { return c.getAttribute("data-v"); }); });
+    e.links = {}; LINKS.forEach(function (l) { var v = g("pxl_" + l[0]); if (v) e.links[l[0]] = /^https?:\/\//i.test(v) ? v : "https://" + v; });
+    return e;
+  }
+  function extrasView(e, mine) {
+    if (!e) return "";
+    var parts = [];
+    if (e.headline) parts.push('<p class="px-head">' + esc(e.headline) + "</p>");
+    if (e.about) parts.push('<div class="px-sec"><h4>About my business</h4><p>' + esc(e.about) + "</p></div>");
+    if (e.goal) parts.push('<div class="px-sec"><h4>My goal</h4><p>' + esc(e.goal) + "</p></div>");
+    var facts = []; if (e.years) facts.push("<b>" + esc(e.years) + " years</b> in business"); if (e.licences) facts.push(esc(e.licences));
+    if (facts.length) parts.push('<div class="px-sec"><h4>Experience</h4><p>' + facts.join("<br>") + "</p></div>");
+    if ((e.expertise || []).length) parts.push('<div class="px-sec"><h4>Expertise</h4>' + pills(e.expertise) + "</div>");
+    if ((e.partners || []).length) parts.push('<div class="px-sec"><h4>My ideal referral partner</h4>' + pills(e.partners) + (e.partnerNote ? "<p>" + esc(e.partnerNote) + "</p>" : "") + "</div>");
+    var ln = LINKS.filter(function (l) { return e.links && e.links[l[0]]; });
+    if (ln.length) parts.push('<div class="px-sec"><h4>Links</h4><p class="px-links">' + ln.map(function (l) { return '<a href="' + esc(e.links[l[0]]) + '" target="_blank" rel="noopener nofollow">' + l[1].replace(" / review link", "") + "</a>"; }).join(" · ") + "</p></div>");
+    if (!parts.length) return mine ? '<div class="card px-card" style="margin-top:16px"><h3>Finish your profile</h3><p class="muted">Add a short bio, your goal, expertise and links so other members can get to know you.</p><div class="actions"><a class="btn btn-primary btn-sm" href="#edit-profile">Continue</a></div></div>' : "";
+    return '<div class="card px-card" style="margin-top:16px">' + parts.join("") + "</div>";
+  }
   function pageEditProfile() {
     var p = S.profile, nm = ME.name.split(" ");
     return acctShell("edit-profile", "Edit profile", "Changes are saved in this browser only (demo).",
@@ -738,6 +780,7 @@
       acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", p.trade) +
       '<label class="field"><span>Short bio</span><textarea id="pfBio" rows="4" placeholder="e.g. I’m Sam, based in Joondalup. I’m on time and I explain everything clearly.">' + esc(p.bio) + '</textarea></label>' +
       '<label class="field"><span>Phone <em class="opt">(optional)</em></span><input id="pfPhone" type="tel" placeholder="e.g. 0400 123 456" value="' + esc(p.phone) + '"></label>' +
+      profileExtrasForm() +
       '<p class="au-group">My areas</p><div class="au-submitted" style="margin:0 0 14px">' + esc((S.myRegions || []).join(", ") || "None chosen") + ' <a href="#my-regions">Change</a></div>' +
       '<div class="actions"><button type="submit" class="btn btn-primary">Save changes</button><a class="btn btn-ghost" href="#account">Cancel</a></div></form>');
   }
@@ -1290,6 +1333,7 @@
         modalCb = (function (s) { return function () { go("messages/" + s.value); }; })(sel);
         break;
       case "react": var rp = v.split("|"), mm = S.threads[THREAD][+rp[0]]; mm.r = mm.r === rp[1] ? "" : rp[1]; save(); rerender(); break;
+      case "chat-review": case "chat-profile": case "chat-loc": case "chat-attach": case "chat-emoji": case "emoji-add": case "chat-opts": case "att-pick": case "chat-loc-close": case "chat-profile-close": case "opt-search": case "opt-mute": case "opt-report": chatAction(a, v); break;
       case "pin": var pi = S.pins.indexOf(v); if (pi > -1) S.pins.splice(pi, 1); else S.pins.push(v); save(); rerender(); break;
       case "mention": var ci = document.getElementById("chatIn"); ci.value += (ci.value && !/\s$/.test(ci.value) ? " " : "") + "@" + v + " "; ci.focus(); break;
       case "voice-note": toast("Voice notes record on a phone with the app. This test site can’t use your microphone."); break;
@@ -1299,6 +1343,7 @@
       case "gc-off": S.settings.googleConnected = false; save(); toast("Google Business disconnected."); rerender(); break;
       case "voice-listen": document.getElementById("voiceState").textContent = "Listening… (demo) pick a question below"; el.classList.add("on"); setTimeout(function () { el.classList.remove("on"); }, 1800); break;
       case "voice-ask": document.getElementById("voiceState").textContent = "You said: “" + v + "”"; document.getElementById("voiceOut").innerHTML = "<p>" + esc(VOICE_A[v]()) + "</p>"; break;
+      case "px-chip": el.classList.toggle("on"); el.setAttribute("aria-pressed", el.classList.contains("on")); break;
       case "dir-trade": DIR.trade = v || ""; fillDirectory(); break;
       case "dir-need": DIR.need = v === "1"; fillDirectory(); break;
       case "dir-scope": DIR.regions = v === "all" ? REGIONS.slice() : S.myRegions.slice(); go("directory"); rerender(); break;
@@ -1334,6 +1379,7 @@
       save(); DIR.regions = null; toast("Regions saved: " + S.myRegions.join(", ") + "."); rerender();
     } else if (t.id === "fbrWho") { document.getElementById("fbrText").value = fbText(byId(t.value)); }
   });
+  document.addEventListener("input", function (e) { var mx = e.target && e.target.getAttribute && e.target.getAttribute("data-max"); if (mx) { var c = document.querySelector('.px-count[data-for="' + e.target.id + '"]'); if (c) c.textContent = e.target.value.length + " / " + mx; } });
   document.addEventListener("input", function (e) { if (e.target.id === "dirQ") { DIR.q = e.target.value; fillDirectory(); var bx = document.getElementById("dirQList"), q = e.target.value.trim(); if (bx) { var sg = q ? tradeSuggest(q).slice(0, 6) : []; bx.innerHTML = sg.map(function (x) { return '<button type="button" class="ac-item" data-act="dir-ac" data-v="' + esc(x.value) + '">' + esc(x.label) + " <small>trade</small></button>"; }).join(""); bx.hidden = !sg.length; } } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.querySelector(".modal")) closeModal(); });
   document.addEventListener("change", function (e) {
@@ -1384,7 +1430,7 @@
     else if (f.id === "chatForm") { var inp = document.getElementById("chatIn"); var txt = inp.value.trim(); if (!txt) { toast("Write a message first."); return; } if (LIVE()) { inp.value = ""; S.threads[THREAD].push({ me: true, t: txt, w: "Just now" }); rerender(); RBL.sendChat(THREAD, txt); return; } S.threads[THREAD].push({ me: true, t: txt, w: "Just now" }); save(); var who = THREAD; rerender();
       setTimeout(function () { if (!S.threads[who]) return; S.threads[who].push({ me: false, who: who === "group" ? "Omar" : "", t: "Thanks! (demo reply — messages stay on this test site)", w: "Just now" }); save(); if (parse().r === "messages") rerender(); }, 700); }
     else if (f.id === "recForm") { var t = document.getElementById("rcTrade").value, a = document.getElementById("rcArea").value, d = document.getElementById("rcText").value.trim() || "Looking for a quote."; S.recs.unshift({ id: "m" + Date.now(), kind: "member", title: "You asked for a " + t.toLowerCase() + " · " + a, text: d, meta: "Your request · Just now", region: a, member: "jamie", mine: true }); save(); RECF.show = "mine"; RECF.area = "all"; toast("Request posted to members in " + a + " (demo)."); go("recommendations"); }
-    else if (f.id === "profForm") { S.profile.first = document.getElementById("pfFirst").value.trim(); S.profile.last = document.getElementById("pfLast").value.trim(); S.profile.business = document.getElementById("pfBiz").value.trim(); S.profile.trade = document.getElementById("auTrade").value.trim() || S.profile.trade; S.profile.bio = document.getElementById("pfBio").value; S.profile.phone = document.getElementById("pfPhone").value; if (LIVE()) { RBL.saveProfile({ first: S.profile.first, last: S.profile.last, business: S.profile.business, trade: S.profile.trade, bio: S.profile.bio, phone: S.profile.phone }).then(function (ok) { if (ok) { toast("Profile saved."); go("account"); } }); return; } save(); toast("Profile saved in this browser."); go("account"); }
+    else if (f.id === "profForm") { S.profile.first = document.getElementById("pfFirst").value.trim(); S.profile.last = document.getElementById("pfLast").value.trim(); S.profile.business = document.getElementById("pfBiz").value.trim(); S.profile.trade = document.getElementById("auTrade").value.trim() || S.profile.trade; S.profile.bio = document.getElementById("pfBio").value; S.profile.phone = document.getElementById("pfPhone").value; var ex = readExtras(); if (LIVE()) { RBL.saveProfile({ first: S.profile.first, last: S.profile.last, business: S.profile.business, trade: S.profile.trade, bio: S.profile.bio, phone: S.profile.phone, google: ex.links && ex.links.google ? ex.links.google : null }).then(function (ok) { if (ok) { if (RBL.saveExtras) RBL.saveExtras(ex); toast("Profile saved."); go("account"); } }); return; } save(); toast("Profile saved in this browser."); go("account"); }
     else if (f.id === "ideaForm") { var it = document.getElementById("idTrade").value, sb = document.getElementById("idSub").value || "your suburb"; S.ideas = ["Mention what the " + it.toLowerCase() + " fixed at your place in " + sb + ".", "Say whether they turned up when they said they would.", "Note how they left the site — tidy, clean, careful.", "Would you book them again? Say why in a sentence."]; save(); rerender(); }
     else if (f.id === "aiForm") { var q = document.getElementById("aiIn").value.trim(); if (!q) { toast("Type a question first."); return; } aiAsk(q); }
     else if (f.id === "featForm") { var ft = document.getElementById("ftT").value.trim(); if (!ft) { toast("Add a short title first."); return; } S.features.push({ id: "f" + Date.now(), t: ft, d: document.getElementById("ftD").value.trim() || "New suggestion.", votes: 1, mine: true }); save(); toast("Thanks — suggestion added."); rerender(); }
@@ -1401,6 +1447,41 @@
   }
   function myBiz() { return ((S.profile && S.profile.business) || (S.me && S.me.biz) || ME.biz || "").trim(); }
   function askMsg(m) { return "Hi " + first(m) + ", it\u2019s " + ME.first + (myBiz() ? " from " + myBiz() : "") + ". Would you like to swap Google Reviews with me?"; }
+  function sendMine(txt) {
+    if (!txt) return;
+    S.threads[THREAD].push({ me: true, t: txt, w: "Just now" });
+    if (LIVE()) { rerender(); RBL.sendChat(THREAD, txt); } else { save(); rerender(); }
+  }
+  function chatAction(a, v) {
+    var m = THREAD === "group" ? null : byId(THREAD);
+    if (a === "chat-review") { if (m) askReview(m.id); else toast("Open a one-to-one chat to ask for a Google Review."); }
+    else if (a === "chat-profile") { sendMine("My profile: " + ME.name + " \u00b7 " + (ME.biz || "") + " \u00b7 " + (S.profile.trade || "")); }
+    else if (a === "chat-loc") {
+      var fallback = function () { sendMine("Location: " + (S.myRegions && S.myRegions.length ? S.myRegions.join(", ") : "Perth") + ", WA"); };
+      if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { sendMine("Location: https://maps.google.com/?q=" + p.coords.latitude.toFixed(5) + "," + p.coords.longitude.toFixed(5)); }, fallback, { timeout: 6000 }); else fallback();
+    }
+    else if (a === "chat-emoji") {
+      var inp = document.getElementById("chatIn"), bar = document.getElementById("emojiBar");
+      if (bar) { bar.remove(); return; }
+      bar = document.createElement("div"); bar.id = "emojiBar"; bar.className = "emoji-bar";
+      bar.innerHTML = ["\uD83D\uDC4D", "\u2764\uFE0F", "\uD83D\uDE02", "\uD83D\uDE4C", "\uD83C\uDF89", "\uD83D\uDE80", "\uD83D\uDC4F", "\u2705", "\uD83C\uDFE0"].map(function (e) { return '<button type="button" data-act="emoji-add" data-v="' + e + '">' + e + "</button>"; }).join("");
+      document.getElementById("chatForm").insertAdjacentElement("beforebegin", bar);
+    }
+    else if (a === "emoji-add") { var i2 = document.getElementById("chatIn"); i2.value += v; i2.focus(); }
+    else if (a === "chat-attach") {
+      modal("Attach", '<div class="att-grid"><button type="button" class="btn btn-ghost" data-act="att-pick" data-v="camera">Camera</button><button type="button" class="btn btn-ghost" data-act="att-pick" data-v="photo">Photo</button><button type="button" class="btn btn-ghost" data-act="att-pick" data-v="file">File</button><button type="button" class="btn btn-ghost" data-act="chat-loc-close">Location</button><button type="button" class="btn btn-ghost" data-act="chat-profile-close">Member profile card</button></div><input type="file" id="attFile" hidden>', [["Cancel", "ghost", "close"]], null);
+    }
+    else if (a === "att-pick") { var f = document.getElementById("attFile"); if (!f) return; f.accept = v === "file" ? "" : "image/*"; if (v === "camera") f.setAttribute("capture", "environment"); else f.removeAttribute("capture"); f.onchange = function () { if (f.files[0]) { var n = f.files[0].name; closeModal(); sendMine((v === "file" ? "File: " : "Photo: ") + n); } }; f.click(); }
+    else if (a === "chat-loc-close") { closeModal(); chatAction("chat-loc"); }
+    else if (a === "chat-profile-close") { closeModal(); chatAction("chat-profile"); }
+    else if (a === "chat-opts") {
+      var muted = (S.muted = S.muted || {})[THREAD];
+      modal("Chat options", '<div class="att-grid"><button type="button" class="btn btn-ghost" data-act="opt-search">Search in chat</button><button type="button" class="btn btn-ghost" data-act="opt-mute">' + (muted ? "Unmute" : "Mute") + '</button><button type="button" class="btn btn-ghost" data-act="opt-report">Block or report</button></div>', [["Cancel", "ghost", "close"]], null);
+    }
+    else if (a === "opt-search") { closeModal(); var q = window.prompt("Search in this chat"); if (q) { var n = 0; [].forEach.call(document.querySelectorAll("#msgs .msg"), function (el) { var hit = el.textContent.toLowerCase().indexOf(q.toLowerCase()) > -1; el.style.display = hit ? "" : "none"; if (hit) n++; }); toast(n + " message" + (n === 1 ? "" : "s") + " found. Reload the chat to see all."); } }
+    else if (a === "opt-mute") { closeModal(); S.muted[THREAD] = !S.muted[THREAD]; save(); toast(S.muted[THREAD] ? "Chat muted." : "Chat unmuted."); }
+    else if (a === "opt-report") { closeModal(); toast("Thanks. In the live site this sends a report to the admins. Nothing is sent from this test site."); }
+  }
   function askReview(id) {
     var rm = id ? byId(id) : null, opts = M.map(function (m) { return '<option value="' + m.id + '"' + (m.id === id ? " selected" : "") + ">" + esc(m.name) + "</option>"; }).join("");
     var target = rm

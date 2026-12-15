@@ -34,7 +34,7 @@
     w.S.me = { id: me.id, name: n, first: me.first_name || n, trade: me.trade, biz: me.business, initials: ini };
     Object.assign(w.ME, w.S.me);
     var pv = w.S.profile || {};
-    w.S.profile = { first: me.first_name, last: me.last_name, business: me.business, trade: me.trade, bio: me.bio || "", phone: (me.phone || ""), avatar: pv.avatar || "", cover: pv.cover || "" };
+    w.S.profile = { first: me.first_name, last: me.last_name, business: me.business, trade: me.trade, bio: me.bio || "", phone: (me.phone || ""), avatar: pv.avatar || "", cover: pv.cover || "", extras: pv.extras || {} };
     var nm = idName();
     w.S.myRegions = (me.regions || []).map(nm);
     w.S.signedIn = true;
@@ -218,6 +218,22 @@
     Object.assign(me, dbp); applyMe(); w.save(); return true;
   };
 
+  /* Extra profile details (headline, goal, expertise, links...) live in one jsonb column. Errors are ignored so the site keeps working until the column exists. */
+  RBL.loadExtras = async function () {
+    var w = W(); if (!me) return;
+    var r = await db.from("profiles").select("id,profile_extras").eq("status", "approved").is("archived_at", null);
+    if (r.error) return;
+    (r.data || []).forEach(function (p) {
+      if (p.id === me.id) { w.S.profile.extras = p.profile_extras || {}; return; }
+      for (var i = 0; i < w.M.length; i++) if (w.M[i].id === p.id) w.M[i].extras = p.profile_extras || null;
+    });
+  };
+  RBL.saveExtras = async function (ex) {
+    if (!me) return false;
+    var r = await db.from("profiles").update({ profile_extras: ex }).eq("id", me.id);
+    if (r.error) { err(r.error, "Saved your main details, but the extra profile details could not be saved yet."); return false; }
+    return true;
+  };
   RBL.loadPhotos = async function () {
     var w = W(); if (!me) return;
     var r = await db.from("profiles").select("id,avatar_url,cover_url").eq("status", "approved").is("archived_at", null);
@@ -315,6 +331,7 @@
     var nt = await db.from("notifications").select("id,title,body,read,created_at,payload").eq("member_id", me.id).order("created_at", { ascending: false }).limit(30);
     S.notifs = (nt.data || []).map(function (n) { var rt = n.payload && typeof n.payload.route === "string" && /^[a-z0-9-]+$/i.test(n.payload.route) ? n.payload.route : "notifications"; return { id: n.id, t: n.title, w: (n.body ? n.body + " · " : "") + when(n.created_at), read: !!n.read, go: rt }; });
     await RBL.loadPhotos();
+    await RBL.loadExtras();
     w.save(); w.rerender();
     if (!bill.loaded) RBL.loadBilling().then(function () { if (RBL.afterCheckout) { var c = RBL.afterCheckout; RBL.afterCheckout = null; if (c === "success") { w.toast("Thanks! Your free trial is being set up."); var tries = 0, t = setInterval(function () { tries++; var s2 = bill.row && bill.row.status; if (s2 === "trialing" || s2 === "active" || tries > 6) { clearInterval(t); if (s2 === "trialing" || s2 === "active") w.toast("Your 7-day free trial has started."); } else RBL.loadBilling(); }, 3000); } else w.toast("Checkout was cancelled. You were not charged."); } });
   };

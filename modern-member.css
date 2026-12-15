@@ -390,3 +390,21 @@ button.inst-link.inst-foot { background: none; border: 0; color: inherit; font: 
 .rv-badge { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-weight: 700; font-size: 13.5px; }
 .rv-badge.need { color: #b3261e; } .rv-badge.done { color: #137333; }
 .rv-today { margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: #92600a; }
+
+/* Chat extras (match the app) */
+.chat-quick { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 0; }
+.chat-quick .chip { display: inline-flex; align-items: center; gap: 6px; }
+.emoji-bar { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; margin-top: 8px; border: 1px solid #E2E8F0; border-radius: 6px; background: #fff; }
+.emoji-bar button { background: none; border: 0; font-size: 22px; padding: 4px 6px; border-radius: 4px; cursor: pointer; }
+.emoji-bar button:hover { background: #eef2ff; }
+.att-grid { display: grid; gap: 8px; }
+.composer .btn-ghost { padding-left: 10px; padding-right: 10px; }
+
+/* Profile details (match the app) */
+.px-count { display: block; text-align: right; color: #64748b; font-size: 12px; margin-top: 2px; }
+.px-hint { display: block; color: #64748b; font-size: 12.5px; margin: 2px 0 8px; }
+.px-card h4 { margin: 14px 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+.px-card .px-sec:first-child h4 { margin-top: 0; }
+.px-card p { margin: 0 0 6px; }
+.px-head { font-size: 17px; font-weight: 700; margin: 0 0 8px; }
+.px-links a { color: #1A66C4; font-weight: 600; }
