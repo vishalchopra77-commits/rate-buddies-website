@@ -316,6 +316,7 @@
         '<div class="nav-end"><a class="side-user" href="#account">' + meAv("av") + '<span class="side-user-t"><b>' + esc(ME.first) + '</b><small>' + esc(ME.biz || "Member") + '</small></span></a>' + (unread ? '<a class="side-alert" href="#notifications">' + unread + ' new alert' + (unread === 1 ? "" : "s") + '</a>' : "") + '<button type="button" class="side-out" data-act="signout">Sign out</button></div></div>';
       /* phone app shell (matches the mobile app): top bar + bottom tab bar, shown under 992px by CSS */
       var tt = (NAVS.filter(function (n) { return n[0] === on; })[0] || acct.filter(function (n) { return n[0] === cur; })[0] || ["", "Home"])[1];
+      if (cur !== "home" && tt === "Home") { var fl = ""; ACCT.forEach(function (g) { g[1].forEach(function (l) { if (l[0] === cur) fl = l[1]; }); }); tt = fl || (/^member/.test(cur) ? "Member" : /^report/.test(cur) ? "Report" : tt); }
       var ucat = 0; try { Object.keys(S.threads).forEach(function (k) { var t = S.threads[k], l = t[t.length - 1]; if (l && !l.me) ucat++; }); } catch (e) {}
       var bdg = function (n) { return n ? '<i class="ab">' + n + "</i>" : ""; };
       navEl.insertAdjacentHTML("afterbegin", '<div class="app-top"><a class="app-logo" href="#home"><img src="logo-192.png" alt="Rate Buddies"></a><b class="app-title">' + esc(tt === "Find a Buddie" ? "Members" : tt === "Google Reviews" ? "Reviews" : tt) + '</b><a class="app-ic" href="#messages" aria-label="Messages">' + ico("messages") + bdg(ucat) + '</a><a class="app-ic" href="#notifications" aria-label="Notifications">' + ico("notifications") + bdg(unread) + "</a></div>");
@@ -648,7 +649,7 @@
     if ((e.partners || []).length || e.partnerNote) blocks += sec("My ideal referral partner", ((e.partners || []).length ? '<div class="me-pills me-blue">' + pills(e.partners) + "</div>" : "") + (e.partnerNote ? '<p class="me-body">' + esc(e.partnerNote) + "</p>" : ""));
     blocks += sec("Google Reviews " + mock(), '<p class="me-note" style="margin:0 0 6px">Reviews members have left for ' + esc(first(m)) + " on Google. Ideas only \u2014 you write the real words.</p>" + memberReviews(m));
     var ln = LINKS.filter(function (l) { return e.links && e.links[l[0]]; });
-    if (ln.length) blocks += sec("Links", '<p class="px-links">' + ln.map(function (l) { return '<a href="' + esc(e.links[l[0]]) + '" target="_blank" rel="noopener nofollow">' + l[1].replace(" / review link", "") + "</a>"; }).join(" \u00b7 ") + "</p>");
+    if (ln.length) blocks += sec("Links", linkIcons(e, ln));
     var status = rq ? '<div class="rv-msg mem-status"><div class="rv-line"><b>' + esc(first(m)) + ' left you a Google review.</b></div><button type="button" class="rv-back" data-act="leave-review" data-v="' + rq.id + '">Review back</button></div>' : "";
     var frBtn = !PHASE2 ? "" : fr === "friends" ? '<span class="status ok">Facebook friends</span>' : '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">' + (fr === "sent" ? "Request sent \u00b7 Undo" : "Add friend") + "</button>";
     return '<div class="me-page mem-page"><div class="me-cover"' + (cv ? ' style="background-image:url(' + esc(cv) + ')"' : "") + '><a class="me-edit" href="#directory">&lsaquo; Members</a></div>' +
@@ -768,6 +769,10 @@
     return pageHero("Your account", "Profile, settings and every tool from the Rate Buddies app.", "img/illust-banner-account.jpg") + crumb([["Home", "home"], ["Account", "account"], [title]]) +
       '<div class="split"><aside class="side acct-nav" aria-label="Account"><h2>Account</h2>' + nav + '</aside><div><div class="toolbar"><div><h1>' + esc(title) + "</h1><p>" + sub + "</p></div>" + (action || "") + "</div>" + inner + "</div></div>";
   }
+  function linkIcons(e, ln) {
+    var C = { website: ["#0A1328", "\u25CE"], instagram: ["#E1306C", "\u25A3"], linkedin: ["#0A66C2", "in"], tiktok: ["#111", "\u266A"], youtube: ["#FF0000", "\u25B6"], google: ["#1A73E8", "G"], other: ["#5A6780", "\u2197"] };
+    return '<div class="me-links">' + ln.map(function (l) { var c = C[l[0]] || C.other; return '<a class="me-lk" style="background:' + c[0] + '" href="' + esc(e.links[l[0]]) + '" target="_blank" rel="noopener nofollow" aria-label="' + esc(l[1].replace(" / review link", "")) + '" title="' + esc(l[1].replace(" / review link", "")) + '">' + c[1] + "</a>"; }).join("") + "</div>";
+  }
   function pageMe() {
     var e = S.profile.extras || {}, cov = myPhoto("cover"), n = S.received.length;
     var gG = '<svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8z"/><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/></svg>';
@@ -781,7 +786,7 @@
     if ((e.expertise || []).length || e.licences) blocks += sec("Expertise", ((e.expertise || []).length ? '<div class="me-pills me-blue">' + pills(e.expertise) + "</div>" : "") + (e.licences ? '<p class="me-k">Licences</p><p class="me-body">' + esc(e.licences) + "</p>" : ""));
     if ((e.partners || []).length || e.partnerNote) blocks += sec("My ideal referral partner", ((e.partners || []).length ? '<div class="me-pills me-blue">' + pills(e.partners) + "</div>" : "") + (e.partnerNote ? '<p class="me-body">' + esc(e.partnerNote) + "</p>" : ""));
     var ln = LINKS.filter(function (l) { return e.links && e.links[l[0]]; });
-    if (ln.length) blocks += sec("Links", '<p class="px-links">' + ln.map(function (l) { return '<a href="' + esc(e.links[l[0]]) + '" target="_blank" rel="noopener nofollow">' + l[1].replace(" / review link", "") + "</a>"; }).join(" \u00b7 ") + "</p>");
+    if (ln.length) blocks += sec("Links", linkIcons(e, ln));
     var pr = pxProgress(e);
     var prog = pr.done < 7 ? '<a class="me-prog" href="#edit-profile"><span><b>' + pr.pct + '% complete</b> \u00b7 ' + pr.done + ' of 7 sections</span><i class="px-bar"><i style="width:' + pr.pct + '%"></i></i><em>Finish your profile</em></a>' : "";
     return '<div class="me-page"><div class="me-cover"' + (cov ? ' style="background-image:url(' + esc(cov) + ')"' : "") + '><a class="me-edit" href="#edit-profile">Edit</a></div>' +
@@ -891,15 +896,37 @@
     return acctShell("subscription", "Plan and billing", "Payments are not live on this test site. Nothing is charged.",
       '<div class="card"><div class="sec-title"><h2>BizPro</h2><span class="status ok">Active (demo)</span></div><dl class="kv"><dt>Price</dt><dd>7 days free, then $18/month</dd><dt>Regions</dt><dd>2 free · ' + S.myRegions.length + " in use</dd><dt>Next bill</dt><dd>Not live — demo only</dd></dl><div class=\"actions\"><button type=\"button\" class=\"btn btn-primary\" data-act=\"manage-plan\">Manage plan</button><a class=\"btn btn-ghost\" href=\"#my-regions\">Change regions</a></div></div>");
   }
+  var RJOBS = { "Pest Control": ["Termite inspection", "General pest treatment", "Rodent control"], Electrician: ["Power points", "Safety switch upgrade", "Lighting installation"], Plumber: ["Blocked drain", "Hot water system", "Bathroom leak"], Carpenter: ["Kitchen joinery", "New deck", "Home renovation"] };
+  var RSUB = ["Midland", "Ellenbrook", "Joondalup", "Mundaring", "Wanneroo", "Scarborough"], RMON = ["July", "August", "September", "October", "November", "December"], RTAG = ["On time", "Left it clean", "Explained clearly", "Fair price", "Friendly"];
+  function ridState() { var m = (S.ideaFor && byId(S.ideaFor)) || (S.received || []).map(function (x) { return byId(x.from); }).filter(Boolean)[0] || byId("amelia") || M[0]; var jobs = RJOBS[m.trade] || ["Repair job", "Installation", "Maintenance visit"]; var r = S.rid; if (!r || r.mid !== m.id) r = S.rid = { mid: m.id, job: jobs[0], sub: (m.regions && RSUB[0]) || RSUB[0], when: "December", tags: ["On time", "Explained clearly"], seed: 0, text: "" }; return { m: m, r: r, jobs: jobs }; }
+  function ridIdeas(m, r) {
+    var t = (r.tags || []).map(function (x) { return x.toLowerCase(); }), line = t.length ? " " + t.join(", ").replace(/^./, function (c) { return c.toUpperCase(); }) + "." : "";
+    var job = r.job.toLowerCase(), nm = m.biz || m.name;
+    var all = [nm + " looked after our " + job + " in " + r.sub + " this " + r.when + "." + line + " The next steps were easy to follow.", "Had a " + job + " done by " + m.name + " at " + nm + " in " + r.sub + " in " + r.when + "." + line, "Needed a " + job + " around " + r.sub + " and called " + m.name + " at " + nm + "." + line + " Talked us through the job clearly.", "We used " + nm + " for a " + job + " in " + r.sub + "." + line + " Would use them again.", m.name + " sorted our " + job + " in " + r.sub + " this " + r.when + "." + line];
+    var o = r.seed % all.length; return [all[o], all[(o + 1) % all.length], all[(o + 2) % all.length]];
+  }
   function pageIdeas() {
-    var ideas = S.ideas.map(function (t, i) { return '<div class="idea"><p>' + esc(t) + '</p><button type="button" class="btn btn-ghost btn-sm" data-act="idea-copy" data-v="' + i + '">Copy</button></div>'; }).join("");
-    return acctShell("review-ideas", "Review ideas", "Prompts to help you write a genuine Google Review in your own words.",
-      '<form class="card" id="ideaForm"><div class="cols-3" style="grid-template-columns:1fr 1fr auto;align-items:end"><label class="field" style="margin:0"><span>Their trade</span><select id="idTrade">' + TRADES.map(function (t) { return "<option>" + t + "</option>"; }).join("") + '</select></label><label class="field" style="margin:0"><span>Suburb</span><input id="idSub" value="Mundaring"></label><button type="submit" class="btn btn-primary">Get ideas</button></div>' + (ideas ? '<div style="margin-top:14px">' + ideas + "</div>" : '<p class="muted" style="margin-top:12px">Pick a trade and suburb, then get ideas.</p>') + '<p class="note">Ideas only — write about the real job, in your own words.</p></form>');
+    var st = ridState(), m = st.m, r = st.r;
+    var chips = function (grp, list, on) { return '<div class="rid-chips">' + list.map(function (x) { var a = Array.isArray(on) ? on.indexOf(x) > -1 : on === x; return '<button type="button" class="chip' + (a ? " on" : "") + '" aria-pressed="' + a + '" data-act="rid-pick" data-v="' + grp + "|" + esc(x) + '">' + esc(x) + "</button>"; }).join("") + "</div>"; };
+    var ideas = ridIdeas(m, r).map(function (t, i) { return '<button type="button" class="rid-idea" data-act="rid-use" data-v="' + i + '">' + esc(t) + "</button>"; }).join("");
+    var G = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8z"/><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/></svg>';
+    return acctShell("review-ideas", "Review ideas", "",
+      '<div class="rid"><a class="rv-who rid-who" href="#member/' + m.id + '">' + av(m) + "<span><strong>" + esc(m.name) + "</strong><small>" + esc((m.biz ? m.biz + " · " : "") + m.trade) + '</small></span></a>' +
+      '<div class="me-card rid-note">Only review businesses you have actually used. These are ideas and sentence starters, not finished reviews. Write in your own words.</div>' +
+      '<p class="me-lbl">What job did they do?</p>' + chips("job", st.jobs, r.job) + '<p class="me-lbl">Suburb</p>' + chips("sub", RSUB, r.sub) + '<p class="me-lbl">When</p>' + chips("when", RMON, r.when) + '<p class="me-lbl">What stood out?</p>' + chips("tag", RTAG, r.tags) +
+      '<p class="me-lbl">Ideas you can start from</p>' + ideas + '<button type="button" class="rid-more" data-act="rid-more">Show different ideas</button>' +
+      '<label class="field"><span>Write or edit your review</span><textarea id="ridText" rows="5" placeholder="Use an idea as a starting point, then write it in your own words.">' + esc(r.text || "") + '</textarea></label><p class="rid-warn">Write the review in your own words before you copy it.</p>' +
+      '<button type="button" class="btn btn-primary rid-copy" data-act="rid-copy">' + G + ' Copy and open Google</button><p class="rid-fine">The text is copied so you can paste it into Google and change it before you post.</p></div>');
   }
   function pageAI() {
     var msgs = S.ai.map(function (x) { return '<div class="msg' + (x.me ? " me" : "") + '">' + esc(x.t) + "</div>"; }).join("");
-    return acctShell("ai-assistant", "AI assistant", "Sample replies only — no AI keys are connected on this test site.<br><a class=\"btn btn-ghost btn-sm\" style=\"margin-top:8px\" href=\"#ai-voice\">Try the voice command demo</a>",
-      '<section class="card chat-panel" style="min-height:420px"><div class="msgs" id="aiMsgs">' + msgs + '</div><div class="chips" style="margin:0 0 10px"><button type="button" class="chip" data-act="ai-q" data-v="Write a Google Review request for Amelia">Google Review request</button>' + (PHASE2 ? '<button type="button" class="chip" data-act="ai-q" data-v="Write a Facebook recommendation for Jamie">Facebook recommendation</button>' : '') + '<button type="button" class="chip" data-act="ai-q" data-v="Improve my profile bio">Improve my bio</button></div><form class="composer" id="aiForm"><input id="aiIn" aria-label="Ask the assistant" placeholder="Ask the assistant"><button type="submit" class="btn btn-primary">Send</button></form></section>');
+    var AIS = [["Grok", "G", "#0A1328", "Use your own Grok account"], ["ChatGPT", "C", "#10A37F", "Use your own ChatGPT account"], ["Claude", "C", "#D97757", "Use your own Claude account"], ["Other", "+", "#5A6780", "Paste a compatible assistant later"]];
+    var sel = S.aiSel || "Grok";
+    var cards = AIS.map(function (x) { return '<button type="button" class="ai-opt' + (sel === x[0] ? " on" : "") + '" data-act="ai-pick" data-v="' + x[0] + '"><span class="ai-lg" style="background:' + x[2] + '">' + x[1] + '</span><span class="ai-tx"><b>' + x[0] + "</b><small>" + x[3] + "</small></span>" + (sel === x[0] ? "<em>CONNECTED (demo)</em>" : "") + "</button>"; }).join("");
+    var cmds = ["Who left me a Google review?", "Read my latest messages", "Any new members in my areas?", "Remind me to review Jack tomorrow"].map(function (c) { return '<a class="ai-cmd" href="#ai-voice">\u201c' + c + "\u201d</a>"; }).join("");
+    var top = '<div class="ai-top"><h2 class="ai-h">Hands-free help while you drive</h2><p class="ai-p">Connect your own assistant, then use voice commands for reminders and navigation. This screen is a prototype: nothing is sent to Grok, ChatGPT or Claude.</p><p class="ai-lbl">Connect your assistant</p>' + cards + '<p class="ai-note">Google reviews are never sent automatically. The assistant opens the right page, and you tap the button yourself.</p><p class="ai-lbl">Try a voice command</p><a class="ai-mic" href="#ai-voice" aria-label="Start voice command demo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></a><p class="ai-hint">Tap the mic, then say a command.</p>' + cmds + "</div>";
+    return acctShell("ai-assistant", "AI assistant", "Sample replies only — no AI keys are connected on this test site.",
+      top + '<section class="card chat-panel" style="min-height:320px"><h3 class="me-lbl">Ask the assistant</h3><div class="msgs" id="aiMsgs">' + msgs + '</div><div class="chips" style="margin:0 0 10px"><button type="button" class="chip" data-act="ai-q" data-v="Write a Google Review request for Amelia">Google Review request</button>' + (PHASE2 ? '<button type="button" class="chip" data-act="ai-q" data-v="Write a Facebook recommendation for Jamie">Facebook recommendation</button>' : '') + '<button type="button" class="chip" data-act="ai-q" data-v="Improve my profile bio">Improve my bio</button></div><form class="composer" id="aiForm"><input id="aiIn" aria-label="Ask the assistant" placeholder="Ask the assistant"><button type="submit" class="btn btn-primary">Send</button></form></section>');
   }
   function pageFeatures() {
     var list = S.features.slice().sort(function (a, b) { return b.votes - a.votes; }).map(function (f) { return '<div class="idea"><div><strong>' + esc(f.t) + '</strong><p class="muted">' + esc(f.d) + '</p></div><button type="button" class="btn btn-ghost btn-sm vote' + (f.mine ? " on" : "") + '" aria-pressed="' + f.mine + '" data-act="vote" data-v="' + f.id + '">▲ ' + f.votes + "</button></div>"; }).join("");
@@ -909,8 +936,14 @@
   function pageInvite() {
     if (LIVE()) return acctShell("invite", "Invite members", "Invitations are coming soon.", '<div class="card"><p>You will be able to invite tradies you trust from here. For now, tell them to start a 7-day free trial on this website.</p></div>');
     var link = "https://ratebuddies.com/invite/VC-DEMO";
-    return acctShell("invite", "Invite members", "Invite tradies you know and trust. Demo invite link — it isn’t live.",
-      '<div class="card"><label class="field"><span>Your invite link (demo)</span><input id="invLink" value="' + link + '" readonly></label><div class="actions"><button type="button" class="btn btn-primary" data-act="inv-copy">Copy link</button><button type="button" class="btn btn-ghost" data-act="inv-msg">Write an invite message</button></div><p class="note">Invites you send from the live app will show here.</p></div>');
+    var msg = encodeURIComponent("Join me on Rate Buddies and swap Google Reviews with local tradies: " + link);
+    var ic = function (d) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
+    return acctShell("invite", "Invite someone you know", "Share a join link with a tradie you have actually met. They will set up their profile and pick their Perth regions. Demo link \u2014 it isn\u2019t live.",
+      '<div class="inv"><label class="field"><span>Invite link</span><input id="invLink" value="' + link + '" readonly></label>' +
+      '<button type="button" class="btn btn-primary inv-main" data-act="inv-copy">' + ic('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>') + ' Copy invite link</button>' +
+      '<a class="inv-btn" href="sms:?&body=' + msg + '">' + ic('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>') + ' Share by SMS</a>' +
+      '<a class="inv-btn" href="https://wa.me/?text=' + msg + '" target="_blank" rel="noopener">' + ic('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>') + ' Share on WhatsApp</a>' +
+      '<button type="button" class="inv-btn" data-act="inv-msg">' + ic('<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>') + ' Write an invite message</button><p class="note">Invites you send from the live app will show here.</p></div>');
   }
   /* ---------- help ---------- */
   function helpShell(route, title, sub, inner) {
@@ -920,7 +953,7 @@
     return helpShell("how-it-works", "How it works", "Three steps, the same as the app.", '<div class="cols-3">' + howSteps() + '</div><div class="actions" style="margin-top:20px">' + (LIVE() ? '<a class="btn btn-primary" href="#join">Start free trial</a>' : '<a class="btn btn-fb" href="#signin">Sign in with Facebook</a>') + '<a class="btn btn-ghost" href="#directory">Find a Buddie</a><a class="btn btn-ghost" href="#tutorials">Watch tutorials</a></div>');
   }
   var TUTS = [["Set up your profile", "Add your trade, bio and photo so members know who you are."], ["Choose your regions", "Pick up to 2 free regions where you work."], ["Swap Google Business Reviews", "Ask buddies you’ve worked with, and leave honest reviews back."], ["Answer Facebook requests", "Recommend people whose work you know. You post it yourself."], ["Earn badges", "Collect vouches and help others to earn badges."]];
-  function tuts() { return LIVE() ? TUTS.filter(function (t) { return !/Facebook/.test(t[0]); }) : TUTS; }
+  function tuts() { return TUTS.filter(function (t) { return PHASE2 || !/Facebook|badges/i.test(t[0]); }); }
   function pageTutorials() {
     return helpShell("tutorials", "Tutorials", "Short guides to every part of Rate Buddies.", '<div class="cols-3">' + tuts().map(function (t, i) { return '<div class="card"><div class="rstep">Tutorial ' + (i + 1) + "</div><h3>" + t[0] + "</h3><p>" + t[1] + '</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="tut" data-v="' + i + '">Watch</button></div></div>'; }).join("") + "</div>");
   }
@@ -1422,6 +1455,11 @@
       case "toggle": S.settings[v] = !S.settings[v]; save(); el.classList.toggle("on", S.settings[v]); el.setAttribute("aria-checked", String(S.settings[v])); toast((el.getAttribute("aria-label") || "Setting") + (S.settings[v] ? " on" : " off") + " (saved in this browser)."); break;
       case "region": break;
       case "notif": var n = S.notifs.filter(function (x) { return x.id === v; })[0]; n.read = true; save(); if (LIVE()) RBL.markRead(n.id); go(n.go); break;
+      case "rid-pick": { var rp = v.split("|"), rs = ridState().r; if (rp[0] === "tag") { var ti = rs.tags.indexOf(rp[1]); if (ti > -1) rs.tags.splice(ti, 1); else rs.tags.push(rp[1]); } else rs[rp[0]] = rp[1]; rs.seed = 0; save(); rerender(); break; }
+      case "rid-more": { var rs2 = ridState().r; rs2.seed = (rs2.seed || 0) + 1; save(); rerender(); break; }
+      case "rid-use": { var rs3 = ridState(), id3 = ridIdeas(rs3.m, rs3.r)[+v]; rs3.r.text = id3; save(); rerender(); break; }
+      case "rid-copy": { var ta = document.getElementById("ridText"), tx = ta ? ta.value : ""; if (!tx.trim()) { toast("Pick an idea or write your review first."); break; } ridState().r.text = tx; save(); try { navigator.clipboard.writeText(tx); } catch (e) {} toast("Copied. Paste it into Google and change it to your own words."); break; }
+      case "ai-pick": S.aiSel = v; save(); rerender(); break;
       case "notif-all": S.notifs.forEach(function (x) { x.read = true; }); save(); if (LIVE()) RBL.markAllRead(); toast("All notifications marked as read."); rerender(); break;
       case "bill-start": if (LIVE()) { el.disabled = true; RBL.checkout().then(function (ok) { if (!ok) el.disabled = false; }); } break;
       case "bill-manage": if (LIVE()) { el.disabled = true; RBL.portal().then(function (ok) { if (!ok) el.disabled = false; }); } break;

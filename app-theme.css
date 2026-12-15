@@ -284,3 +284,65 @@ body.has-side main#view .split { padding-top: 8px; }
 .me-out { color: #D64545; border-bottom: 0; }
 @media (max-width: 991px) { .me-more { display: block; } body.has-side main#view .split > .acct-nav { display: none !important; } }
 .mem-page .me-head > .gs, .mem-page .me-head > div:not(.me-pills):not(.me-actions) { text-align: center; margin-top: 10px; }
+
+/* ===== Edit profile: app-style compact photo rows and rounded fields ===== */
+.ph-card { border-radius: 18px; padding: 14px 16px; }
+.ph-card h2 { font-size: 17px !important; } .ph-card > p.muted { display: none; }
+.ph-row { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+.ph-row .ph-prev { flex: none; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg, #2E5BD6, #1E38B0); color: #fff; font-weight: 800; }
+.ph-row .ph-avatar { width: 72px; height: 72px; border-radius: 50%; font-size: 24px; }
+.ph-row .ph-cover { width: 120px; height: 72px; border-radius: 14px; background: linear-gradient(135deg, #15244A, #1E38B0); font-size: 12px; font-weight: 600; text-align: center; }
+.ph-row .ph-prev img { width: 100%; height: 100%; object-fit: cover; }
+.ph-row .ph-t { min-width: 0; } .ph-row .ph-t small { display: block; color: #5A6780; font-size: 12px; margin: 2px 0 8px; }
+.ph-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+#profForm.card, .px-form { border-radius: 18px; }
+.field > span, label.field > span { font: 700 13px "Plus Jakarta Sans", sans-serif; color: #5A6780; }
+.au-group, .px-group { font: 800 11px "Plus Jakarta Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8590A3; }
+@media (max-width: 991px) { #profForm .au-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } }
+
+/* ===== AI assistant: app layout ===== */
+.ai-h { font-size: 26px; font-weight: 800; letter-spacing: -.035em; color: #101A33; margin: 0 0 8px; }
+.ai-p, .ai-note, .ai-hint { color: #5A6780; font-size: 14px; line-height: 1.45; margin: 0 0 12px; }
+.ai-hint { text-align: center; margin: 8px 0 14px; }
+.ai-lbl { font: 800 11px "Plus Jakarta Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8590A3; margin: 16px 2px 8px; }
+.ai-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff; border: 1.5px solid #EEF2F8; border-radius: 16px; padding: 12px; margin: 0 0 10px; cursor: pointer; font-family: "Plus Jakarta Sans", sans-serif; box-shadow: 0 1px 2px rgba(16,32,51,.05); }
+.ai-opt.on { background: #E8F1FD; border-color: #1A5FD4; }
+.ai-lg { flex: none; width: 40px; height: 40px; border-radius: 12px; color: #fff; font-weight: 800; display: grid; place-items: center; }
+.ai-tx { flex: 1; min-width: 0; } .ai-tx b { display: block; color: #101A33; font-size: 16px; } .ai-tx small { color: #8590A3; font-size: 13px; font-weight: 600; }
+.ai-opt em { font: 800 11px "Plus Jakarta Sans", sans-serif; font-style: normal; color: #5A6780; letter-spacing: .04em; }
+.ai-mic { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; margin: 6px auto 0; background: linear-gradient(180deg, #2E86F0, #1658C7); box-shadow: 0 10px 24px rgba(22,88,199,.35); }
+.ai-cmd { display: block; background: #fff; border: 1px solid #EEF2F8; border-radius: 14px; padding: 13px 14px; margin: 0 0 8px; color: #101A33; font-weight: 800; text-decoration: none; box-shadow: 0 1px 2px rgba(16,32,51,.05); }
+.ai-top { margin-bottom: 18px; }
+@media (min-width: 992px) { .ai-top { max-width: 640px; } }
+
+/* ===== Review ideas: app layout ===== */
+.rid-who { margin: 0 0 12px; } .rid-note { margin: 0 0 8px; font-size: 14px; color: #5A6780; padding: 12px 14px; }
+.rid .me-lbl { margin: 16px 2px 8px; }
+.rid-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rid-chips .chip { min-height: 38px; padding: 0 14px; }
+.rid-idea { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid #EEF2F8; border-radius: 16px; padding: 14px; margin: 0 0 10px; font: 600 15px/1.45 "Plus Jakarta Sans", sans-serif; color: #101A33; cursor: pointer; box-shadow: 0 1px 2px rgba(16,32,51,.05); }
+.rid-more { background: none; border: 0; color: #1A5FD4; font: 800 15px "Plus Jakarta Sans", sans-serif; cursor: pointer; padding: 6px 2px; margin: 0 0 8px; }
+.rid-warn { color: #066B4C; font-weight: 800; font-size: 13px; margin: 4px 0 12px; }
+.rid-copy { width: 100%; min-height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.rid-copy svg { background: #fff; border-radius: 50%; padding: 2px; width: 24px; height: 24px; }
+.rid-fine { color: #8590A3; font-size: 12px; text-align: center; margin: 8px 0 0; }
+@media (min-width: 992px) { .rid { max-width: 640px; } }
+
+/* ===== Invite: app layout ===== */
+.inv { max-width: 560px; }
+.inv .field input { font-weight: 700; color: #101A33; }
+.inv-main { width: 100%; min-height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 10px; }
+.inv-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; box-sizing: border-box; min-height: 48px; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; color: #101A33; font: 800 16px "Plus Jakarta Sans", sans-serif; text-decoration: none; margin: 0 0 8px; cursor: pointer; box-shadow: 0 1px 2px rgba(16,32,51,.05); }
+main#view .btn-primary, .auth .btn-primary, .nav .btn-primary { background: linear-gradient(180deg, #2E86F0, #1658C7) !important; color: #fff !important; border: 0; }
+
+/* ===== Find a Buddie cards: app-style left-aligned rows ===== */
+body.has-side main#view .card.tr { text-align: left; padding: 14px; }
+.card.tr .who { display: flex; align-items: center; gap: 14px; }
+.card.tr .who .av { width: 60px; height: 60px; flex: none; font-size: 20px; }
+.card.tr .who .nm { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: #101A33; }
+.card.tr .meta { margin: 10px 0 6px; color: #5A6780; font-weight: 600; font-size: 14px; }
+.card.tr .pill-loc, .card.tr .pill { font-size: 12px; }
+.card.tr .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.card.tr .actions .btn { flex: 1 1 auto; }
+.me-links { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.me-lk { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 800 17px "Plus Jakarta Sans", sans-serif; text-decoration: none; box-shadow: 0 4px 12px rgba(16,32,51,.18); }
