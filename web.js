@@ -193,7 +193,7 @@
   }
 
   /* ---------- nav + footer ---------- */
-  var NAVS = [["home", "Home"], ["directory", "Find a buddie"], ["reviews", "Google Reviews"], ["recommendations", "Recommendations"], ["badges", "Badges"], ["messages", "Messages"]];
+  var NAVS = [["home", "Home"], ["directory", "Find a Buddie"], ["reviews", "Google Reviews"], ["recommendations", "Recommendations"], ["badges", "Badges"], ["messages", "Messages"]];
   function navSection(r) {
     if (r === "member" || r === "directory") return "directory";
     if (r === "reviews" || r === "incoming-swap" || r === "pending" || r === "report") return "reviews";
@@ -237,7 +237,7 @@
         settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
       };
       var ico = function (k) { return '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[k] || IC.home) + "</svg>"; };
-      var acct = [["notifications", "Notifications"], ["account", "My profile"], ["subscription", "Plan and billing"], ["settings", "Settings"]];
+      var acct = [["notifications", "Notifications"], ["account", "My Profile"], ["subscription", "Plan and Billing"], ["settings", "Settings"]];
       var main = NAVS.filter(function (n) { return PHASE2 || (n[0] !== "recommendations" && n[0] !== "badges"); });
       var cur = r;
       var lk = function (n, isOn) { return '<a href="#' + n[0] + '"' + (isOn ? ' class="on" aria-current="page"' : "") + ">" + ico(n[0]) + "<span>" + n[1] + "</span></a>"; };
@@ -259,7 +259,7 @@
     }
     foot.className = "foot";
     function ul(h, items) { return "<div><h3>" + h + "</h3><ul>" + items.map(function (i) { return '<li><a href="' + (i[1].indexOf(".html") > -1 ? i[1] : "#" + i[1]) + '">' + i[0] + "</a></li>"; }).join("") + "</ul></div>"; }
-    var findWork = [["Find a buddie", "directory"], ["Google Reviews", "reviews"], ["Recommendations", "recommendations"], ["Promo queue", "promo-queue"], ["Ask for a recommendation", "rec-compose"], ["Review swaps", "incoming-swap"]];
+    var findWork = [["Find a Buddie", "directory"], ["Google Reviews", "reviews"], ["Recommendations", "recommendations"], ["Promo queue", "promo-queue"], ["Ask for a recommendation", "rec-compose"], ["Review swaps", "incoming-swap"]];
     var account = [["My profile", "account"], ["Edit profile", "edit-profile"], ["My regions", "my-regions"], ["Notifications", "notifications"], ["Settings", "settings"], ["Plan and billing", "subscription"], ["Badges and vouches", "badges"]];
     if (!PHASE2) {
       findWork = findWork.filter(function (i) { return ["recommendations", "promo-queue", "rec-compose"].indexOf(i[1]) === -1; });
@@ -360,7 +360,7 @@
       return '<a class="dash-row dash-chat" href="#messages/' + k + '"><span class="dash-who">' + (m ? av(m) : '<span class="bd">H</span>') + "<span><strong>" + esc(name) + "</strong><em>" + esc(last ? last.t : "") + "</em></span></span><small>" + esc(last ? last.w : "") + "</small></a>";
     }).join("") || '<p class="dash-empty">No conversations yet.</p>';
     var tiles = function (a) { return '<div class="dash-tiles">' + a.map(function (x) { return x[2] ? '<a class="dash-tile link" href="#report/' + x[2] + '"><b>' + x[0] + "</b><span>" + x[1] + '</span><i class="tile-go">Full report &rarr;</i></a>' : '<div class="dash-tile"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>"; };
-    var acts = [["directory", "Find a buddie"], ["reviews", "Google Reviews"], ["review-ideas", "Review ideas"], ["ai-assistant", "AI assistant"], ["invite", "Invite a tradie"]];
+    var acts = [["directory", "Find a Buddie"], ["reviews", "Google Reviews"], ["review-ideas", "Review ideas"], ["ai-assistant", "AI assistant"], ["invite", "Invite a tradie"]];
     var feed = visibleNotifs().slice(0, 5).map(function (n) { return '<a class="dash-feed" href="#' + esc(n.go || "notifications") + '"><i></i><span>' + esc(n.t) + "<small>" + esc(n.w || "") + "</small></span></a>"; }).join("") || '<p class="dash-empty">Nothing yet. Your activity will show here.</p>';
     return '<div class="dash"><div class="dash-hello"><span class="av av-lg">' + esc(ME.initials) + '</span><div><p class="dash-greet">' + greetHi() + ", " + esc(ME.first) + '</p><p class="dash-biz">' + esc(ME.biz) + "</p></div></div>" +
       progressCard(today, cap, given) + '<div class="dash-grid"><section class="dash-card"><div class="dash-head"><span class="dash-ico">' + G + "</span><h2>Google Reviews</h2></div>" + tiles([[today + " of " + cap, "Received today", "received"], [String(given), "Given", "given"]]) +
@@ -438,8 +438,8 @@
     if (DIR.regions === null) DIR.regions = S.myRegions.slice();
     if (params.trade !== undefined) DIR.trade = params.trade;
     if (params.area) DIR.regions = params.area === "all" ? S.myRegions.slice() : [params.area];
-    return pageHero("Find a buddie", (LIVE() ? "Search approved members by trade and area." : "Search members in your areas. Illustrations and members are fictional on this test site."), "img/illust-banner-directory.jpg") +
-      crumb([["Home", "home"], ["Find a buddie"]]) +
+    return pageHero("Find a Buddie", (LIVE() ? "Search approved members by trade and area." : "Search members in your areas. Illustrations and members are fictional on this test site."), "img/illust-banner-directory.jpg") +
+      crumb([["Home", "home"], ["Find a Buddie"]]) +
       '<div class="split"><aside class="side" aria-label="Filters"><h2>Filters</h2>' +
       '<div class="seg" role="tablist"><button type="button" class="' + (DIR.regions.length === S.myRegions.length && S.myRegions.every(function (r) { return DIR.regions.indexOf(r) > -1; }) ? "on" : "") + '" data-act="dir-scope" data-v="mine">My areas</button><button type="button" class="' + (DIR.regions.length === REGIONS.length ? "on" : "") + '" data-act="dir-scope" data-v="all">All metro</button></div>' +
       '<div class="field auth-ac"><span>Search</span><input id="dirQ" autocomplete="off" value="' + esc(DIR.q) + '" placeholder="Name, business or trade"><div class="ac" id="dirQList" hidden></div></div>' +
@@ -493,7 +493,7 @@
     var fr = S.friends[m.id];
     var frBtn = fr === "friends" ? '<span class="status ok">Facebook friends</span>' : fr === "sent" ? '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">Request sent · Undo</button>' : '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">Add friend</button>';
     var photo = m.img ? '<img class="profile-photo" src="' + m.img + '" alt="Illustrated fictional avatar of ' + esc(m.name) + '">' : "";
-    return crumb([["Home", "home"], ["Find a buddie", "directory"], [m.name]]) +
+    return crumb([["Home", "home"], ["Find a Buddie", "directory"], [m.name]]) +
       '<div class="profile"><aside class="card sticky">' + photo + '<div class="who" style="gap:14px">' + av(m, "av av-lg") + '<div><div style="font-size:20px;font-weight:800">' + esc(m.name) + '</div><div class="meta" style="font-weight:700;color:var(--muted)">' + esc(m.trade) + " · " + esc(m.biz) + '</div><div class="stars">' + stars(m) + '</div>' + fbLine(m) + '</div></div><div style="margin-top:12px">' + pills(m.regions) + '<span class="pill">Available now</span></div><p style="margin:10px 0 0;font-weight:600">' + esc(m.bio) + " Fictional demo profile.</p>" +
       '<div class="actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a>' + frBtn + '<button type="button" class="btn btn-ghost" data-act="ask-review" data-v="' + m.id + '">Request a Google Review</button><button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button></div></aside>' +
       '<div><div class="card"><h2 style="margin:0 0 6px;font-size:22px">Google Reviews ' + mock() + '</h2><p class="muted" style="margin:0 0 6px">Reviews members have left for ' + esc(first(m)) + " on Google. Ideas only — you write the real words.</p>" + memberReviews(m) + "</div>" +
@@ -578,7 +578,7 @@
     var prefill = "";
     if (id) { if (!S.threads[id] && byId(id)) { S.threads[id] = []; save(); } THREAD = id; if (S.threads[id] && !S.threads[id].length) prefill = "Hi " + first(byId(id)) + "! "; }
     var keys = Object.keys(S.threads);
-    if (!keys.length) return acctShell("messages", "Messages", "Chat with members in your areas.", '<div class="card"><p class="muted">No conversations yet. Open a member’s profile and tap <strong>Say hi</strong> to start one.</p><div class="actions"><a class="btn btn-primary" href="#directory">Find a buddie</a></div></div>');
+    if (!keys.length) return acctShell("messages", "Messages", "Chat with members in your areas.", '<div class="card"><p class="muted">No conversations yet. Open a member’s profile and tap <strong>Say hi</strong> to start one.</p><div class="actions"><a class="btn btn-primary" href="#directory">Find a Buddie</a></div></div>');
     if (!THREAD || !S.threads[THREAD]) THREAD = keys[0];
     var ONLINE = ["jamie", "amelia", "mei"]; S.pins = S.pins || ["group"];
     keys.sort(function (a, b) { return (S.pins.indexOf(b) > -1) - (S.pins.indexOf(a) > -1); });
@@ -686,7 +686,7 @@
     return pageHero(title, sub, "img/illust-banner-account.jpg") + crumb([["Home", "home"], ["Help", "faqs"], [title]]) + '<div class="view-wrap">' + inner + "</div>";
   }
   function pageHow() {
-    return helpShell("how-it-works", "How it works", "Three steps, the same as the app.", '<div class="cols-3">' + howSteps() + '</div><div class="actions" style="margin-top:20px">' + (LIVE() ? '<a class="btn btn-primary" href="#join">Start free trial</a>' : '<a class="btn btn-fb" href="#signin">Sign in with Facebook</a>') + '<a class="btn btn-ghost" href="#directory">Find a buddie</a><a class="btn btn-ghost" href="#tutorials">Watch tutorials</a></div>');
+    return helpShell("how-it-works", "How it works", "Three steps, the same as the app.", '<div class="cols-3">' + howSteps() + '</div><div class="actions" style="margin-top:20px">' + (LIVE() ? '<a class="btn btn-primary" href="#join">Start free trial</a>' : '<a class="btn btn-fb" href="#signin">Sign in with Facebook</a>') + '<a class="btn btn-ghost" href="#directory">Find a Buddie</a><a class="btn btn-ghost" href="#tutorials">Watch tutorials</a></div>');
   }
   var TUTS = [["Set up your profile", "Add your trade, bio and photo so members know who you are."], ["Choose your regions", "Pick up to 2 free regions where you work."], ["Swap Google Business Reviews", "Ask buddies you’ve worked with, and leave honest reviews back."], ["Answer Facebook requests", "Recommend people whose work you know. You post it yourself."], ["Earn badges", "Collect vouches and help others to earn badges."]];
   function tuts() { return LIVE() ? TUTS.filter(function (t) { return !/Facebook/.test(t[0]); }) : TUTS; }
@@ -1006,7 +1006,7 @@
     join: function () { return pageSignin("join"); }
   };
   window.RB_ROUTES = Object.keys(ROUTES);
-  var TITLES = { forgot: "Forgot password", reset: "New password", "change-password": "Change password", privacy: "Privacy Policy", terms: "Terms of Use", "complete-profile": "Complete your profile", "google-connect": "Connect Google Business", "ai-voice": "AI voice command", home: "Home", directory: "Find a buddie", member: "Tradie profile", reviews: "Google Reviews", report: "Report", recommendations: "Recommendations", badges: "Badges", messages: "Messages", account: "My profile", signin: "Sign in", join: "Sign up" };
+  var TITLES = { forgot: "Forgot password", reset: "New password", "change-password": "Change password", privacy: "Privacy Policy", terms: "Terms of Use", "complete-profile": "Complete your profile", "google-connect": "Connect Google Business", "ai-voice": "AI voice command", home: "Home", directory: "Find a Buddie", member: "Tradie profile", reviews: "Google Reviews", report: "Report", recommendations: "Recommendations", badges: "Badges", messages: "Messages", account: "My profile", signin: "Sign in", join: "Sign up" };
   function render(keepScroll) {
     var p = parse();
     var fn = ROUTES[p.r] || pageNotFound;
