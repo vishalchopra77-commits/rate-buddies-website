@@ -224,3 +224,16 @@ main#view .dash-tile > .tile-ico { position: absolute; right: 14px; top: 14px; l
 .dash-head .dash-ico.msg { background: linear-gradient(135deg, #D1FAE5, #CCFBF1); }
 .dash-head .dash-ico .dash-svg { width: 22px; height: 22px; color: #0F766E; margin: 0; }
 @media (max-width: 991px) { .nav .side-out .btn-ico { display: none; } }
+
+/* ---- member cards: square rounded photo, trade and business under it, Google-style rating ---- */
+.card.tr .who, .profile .card .who { display: flex; align-items: center; gap: 14px; }
+.card.tr .av, .profile .card .av, .card.tr .av img, .profile .card .av img { border-radius: 14px; }
+.card.tr .av:not(.av-lg) { width: 60px; height: 60px; flex: none; }
+.card.tr .nm { font-size: 18px; font-weight: 700; color: #0F172A; line-height: 1.25; }
+.card.tr > .meta, .profile .card > .meta { margin: 12px 0 4px; font-size: 14px; color: #475569; font-weight: 400; }
+.gr { display: flex; align-items: center; gap: 6px; margin: 4px 0 12px; font-size: 14px; color: #475569; }
+.gr b { font-weight: 500; color: #202124; font-size: 15px; }
+.gr-stars { position: relative; display: inline-block; font-size: 16px; letter-spacing: 1px; line-height: 1; color: #DADCE0; background: linear-gradient(90deg, #FBBC04 var(--p), #DADCE0 var(--p)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.gr-n { color: #70757A; }
+.gr-none { color: #70757A; }
+@media (max-width: 991px) { .profile { display: block; } .profile > * { min-width: 0; max-width: 100%; } .profile .card { max-width: 100%; box-sizing: border-box; } .profile .av, .profile .av img { max-width: 100%; } }
