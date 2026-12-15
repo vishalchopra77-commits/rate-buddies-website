@@ -237,3 +237,20 @@ main#view .dash-tile > .tile-ico { position: absolute; right: 14px; top: 14px; l
 .gr-n { color: #70757A; }
 .gr-none { color: #70757A; }
 @media (max-width: 991px) { .profile { display: block; } .profile > * { min-width: 0; max-width: 100%; } .profile .card { max-width: 100%; box-sizing: border-box; } .profile .av, .profile .av img { max-width: 100%; } }
+
+/* ---- tighter corners everywhere (less pill / less round) ---- */
+main#view .dash-tile { border-radius: 8px; }
+.tile-ico { border-radius: 6px; }
+.act-ico, .dash-head .dash-ico, .dash-ico { border-radius: 8px; }
+.card.tr .av, .profile .card .av, .card.tr .av img, .profile .card .av img, .av, .av img { border-radius: 8px; }
+.gs { border-radius: 6px; } .gs-dot { border-radius: 4px; }
+.rp-badge, .sl-tag, .pill, .chip { border-radius: 4px; }
+.btn, .btn-sm, .btn-lg, .dash-cta, .dash-action, .side-out, .rp-tabs a { border-radius: 6px; }
+.dash-goal .goal-ring { border-radius: 0; }
+input, select, textarea, .field input { border-radius: 6px; }
+@media (max-width: 760px) {
+  .cols-3 { grid-template-columns: minmax(0, 1fr) !important; }
+  .cols-3 > * { min-width: 0; }
+  main#view .dash-tile b { font-size: 26px; padding-right: 34px; }
+  .tile-ico { right: 10px; top: 10px; width: 20px; height: 20px; padding: 5px; }
+}
