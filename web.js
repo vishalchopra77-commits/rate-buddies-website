@@ -757,6 +757,11 @@
     e.links = {}; LINKS.forEach(function (l) { var v = g("pxl_" + l[0]); if (v) e.links[l[0]] = /^https?:\/\//i.test(v) ? v : "https://" + v; });
     return e;
   }
+  function pxProgress(e) {
+    e = e || {}; var p = S.profile || {};
+    var done = [e.links && Object.keys(e.links).length, e.headline, p.bio, e.goal, e.about, (e.expertise || []).length, (e.partners || []).length].filter(Boolean).length;
+    return { done: done, pct: Math.round(done / 7 * 100) };
+  }
   function extrasView(e, mine) {
     if (!e) return "";
     var parts = [];
@@ -769,7 +774,9 @@
     if ((e.partners || []).length) parts.push('<div class="px-sec"><h4>My ideal referral partner</h4>' + pills(e.partners) + (e.partnerNote ? "<p>" + esc(e.partnerNote) + "</p>" : "") + "</div>");
     var ln = LINKS.filter(function (l) { return e.links && e.links[l[0]]; });
     if (ln.length) parts.push('<div class="px-sec"><h4>Links</h4><p class="px-links">' + ln.map(function (l) { return '<a href="' + esc(e.links[l[0]]) + '" target="_blank" rel="noopener nofollow">' + l[1].replace(" / review link", "") + "</a>"; }).join(" · ") + "</p></div>");
-    if (!parts.length) return mine ? '<div class="card px-card" style="margin-top:16px"><h3>Finish your profile</h3><p class="muted">Add a short bio, your goal, expertise and links so other members can get to know you.</p><div class="actions"><a class="btn btn-primary btn-sm" href="#edit-profile">Continue</a></div></div>' : "";
+    var pr = pxProgress(e);
+    if (mine && pr.done < 7 && parts.length) parts.unshift('<div class="px-prog"><b>' + pr.pct + '% complete</b> \u00b7 ' + pr.done + ' of 7 sections <a href="#edit-profile">Continue</a><div class="px-bar"><i style="width:' + pr.pct + '%"></i></div></div>');
+    if (!parts.length) return mine ? '<div class="card px-card" style="margin-top:16px"><h3>Finish your profile</h3><div class="px-prog"><b>0% complete</b> \u00b7 0 of 7 sections<div class="px-bar"><i style="width:0%"></i></div></div><p class="muted">Add a short bio, your goal, expertise and links so other members can get to know you.</p><div class="actions"><a class="btn btn-primary btn-sm" href="#edit-profile">Continue</a></div></div>' : "";
     return '<div class="card px-card" style="margin-top:16px">' + parts.join("") + "</div>";
   }
   function pageEditProfile() {
@@ -1048,7 +1055,7 @@
     var p = S.profile;
     return '<div class="auth"><aside class="auth-side"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><h2>You’re approved</h2><ul><li>Add a short bio</li><li>Link your Google Business Profile</li><li>Add your website</li></ul><p>You can do this later from Edit profile.</p></aside><div class="auth-card"><h1>Complete your profile</h1><p class="au-sub">Optional details help buddies trust you. You can skip all of this.</p>' +
       '<form id="completeForm" novalidate><label class="field"><span>About your business</span><textarea id="cpBio" rows="4" placeholder="What do you do, and where?">' + esc(p.bio || "") + '</textarea></label><label class="field"><span>Business phone</span><input id="cpPhone" type="tel" value="' + esc(p.phone || "") + '" placeholder="Mobile number"></label><label class="field"><span>Website <em class="opt">(optional)</em></span><input id="cpWeb" type="url" placeholder="https://" value="' + esc(p.web || "") + '"></label><label class="field"><span>Google Business Profile link <em class="opt">(optional)</em></span><input id="cpGoogle" type="url" placeholder="https://g.page/your-business" value="' + esc(p.google || "") + '"></label>' +
-      '<button type="submit" class="btn btn-primary auth-submit">Save and continue</button></form><button type="button" class="btn btn-ghost auth-google" data-act="cp-skip">Skip for now</button></div></div>';
+      profileExtrasForm() + '<button type="submit" class="btn btn-primary auth-submit">Save and continue</button></form><button type="button" class="btn btn-ghost auth-google" data-act="cp-skip">Skip for now</button></div></div>';
   }
   function pageGoogleConnect() {
     if (!S.signedIn) return pageSignin("signin");
@@ -1423,7 +1430,7 @@
       JN.step = "pending"; rerender(); window.scrollTo(0, 0); toast("Thanks. Your profile is waiting for approval.");
     }
     else if (f.id === "joinEmail") { var e2 = document.getElementById("jnEmail").value.trim(), p2 = document.getElementById("jnPass").value; if (e2.indexOf("@") < 1) { toast("Enter a valid email address."); return; } if (p2.length < 8) { toast("Use a password of 8 characters or more."); return; } JN.email = e2; JN.password = p2; JN.step = 2; rerender(); window.scrollTo(0, 0); }
-    else if (f.id === "completeForm") { S.profile.bio = document.getElementById("cpBio").value.trim(); S.profile.phone = document.getElementById("cpPhone").value.trim(); S.profile.web = document.getElementById("cpWeb").value.trim(); S.profile.google = document.getElementById("cpGoogle").value.trim(); if (LIVE()) { RBL.saveProfile({ bio: S.profile.bio, phone: S.profile.phone, google: S.profile.google }).then(function () { toast("Profile saved."); go("home"); }); return; } save(); toast("Profile saved in this browser."); go("home"); }
+    else if (f.id === "completeForm") { S.profile.bio = document.getElementById("cpBio").value.trim(); S.profile.phone = document.getElementById("cpPhone").value.trim(); S.profile.web = document.getElementById("cpWeb").value.trim(); S.profile.google = document.getElementById("cpGoogle").value.trim(); var cx = readExtras(); if (LIVE() && RBL.saveExtras) RBL.saveExtras(cx); if (LIVE()) { RBL.saveProfile({ bio: S.profile.bio, phone: S.profile.phone, google: S.profile.google }).then(function () { toast("Profile saved."); go("home"); }); return; } save(); toast("Profile saved in this browser."); go("home"); }
     else if (f.id === "joinPhone") { if (document.getElementById("jnOtp").value.trim() !== "482913") { toast("That code doesn’t match. Use 482913."); return; } JN.step = 2; rerender(); window.scrollTo(0, 0); }
     else if (f.id === "joinDetails") { JN.first = document.getElementById("jnFirst").value.trim(); JN.last = document.getElementById("jnLast").value.trim(); JN.business = document.getElementById("jnBiz").value.trim(); JN.trade = document.getElementById("auTrade").value.trim(); JN.abn = document.getElementById("jnAbn").value.trim(); JN.bizPhone = document.getElementById("jnBizPhone").value.trim(); JN.suburb = document.getElementById("jnSuburb").value.trim(); if (!JN.first || !JN.last) { toast("Please add your first and last name."); return; } if (COUNTRIES.indexOf(AUTH_LOC.country) < 0) { toast("Choose your country from the list."); return; } if (!curState()) { toast("Choose your " + term(AUTH_LOC.country, 0).toLowerCase() + "."); return; } if (!JN.suburb) { toast("Please add your suburb or town."); return; } if (!JN.business) { toast("Please add your business name."); return; } if (!JN.trade) { toast("Please choose your trade or business type."); return; } JN.step = 3; rerender(); window.scrollTo(0, 0); }
     else if (f.id === "heroSearch") { var tr = document.getElementById("qTrade").value, ar = document.getElementById("qArea").value; DIR.q = ""; go("directory?trade=" + encodeURIComponent(tr) + "&area=" + encodeURIComponent(ar)); }
