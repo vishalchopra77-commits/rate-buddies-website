@@ -346,3 +346,34 @@ body.has-side main#view .card.tr { text-align: left; padding: 14px; }
 .card.tr .actions .btn { flex: 1 1 auto; }
 .me-links { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .me-lk { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 800 17px "Plus Jakarta Sans", sans-serif; text-decoration: none; box-shadow: 0 4px 12px rgba(16,32,51,.18); }
+
+/* ===== Reviews today / locked, requests received ===== */
+.rv-today { display: block; margin: 8px 0 4px; font: 800 12px "Plus Jakarta Sans", sans-serif; color: #9A6A00; }
+.rv-today.full { color: #B42318; }
+.rv-lim { display: flex; align-items: center; gap: 10px; background: #FEECEC; border: 1px solid #F5B5B5; border-radius: 14px; padding: 10px 12px; margin: 8px 0; }
+.rv-lim b { display: block; color: #B42318; font: 800 13px/1.3 "Plus Jakarta Sans", sans-serif; }
+.rv-lim small { display: block; color: #B42318; font: 700 12px "Plus Jakarta Sans", sans-serif; }
+.rv-lock { width: 36px; height: 36px; border-radius: 10px; background: #E5484D; display: grid; place-items: center; flex: none; }
+.rv-locked { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; background: #FDE7E7; border: 1px solid #F5B5B5; border-radius: 14px; color: #8A1C1C; font: 800 16px "Plus Jakarta Sans", sans-serif; }
+.rv-write { display: block; width: 100%; min-height: 50px; margin-top: 10px; border: 0; border-radius: 14px; background: linear-gradient(180deg, #2E86F0, #1658C7); color: #fff; font: 800 16px "Plus Jakarta Sans", sans-serif; cursor: pointer; box-shadow: 0 6px 16px rgba(22,88,199,.25); }
+
+/* ===== Chats search ===== */
+.th-search { width: 100%; box-sizing: border-box; min-height: 44px; margin: 0 0 10px; padding: 0 14px 0 40px; border: 1px solid #E2E8F0; border-radius: 14px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238590A3' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4-4'/%3E%3C/svg%3E") no-repeat 13px center; font: 600 15px "Plus Jakarta Sans", sans-serif; color: #101A33; }
+
+/* ===== Settings extras ===== */
+.set-how { padding: 14px 16px; } .set-how p { margin: 0; font-size: 15px; line-height: 1.5; color: #101A33; }
+.set-extra .set-group { margin-bottom: 14px; }
+.set-out { display: block; width: 100%; min-height: 48px; margin: 16px 0 6px; background: #fff; border: 1px solid #F5B5B5; border-radius: 14px; color: #D92D20; font: 800 16px "Plus Jakarta Sans", sans-serif; cursor: pointer; }
+.set-fine { text-align: center; color: #8590A3; font-size: 12px; margin: 6px 0 0; }
+
+/* ===== Sign-in / Join header: back arrow, title, wordmark (phone) ===== */
+.auth-hd, .auth-word { display: none; }
+@media (max-width: 991px) {
+  .auth-hd { display: flex; align-items: center; justify-content: center; position: relative; min-height: 44px; margin: -6px 0 6px; font: 800 17px "Plus Jakarta Sans", sans-serif; color: #101A33; }
+  .auth-back { position: absolute; left: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center; font-size: 32px; line-height: 1; color: #101A33; text-decoration: none; }
+  .auth-word { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; }
+  .auth-word img { width: 38px; height: 38px; border-radius: 10px; }
+  .auth-word b { font: 800 24px "Plus Jakarta Sans", sans-serif; letter-spacing: -.03em; color: #0A1328; }
+  .auth-word i { font-style: normal; color: #1A5FD4; }
+}
+.rv-msg .rv-locked, .rv-msg .rv-lim { width: 100%; box-sizing: border-box; align-self: stretch; }
