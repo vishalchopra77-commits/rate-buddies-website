@@ -190,3 +190,34 @@ main#view .chip, .pill { border-radius: 99px; }
 .rv-who small { color: #5A6780; font-size: 13px; font-weight: 600; }
 main#view .card:has(> .rv-lbl) { background: transparent; border: 0; box-shadow: none; padding: 0; }
 @media (min-width: 992px) { .rv-card { max-width: 640px; } }
+
+/* ===== Notifications: app rows with a type icon ===== */
+.nrow { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; background: #fff; border: 1px solid #EEF2F8; border-radius: 16px; padding: 12px; margin: 0 0 8px; cursor: pointer; font-family: "Plus Jakarta Sans", sans-serif; box-shadow: 0 1px 2px rgba(16,32,51,.05); }
+.nrow.unread { background: #F3FBEE; border-color: #DDEFD0; }
+.nrow .nic { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #E8F1FD; }
+.nrow .nic-lock { background: #FDECEC; } .nrow .nic-m { background: #EEF2F8; }
+.nrow .nbody b { display: block; color: #101A33; font-size: 15px; font-weight: 800; letter-spacing: -.02em; }
+.nrow .nbody small { display: block; color: #5A6780; font-size: 12px; font-weight: 700; margin-top: 3px; }
+.nrow .dot { display: none; }
+main#view .card:has(> .nrow) { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.nrow .nbody { flex: 1; text-align: left; min-width: 0; }
+
+/* ===== Sign in / Join: flat app-style form on the grey-blue canvas ===== */
+.auth { background: #F3F5FA; }
+.auth-submit, .auth .btn-primary { background: linear-gradient(180deg, #2E86F0, #1658C7) !important; color: #fff; border: 0; border-radius: 16px; min-height: 54px; font-weight: 800; font-size: 16px; box-shadow: 0 8px 20px rgba(22,88,199,.28); }
+.auth .field input { border-radius: 16px; border: 1.5px solid #E2E8F0; background: #fff; min-height: 52px; }
+@media (max-width: 991px) {
+  .auth-side { display: none !important; }
+  .auth-card { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 8px 4px 24px; }
+  body:not(.has-side) .nav.nav-home .nav-inner, body:not(.has-side) .nav-home { background: #F3F5FA; }
+}
+@media (max-width: 991px) { .auth-card { padding: 12px 16px 24px !important; } }
+
+/* ===== Settings: app-style account list above the toggles ===== */
+.set-lbl { font: 800 11px "Plus Jakarta Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8590A3; margin: 4px 2px 8px; }
+.set-group { background: #fff; border: 1px solid #EEF2F8; border-radius: 18px; box-shadow: 0 1px 2px rgba(16,32,51,.05); margin-bottom: 14px; overflow: hidden; }
+.set-row2 { display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-decoration: none; color: #101A33; border-bottom: 1px solid #F3F5FA; }
+.set-row2:last-child { border-bottom: 0; }
+.set-ic { flex: none; width: 38px; height: 38px; border-radius: 12px; background: #E8F1FD; display: grid; place-items: center; }
+.set-tx b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+.set-tx small { color: #5A6780; font-size: 13px; font-weight: 600; }
