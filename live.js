@@ -33,7 +33,8 @@
     var ini = n.split(" ").map(function (p) { return p[0]; }).join("").slice(0, 2).toUpperCase();
     w.S.me = { id: me.id, name: n, first: me.first_name || n, trade: me.trade, biz: me.business, initials: ini };
     Object.assign(w.ME, w.S.me);
-    w.S.profile = { first: me.first_name, last: me.last_name, business: me.business, trade: me.trade, bio: me.bio || "", phone: (me.phone || "") };
+    var pv = w.S.profile || {};
+    w.S.profile = { first: me.first_name, last: me.last_name, business: me.business, trade: me.trade, bio: me.bio || "", phone: (me.phone || ""), avatar: pv.avatar || "", cover: pv.cover || "" };
     var nm = idName();
     w.S.myRegions = (me.regions || []).map(nm);
     w.S.signedIn = true;
@@ -217,6 +218,33 @@
     Object.assign(me, dbp); applyMe(); w.save(); return true;
   };
 
+  RBL.loadPhotos = async function () {
+    var w = W(); if (!me) return;
+    var r = await db.from("profiles").select("id,avatar_url,cover_url").eq("status", "approved").is("archived_at", null);
+    if (r.error) return;
+    (r.data || []).forEach(function (p) {
+      if (p.id === me.id) { w.S.profile.avatar = p.avatar_url || ""; w.S.profile.cover = p.cover_url || ""; return; }
+      for (var i = 0; i < w.M.length; i++) if (w.M[i].id === p.id) { if (p.avatar_url) w.M[i].img = p.avatar_url; w.M[i].cover = p.cover_url || ""; }
+    });
+  };
+  RBL.savePhoto = async function (kind, blob) {
+    var col = kind === "avatar" ? "avatar_url" : "cover_url";
+    var path = me.id + "/" + kind + "-" + Date.now() + ".jpg";
+    var up = await db.storage.from("profile-photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+    if (up.error) { err(up.error, "Could not upload that picture."); return false; }
+    var url = db.storage.from("profile-photos").getPublicUrl(path).data.publicUrl;
+    var patch = {}; patch[col] = url;
+    var r = await db.from("profiles").update(patch).eq("id", me.id);
+    if (r.error) { err(r.error, "Could not save that picture."); return false; }
+    W().S.profile[kind] = url; W().save(); return true;
+  };
+  RBL.removePhoto = async function (kind) {
+    var patch = {}; patch[kind === "avatar" ? "avatar_url" : "cover_url"] = null;
+    var r = await db.from("profiles").update(patch).eq("id", me.id);
+    if (r.error) { err(r.error, "Could not remove that picture."); return false; }
+    W().S.profile[kind] = ""; W().save(); return true;
+  };
+
   RBL.sendSwap = async function (toId, text) {
     var w = W();
     var r = await db.from("review_swaps").insert({ requester_id: me.id, recipient_id: toId, mode: "own", review_text: null, note: text || "" });
@@ -286,6 +314,7 @@
     }
     var nt = await db.from("notifications").select("id,title,body,read,created_at,payload").eq("member_id", me.id).order("created_at", { ascending: false }).limit(30);
     S.notifs = (nt.data || []).map(function (n) { var rt = n.payload && typeof n.payload.route === "string" && /^[a-z0-9-]+$/i.test(n.payload.route) ? n.payload.route : "notifications"; return { id: n.id, t: n.title, w: (n.body ? n.body + " · " : "") + when(n.created_at), read: !!n.read, go: rt }; });
+    await RBL.loadPhotos();
     w.save(); w.rerender();
     if (!bill.loaded) RBL.loadBilling().then(function () { if (RBL.afterCheckout) { var c = RBL.afterCheckout; RBL.afterCheckout = null; if (c === "success") { w.toast("Thanks! Your free trial is being set up."); var tries = 0, t = setInterval(function () { tries++; var s2 = bill.row && bill.row.status; if (s2 === "trialing" || s2 === "active" || tries > 6) { clearInterval(t); if (s2 === "trialing" || s2 === "active") w.toast("Your 7-day free trial has started."); } else RBL.loadBilling(); }, 3000); } else w.toast("Checkout was cancelled. You were not charged."); } });
   };

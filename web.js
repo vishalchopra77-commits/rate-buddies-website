@@ -129,6 +129,42 @@
   /* ---------- helpers ---------- */
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function initials(n) { return n.split(" ").map(function (p) { return p[0]; }).join("").slice(0, 2).toUpperCase(); }
+  function myPhoto(kind) { return (S.profile && S.profile[kind]) || ""; }
+  function meAv(cls) { var u = myPhoto("avatar"); return '<span class="' + cls + '">' + (u ? '<img src="' + esc(u) + '" alt="Your profile picture">' : esc(ME.initials)) + "</span>"; }
+  function resizeImage(file, w, h, cb) {
+    if (!file || !/^image\//.test(file.type)) { toast("Please choose a picture (JPG or PNG)."); return; }
+    if (file.size > 12 * 1024 * 1024) { toast("That picture is too large. Choose one under 12 MB."); return; }
+    var fr = new FileReader();
+    fr.onerror = function () { toast("Could not read that picture."); };
+    fr.onload = function () {
+      var im = new Image();
+      im.onerror = function () { toast("Could not open that picture."); };
+      im.onload = function () {
+        var c = document.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d");
+        var sc = Math.max(w / im.width, h / im.height), dw = im.width * sc, dh = im.height * sc;
+        x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        c.toBlob(function (blob) { cb(blob, c.toDataURL("image/jpeg", 0.82)); }, "image/jpeg", 0.82);
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+  function setPhoto(kind, file) {
+    var dim = kind === "avatar" ? [480, 480] : [1200, 600];
+    resizeImage(file, dim[0], dim[1], function (blob, dataUrl) {
+      if (LIVE()) { RBL.savePhoto(kind, blob).then(function (ok) { if (ok) { toast((kind === "avatar" ? "Profile picture" : "Cover photo") + " updated."); rerender(); } }); return; }
+      S.profile[kind] = dataUrl; save(); toast((kind === "avatar" ? "Profile picture" : "Cover photo") + " updated."); rerender();
+    });
+  }
+  function photosCard() {
+    var a = myPhoto("avatar"), c = myPhoto("cover");
+    var blk = function (kind, title, hint, has, prev) {
+      return '<div class="ph-row"><div class="ph-prev ph-' + kind + '">' + prev + '</div><div class="ph-t"><strong>' + title + "</strong><small>" + hint + '</small><div class="ph-btns"><button type="button" class="btn btn-primary btn-sm" data-act="photo-pick" data-v="' + kind + '">' + (has ? "Change picture" : "Upload picture") + "</button>" + (has ? '<button type="button" class="btn btn-ghost btn-sm" data-act="photo-remove" data-v="' + kind + '">Remove</button>' : "") + '</div><input type="file" accept="image/*" id="ph_' + kind + '" hidden></div></div>';
+    };
+    return '<div class="card ph-card"><h2 style="margin:0 0 4px;font-size:18px">Your pictures</h2><p class="muted" style="margin:0 0 16px">Two separate pictures. Change either one on its own.</p>' +
+      blk("avatar", "Profile picture", "The small square next to your name. Square works best.", !!a, a ? '<img src="' + esc(a) + '" alt="Your profile picture">' : '<span>' + esc(ME.initials) + "</span>") +
+      blk("cover", "Cover photo", "The big picture at the top of your profile. Wide works best.", !!c, c ? '<img src="' + esc(c) + '" alt="Your cover photo">' : "<span>No cover photo yet</span>") + "</div>";
+  }
   function av(m, cls) {
     cls = cls || "av";
     if (!m) return '<span class="' + cls + '">' + esc(ME.initials) + '</span>';
@@ -212,7 +248,7 @@
     var on = navSection(r);
     var unread = visibleNotifs().filter(function (n) { return !n.read; }).length;
     var end = S.signedIn
-      ? '<a class="btn btn-ghost btn-sm" href="#notifications" aria-label="Notifications, ' + unread + ' unread">Alerts' + (unread ? " · " + unread : "") + '</a><a class="who" href="#account"><span class="av">' + esc(ME.initials) + '</span> ' + esc(ME.first) + '</a><button type="button" class="btn btn-ghost btn-sm" data-act="signout">Sign out</button>'
+      ? '<a class="btn btn-ghost btn-sm" href="#notifications" aria-label="Notifications, ' + unread + ' unread">Alerts' + (unread ? " · " + unread : "") + '</a><a class="who" href="#account">' + meAv("av") + ' ' + esc(ME.first) + '</a><button type="button" class="btn btn-ghost btn-sm" data-act="signout">Sign out</button>'
       : '<a class="btn btn-ghost" href="#signin">Sign in</a><a class="btn btn-primary" href="#join">Sign up</a>';
     var mid = "";
     var authR = !S.signedIn && (r === "join" || r === "signin");
@@ -249,7 +285,7 @@
       navEl.innerHTML = '<div class="nav-inner"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a>' +
         '<div class="side-grp">Menu</div><nav class="nav-links" aria-label="Primary">' + main.map(function (n) { return lk(n, on === n[0]); }).join("") + "</nav>" +
         '<div class="side-grp">Account</div><nav class="nav-links nav-acct" aria-label="Account">' + acct.map(function (n) { return lk(n, cur === n[0]); }).join("") + "</nav>" +
-        '<div class="nav-end"><a class="side-user" href="#account"><span class="av">' + esc(ME.initials) + '</span><span class="side-user-t"><b>' + esc(ME.first) + '</b><small>' + esc(ME.biz || "Member") + '</small></span></a>' + (unread ? '<a class="side-alert" href="#notifications">' + unread + ' new alert' + (unread === 1 ? "" : "s") + '</a>' : "") + '<button type="button" class="side-out" data-act="signout">Sign out</button></div></div>';
+        '<div class="nav-end"><a class="side-user" href="#account">' + meAv("av") + '<span class="side-user-t"><b>' + esc(ME.first) + '</b><small>' + esc(ME.biz || "Member") + '</small></span></a>' + (unread ? '<a class="side-alert" href="#notifications">' + unread + ' new alert' + (unread === 1 ? "" : "s") + '</a>' : "") + '<button type="button" class="side-out" data-act="signout">Sign out</button></div></div>';
       return;
     }
     navEl.innerHTML = '<div class="nav-inner"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a>' + mid + '<div class="nav-end">' + end + "</div></div>";
@@ -367,7 +403,7 @@
     var tiles = function (a) { return '<div class="dash-tiles">' + a.map(function (x) { return x[2] ? '<a class="dash-tile link" href="#report/' + x[2] + '"><b>' + x[0] + "</b><span>" + x[1] + '</span><i class="tile-go">Full report &rarr;</i></a>' : '<div class="dash-tile"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>"; };
     var acts = [["directory", "Find a Buddie"], ["reviews", "Google Reviews"], ["review-ideas", "Review ideas"], ["ai-assistant", "AI assistant"], ["invite", "Invite a tradie"]];
     var feed = visibleNotifs().slice(0, 5).map(function (n) { return '<a class="dash-feed" href="#' + esc(n.go || "notifications") + '"><i></i><span>' + esc(n.t) + "<small>" + esc(n.w || "") + "</small></span></a>"; }).join("") || '<p class="dash-empty">Nothing yet. Your activity will show here.</p>';
-    return '<div class="dash"><div class="dash-hello"><span class="av av-lg">' + esc(ME.initials) + '</span><div><p class="dash-greet">' + greetHi() + ", " + esc(ME.first) + '</p><p class="dash-biz">' + esc(ME.biz) + "</p></div></div>" +
+    return '<div class="dash"><div class="dash-hello">' + meAv("av av-lg") + '<div><p class="dash-greet">' + greetHi() + ", " + esc(ME.first) + '</p><p class="dash-biz">' + esc(ME.biz) + "</p></div></div>" +
       progressCard(today, cap, given) + '<div class="dash-grid"><section class="dash-card"><div class="dash-head"><span class="dash-ico">' + G + "</span><h2>Google Reviews</h2></div>" + tiles([[today + " of " + cap, "Received today", "received"], [String(given), "Given", "given"]]) +
       '<p class="dash-sub">Review back</p>' + backs + '<a class="dash-cta" href="#reviews">Open Google Reviews</a></section>' +
       '<section class="dash-card"><div class="dash-head"><span class="dash-ico msg">' + "&#9993;" + "</span><h2>Messages</h2></div>" + tiles([[String(unread), "Unread", "unread"], [String(keys.length), "Chats", "chats"]]) + chats + '<a class="dash-cta" href="#messages">Open chats</a></section></div>' +
@@ -541,7 +577,7 @@
     var m = byId(id); if (!m) return pageNotFound();
     var fr = S.friends[m.id];
     var frBtn = fr === "friends" ? '<span class="status ok">Facebook friends</span>' : fr === "sent" ? '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">Request sent · Undo</button>' : '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">Add friend</button>';
-    var photo = m.img ? '<img class="profile-photo" src="' + m.img + '" alt="Illustrated fictional avatar of ' + esc(m.name) + '">' : "";
+    var cv = m.cover || m.img, photo = cv ? '<img class="profile-photo" src="' + esc(cv) + '" alt="' + (m.cover ? "Cover photo of " : "Illustrated fictional avatar of ") + esc(m.name) + '">' : "";
     return crumb([["Home", "home"], ["Find a Buddie", "directory"], [m.name]]) +
       '<div class="profile"><aside class="card sticky">' + photo + '<div class="who" style="gap:14px">' + av(m, "av av-lg") + '<div class="who-t"><div style="font-size:22px;font-weight:700;line-height:1.2">' + esc(m.name) + '</div>' + gstars(m) + '</div></div><div class="meta" style="font-weight:500;color:var(--muted);margin-top:12px">' + esc(m.trade) + " · " + esc(m.biz) + '</div>' + fbLine(m) + '<div style="margin-top:12px">' + pills(m.regions) + '<span class="pill">Available now</span></div><p style="margin:10px 0 0;font-weight:600">' + esc(m.bio) + " Fictional demo profile.</p>" +
       '<div class="actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a>' + frBtn + '<button type="button" class="btn btn-ghost" data-act="ask-review" data-v="' + m.id + '">Request a Google Review</button><button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button></div></aside>' +
@@ -656,7 +692,7 @@
   }
   function pageMe() {
     return acctShell("account", "My profile", "Your public Rate Buddies profile and account shortcuts. " + mock(),
-      '<div class="card"><div class="who" style="gap:16px"><span class="av av-lg">' + esc(ME.initials) + '</span><div><div style="font-size:22px;font-weight:800">' + esc(ME.name) + '</div><div class="meta" style="font-weight:700;color:var(--muted)">' + esc(S.profile.trade) + " · " + esc(ME.biz) + '</div><div style="margin-top:6px">' + pills(S.myRegions) + "</div></div></div><p style=\"margin:12px 0 0;font-weight:600\">" + esc(S.profile.bio) + '</p><div class="actions"><a class="btn btn-ghost btn-sm" href="#reviews">' + S.received.length + ' Google Reviews</a>' + (PHASE2 ? '<a class="btn btn-ghost btn-sm" href="#badges">' + S.vouchesGot.length + ' vouches</a>' : '') + '<button type="button" class="btn btn-ghost btn-sm" data-act="preview-profile">Preview public profile</button></div></div>' +
+      '<div class="card">' + (myPhoto("cover") ? '<img class="profile-photo" src="' + esc(myPhoto("cover")) + '" alt="Your cover photo">' : "") + '<div class="who" style="gap:16px">' + meAv("av av-lg") + '<div><div style="font-size:22px;font-weight:800">' + esc(ME.name) + '</div><div class="meta" style="font-weight:700;color:var(--muted)">' + esc(S.profile.trade) + " · " + esc(ME.biz) + '</div><div style="margin-top:6px">' + pills(S.myRegions) + "</div></div></div><p style=\"margin:12px 0 0;font-weight:600\">" + esc(S.profile.bio) + '</p><div class="actions"><a class="btn btn-ghost btn-sm" href="#reviews">' + S.received.length + ' Google Reviews</a>' + (PHASE2 ? '<a class="btn btn-ghost btn-sm" href="#badges">' + S.vouchesGot.length + ' vouches</a>' : '') + '<button type="button" class="btn btn-ghost btn-sm" data-act="preview-profile">Preview public profile</button></div></div>' +
       '<div class="card" style="margin-top:16px"><h3>Settings</h3>' + toggleRow("newMembers", "New members in my regions", "Alert me when someone new joins an area I work in.") + (PHASE2 ? toggleRow("recAlerts", "Recommendation alerts", "Tell me about new requests in my areas.") : "") + toggleRow("available", "Available for work", "Show “Available now” on your profile.") + '<div class="row"><div><strong>Plan</strong><p class="muted">BizPro · 2 free regions, extra areas as today.</p></div><a class="btn btn-ghost btn-sm" href="#subscription">Manage plan</a></div></div>',
       '<a class="btn btn-primary btn-sm" href="#edit-profile">Edit profile</a>');
   }
@@ -664,7 +700,7 @@
   function pageEditProfile() {
     var p = S.profile, nm = ME.name.split(" ");
     return acctShell("edit-profile", "Edit profile", "Changes are saved in this browser only (demo).",
-      '<form class="card" id="profForm" novalidate><div class="au-two"><label class="field"><span>First name</span><input id="pfFirst" value="' + esc(p.first || nm[0]) + '" autocomplete="given-name"></label><label class="field"><span>Last name</span><input id="pfLast" value="' + esc(p.last || nm.slice(1).join(" ")) + '" autocomplete="family-name"></label></div>' +
+      photosCard() + '<form class="card" id="profForm" novalidate style="margin-top:16px"><div class="au-two"><label class="field"><span>First name</span><input id="pfFirst" value="' + esc(p.first || nm[0]) + '" autocomplete="given-name"></label><label class="field"><span>Last name</span><input id="pfLast" value="' + esc(p.last || nm.slice(1).join(" ")) + '" autocomplete="family-name"></label></div>' +
       '<label class="field"><span>Business name</span><input id="pfBiz" value="' + esc(p.business || ME.biz) + '"></label>' +
       acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", p.trade) +
       '<label class="field"><span>Short bio</span><textarea id="pfBio" rows="4" placeholder="e.g. I’m Sam, based in Joondalup. I’m on time and I explain everything clearly.">' + esc(p.bio) + '</textarea></label>' +
@@ -1190,6 +1226,8 @@
       case "fb-signin": modal("Facebook sign-in isn’t live yet", "<p>This test site doesn’t connect to Facebook, so nothing is sent to Facebook or the live app. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function () { demoSignIn(); }); break;
       case "signout": if (LIVE()) RBL.logout(); S.signedIn = false; save(); toast(LIVE() ? "You are signed out." : "Signed out of the demo account."); go("home"); break;
       case "dir-region": var i = DIR.regions.indexOf(v); if (i > -1) DIR.regions.splice(i, 1); else DIR.regions.push(v); el.classList.toggle("on"); el.setAttribute("aria-pressed", String(i === -1)); fillDirectory(); break;
+      case "photo-pick": var pi = document.getElementById("ph_" + v); if (pi) pi.click(); break;
+      case "photo-remove": if (LIVE()) { RBL.removePhoto(v).then(function (ok) { if (ok) { toast("Picture removed."); rerender(); } }); } else { S.profile[v] = ""; save(); toast("Picture removed."); rerender(); } break;
       case "dir-view": try { localStorage.setItem("rb_dir_view", v); } catch (e) {} rerender(); break;
       case "swipe": swipeAct(v); break;
       case "dir-reset": DIR = { q: "", trade: "", regions: S.myRegions.slice(), sort: "reviews" }; toast("Filters reset to your regions."); go("directory"); break;
@@ -1247,10 +1285,11 @@
       case "inv-copy": copy(document.getElementById("invLink").value, "Invite link copied"); break;
       case "inv-msg": modal("Invite message", '<label class="field"><span>Message</span><textarea id="invTxt">G’day! I’m using Rate Buddies to swap Google Business Reviews and recommendations with tradies I trust. Join me: https://ratebuddies.com/invite/VC-DEMO</textarea></label>', [["Close", "ghost", "close"], ["Copy message", "primary", "copy"]], function () {}); modalCb = function () { copy("G’day! I’m using Rate Buddies to swap Google Business Reviews and recommendations with tradies I trust. Join me: https://ratebuddies.com/invite/VC-DEMO", "Invite message copied"); }; break;
       case "tut": modal(tuts()[+v][0], "<p>" + tuts()[+v][1] + "</p><p>Tutorial videos play in the app. This test site shows the written steps.</p>", [["Close", "ghost", "close"], ["Next tutorial", "primary", "next"]], function () { var nx = (+v + 1) % TUTS.length; document.querySelector('[data-act="tut"][data-v="' + nx + '"]').click(); }); break;
-      case "preview-profile": modal("Your public profile", '<div class="who" style="gap:14px"><span class="av av-lg">' + esc(ME.initials) + '</span><div><div style="font-size:20px;font-weight:800">' + esc(ME.name) + '</div><div class="muted">' + esc(S.profile.trade) + " · " + S.received.length + " Google Reviews</div></div></div><p style=\"margin-top:12px\">" + esc(S.profile.bio) + "</p>", [["Close", "primary", "close"]]); break;
+      case "preview-profile": modal("Your public profile", '<div class="who" style="gap:14px">' + meAv("av av-lg") + '<div><div style="font-size:20px;font-weight:800">' + esc(ME.name) + '</div><div class="muted">' + esc(S.profile.trade) + " · " + S.received.length + " Google Reviews</div></div></div><p style=\"margin-top:12px\">" + esc(S.profile.bio) + "</p>", [["Close", "primary", "close"]]); break;
     }
   });
   document.addEventListener("change", function (e) {
+    var pt = e.target; if (pt && (pt.id === "ph_avatar" || pt.id === "ph_cover")) { setPhoto(pt.id.slice(3), pt.files && pt.files[0]); pt.value = ""; return; }
     var t = e.target;
     if (t.id === "dirTrade") { DIR.trade = t.value; fillDirectory(); }
     else if (t.id === "dirSort") { DIR.sort = t.value; fillDirectory(); }
