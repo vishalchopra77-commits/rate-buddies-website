@@ -55,7 +55,7 @@
     { id: "noah", name: "Noah Kim", trade: "Roofer", biz: "Summit Roofing", rating: 4.6, reviews: 10, fb: 2, regions: ["Rockingham", "Kwinana"], img: "", joined: 14,
       bio: "Roof restorations, gutters and leak repairs." }
   ];
-  var ME = { name: "Vishal Chopra", first: "Vishal", trade: "Pest Control", biz: "Rate Buddies", initials: "VC" };
+  var ME = { name: "Vishal Chopra", first: "Vishal", trade: "Pest Control", biz: "Ecofriendly Pest Control", initials: "VC" };
   var TRADES = M.map(function (m) { return m.trade; }).filter(function (t, i, a) { return a.indexOf(t) === i; }).sort();
 
   function byId(id) { for (var i = 0; i < M.length; i++) if (M[i].id === id) return M[i]; return null; }
@@ -1325,7 +1325,8 @@
     else r = "Sample reply: I can help with Google Review requests, Facebook recommendations and your bio. (No AI is connected on this test site.)";
     S.ai.push({ me: false, t: r }); save(); rerender();
   }
-  function askMsg(m) { return "Hi " + first(m) + ", it\u2019s " + ME.first + (ME.biz ? " from " + ME.biz : "") + ". Would you like to swap Google Reviews with me?"; }
+  function myBiz() { return ((S.profile && S.profile.business) || (S.me && S.me.biz) || ME.biz || "").trim(); }
+  function askMsg(m) { return "Hi " + first(m) + ", it\u2019s " + ME.first + (myBiz() ? " from " + myBiz() : "") + ". Would you like to swap Google Reviews with me?"; }
   function askReview(id) {
     var rm = id ? byId(id) : null, opts = M.map(function (m) { return '<option value="' + m.id + '"' + (m.id === id ? " selected" : "") + ">" + esc(m.name) + "</option>"; }).join("");
     var target = rm
