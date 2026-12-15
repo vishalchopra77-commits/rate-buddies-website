@@ -1325,9 +1325,15 @@
     else r = "Sample reply: I can help with Google Review requests, Facebook recommendations and your bio. (No AI is connected on this test site.)";
     S.ai.push({ me: false, t: r }); save(); rerender();
   }
+  function askMsg(m) { return "Hi " + first(m) + ", it\u2019s " + ME.first + (ME.biz ? " from " + ME.biz : "") + ". Would you like to swap Google Reviews with me?"; }
   function askReview(id) {
-    var opts = M.map(function (m) { return '<option value="' + m.id + '"' + (m.id === id ? " selected" : "") + ">" + esc(m.name) + "</option>"; }).join("");
-    modal("Ask for a Google Review", '<label class="field"><span>Ask</span><select id="arWho">' + opts + '</select></label><label class="field"><span>Message</span><textarea id="arTxt">Hi! Thanks for working with me. If you’re happy with the job, would you leave a Google Business Review? Happy to swap and review your work too.</textarea></label><p>Only ask people you’ve really worked with. Nothing is sent from this test site.</p>', [["Cancel", "ghost", "close"], ["Send request", "primary", "send"]], null);
+    var rm = id ? byId(id) : null, opts = M.map(function (m) { return '<option value="' + m.id + '"' + (m.id === id ? " selected" : "") + ">" + esc(m.name) + "</option>"; }).join("");
+    var target = rm
+      ? '<input type="hidden" id="arWho" value="' + rm.id + '"><div class="ar-to"><span class="ar-lbl">Asking</span><div class="ar-card">' + av(rm) + '<div><strong>' + esc(rm.name) + '</strong><small>' + esc(rm.trade) + " · " + esc(rm.biz) + "</small></div></div></div>"
+      : '<label class="field"><span>Ask</span><select id="arWho">' + opts + "</select></label>";
+    modal("Ask for a Google Review", target + '<label class="field"><span>Message</span><textarea id="arTxt" rows="4">' + esc(askMsg(rm || M[0])) + "</textarea></label>", [["Cancel", "ghost", "close"], ["Send request", "primary", "send"]], null);
+    var sel = document.getElementById("arWho"), tx0 = document.getElementById("arTxt");
+    if (sel && sel.tagName === "SELECT") sel.addEventListener("change", function () { var mm = byId(sel.value); if (mm) tx0.value = askMsg(mm); });
     var who = document.getElementById("arWho");
     modalCb = function () { var m = byId(who.value); if (LIVE()) { RBL.sendSwap(m.id, document.getElementById("arTxt").value).then(function (ok) { if (ok) { toast("Request sent to " + first(m) + "."); REVTAB = "pending"; go("pending"); } }); return; } S.pending.unshift({ id: "pd" + Date.now(), to: m.id, text: "Asked " + first(m) + " for a Google Business Review.", status: "waiting", when: "Just now" }); save(); toast("Request saved (demo) — " + first(m) + " would get it in the live app."); if (parse().r === "reviews" || parse().r === "pending" || parse().r === "incoming-swap") { REVTAB = "pending"; rerender(); } };
   }
