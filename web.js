@@ -280,7 +280,7 @@
   }
 
   function memberCardFeatured(m) {
-    return '<a class="card feat-card tr" href="#member/' + m.id + '"><div class="who">' + av(m) + '<div class="nm">' + esc(m.name) + '</div></div><div class="meta">' + esc(m.trade) + "</div>" + gstars(m) + fbLine(m) + "<div>" + pills(m.regions) + "</div></a>";
+    return '<a class="card feat-card tr" href="#member/' + m.id + '"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + "</div>" + fbLine(m) + "<div>" + pills(m.regions) + "</div></a>";
   }
   function pageHomeLegacy() {
     var feat = ["jamie", "amelia", "mei", "luca"].map(byId);
@@ -483,7 +483,7 @@
     var where = DIR.regions.length ? DIR.regions.join(", ") : "all regions";
     document.getElementById("dirCount").innerHTML = '<p style="margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em">' + list.length + " member" + (list.length === 1 ? "" : "s") + " in " + esc(where) + "</p><p>" + (DIR.trade ? esc(DIR.trade) + " · " : "") + "Showing your selected areas. " + mock() + "</p>"; if (LIVE()) liveClean(document.getElementById("dirCount"));
     g.innerHTML = list.length ? list.map(function (m) {
-      return '<article class="card tr"><div class="who">' + av(m) + '<div class="nm">' + esc(m.name) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div>" + gstars(m) + "<div>" + pills(m.regions) + '</div><div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Say hi</a></div></article>';
+      return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + pills(m.regions) + '</div><div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Say hi</a></div></article>';
     }).join("") : '<div class="card" style="grid-column:1/-1"><h3>No members match</h3><p>Try another trade or add a region.</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset">Reset filters</button></div></div>';
     noOrphans(g.parentNode);
   }
@@ -499,7 +499,7 @@
     var frBtn = fr === "friends" ? '<span class="status ok">Facebook friends</span>' : fr === "sent" ? '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">Request sent · Undo</button>' : '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">Add friend</button>';
     var photo = m.img ? '<img class="profile-photo" src="' + m.img + '" alt="Illustrated fictional avatar of ' + esc(m.name) + '">' : "";
     return crumb([["Home", "home"], ["Find a Buddie", "directory"], [m.name]]) +
-      '<div class="profile"><aside class="card sticky">' + photo + '<div class="who" style="gap:14px">' + av(m, "av av-lg") + '<div style="font-size:22px;font-weight:700">' + esc(m.name) + '</div></div><div class="meta" style="font-weight:500;color:var(--muted);margin-top:12px">' + esc(m.trade) + " · " + esc(m.biz) + '</div>' + gstars(m) + fbLine(m) + '<div style="margin-top:12px">' + pills(m.regions) + '<span class="pill">Available now</span></div><p style="margin:10px 0 0;font-weight:600">' + esc(m.bio) + " Fictional demo profile.</p>" +
+      '<div class="profile"><aside class="card sticky">' + photo + '<div class="who" style="gap:14px">' + av(m, "av av-lg") + '<div class="who-t"><div style="font-size:22px;font-weight:700;line-height:1.2">' + esc(m.name) + '</div>' + gstars(m) + '</div></div><div class="meta" style="font-weight:500;color:var(--muted);margin-top:12px">' + esc(m.trade) + " · " + esc(m.biz) + '</div>' + fbLine(m) + '<div style="margin-top:12px">' + pills(m.regions) + '<span class="pill">Available now</span></div><p style="margin:10px 0 0;font-weight:600">' + esc(m.bio) + " Fictional demo profile.</p>" +
       '<div class="actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a>' + frBtn + '<button type="button" class="btn btn-ghost" data-act="ask-review" data-v="' + m.id + '">Request a Google Review</button><button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button></div></aside>' +
       '<div><div class="card"><h2 style="margin:0 0 6px;font-size:22px">Google Reviews ' + mock() + '</h2><p class="muted" style="margin:0 0 6px">Reviews members have left for ' + esc(first(m)) + " on Google. Ideas only — you write the real words.</p>" + memberReviews(m) + "</div>" +
       (PHASE2 ? '<div class="card" style="margin-top:16px"><h2 style="margin:0 0 6px;font-size:22px">Badges and vouches</h2><p>3 vouches from members in ' + (m.id === "amelia" || m.id === "mei" ? "her" : "their") + ' areas. <a href="#badges">How badges work</a></p></div>' : "") + "</div></div>";

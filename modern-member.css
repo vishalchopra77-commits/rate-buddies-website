@@ -254,3 +254,11 @@ input, select, textarea, .field input { border-radius: 6px; }
   main#view .dash-tile b { font-size: 26px; padding-right: 34px; }
   .tile-ico { right: 10px; top: 10px; width: 20px; height: 20px; padding: 5px; }
 }
+
+/* ---- member card header: photo left, name over rating ---- */
+.who-t { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+.who-t .gr { margin: 0; }
+.card.tr .av:not(.av-lg) { width: 64px; height: 64px; }
+.card.tr .nm { font-size: 17px; font-weight: 700; }
+.card.tr > .meta { margin: 12px 0 10px; }
+.profile .card .av-lg { width: 72px; height: 72px; flex: none; }
