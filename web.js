@@ -178,7 +178,13 @@
     var pct = Math.max(0, Math.min(100, Math.round(m.rating / 5 * 100)));
     return '<div class="gr" aria-label="Rated ' + m.rating.toFixed(1) + ' out of 5 from ' + m.reviews + ' Google Reviews"><b>' + m.rating.toFixed(1) + '</b><span class="gr-stars" style="--p:' + pct + '%" aria-hidden="true">\u2605\u2605\u2605\u2605\u2605</span><span class="gr-n">(' + m.reviews + ")</span></div>";
   }
-  function locPill(m) { var st = String(m.state || "WA").toUpperCase(), c = m.country || "Aus"; return '<span class="pill pill-loc"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>' + esc(c) + " (" + esc(st) + ")</span>"; }
+  function locPill(m) { var st = String(m.state || "WA").toUpperCase(), c = m.country || "Australia"; return '<span class="pill pill-loc"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>' + esc(c) + " (" + esc(st) + ")</span>"; }
+  function myLocPill() {
+    var L = S.loc || {}, c = L.country || "Australia", st = L.state || "Western Australia", ab = st;
+    try { auStates().forEach(function (x) { if (x.name === st || String(x.abbrev).toLowerCase() === String(st).toLowerCase()) ab = x.abbrev; }); } catch (e) {}
+    if (ab.length > 3) ab = ab.split(" ").map(function (w) { return w[0]; }).join("");
+    return locPill({ country: c, state: ab });
+  }
   function pills(arr) { return arr.map(function (r) { return '<span class="pill">' + esc(r) + "</span>"; }).join(""); }
   function mock() { return '<span class="mock">Fictional data</span>'; }
   function pageHero(title, sub, img) {
@@ -693,7 +699,7 @@
   }
   function pageMe() {
     return acctShell("account", "My profile", "Your public Rate Buddies profile and account shortcuts. " + mock(),
-      '<div class="card">' + (myPhoto("cover") ? '<img class="profile-photo" src="' + esc(myPhoto("cover")) + '" alt="Your cover photo">' : "") + '<div class="who" style="gap:16px">' + meAv("av av-lg") + '<div><div style="font-size:22px;font-weight:800">' + esc(ME.name) + '</div><div class="meta" style="font-weight:700;color:var(--muted)">' + esc(S.profile.trade) + " · " + esc(ME.biz) + '</div><div style="margin-top:6px">' + pills(S.myRegions) + "</div></div></div><p style=\"margin:12px 0 0;font-weight:600\">" + esc(S.profile.bio) + '</p><div class="actions"><a class="btn btn-ghost btn-sm" href="#reviews">' + S.received.length + ' Google Reviews</a>' + (PHASE2 ? '<a class="btn btn-ghost btn-sm" href="#badges">' + S.vouchesGot.length + ' vouches</a>' : '') + '<button type="button" class="btn btn-ghost btn-sm" data-act="preview-profile">Preview public profile</button></div></div>' +
+      '<div class="card">' + (myPhoto("cover") ? '<img class="profile-photo" src="' + esc(myPhoto("cover")) + '" alt="Your cover photo">' : "") + '<div class="who" style="gap:16px">' + meAv("av av-lg") + '<div><div style="font-size:22px;font-weight:800">' + esc(ME.name) + '</div><div class="meta" style="font-weight:700;color:var(--muted)">' + esc(S.profile.trade) + " · " + esc(ME.biz) + '</div><div style="margin-top:6px">' + myLocPill() + pills(S.myRegions) + "</div></div></div><p style=\"margin:12px 0 0;font-weight:600\">" + esc(S.profile.bio) + '</p><div class="actions"><a class="btn btn-ghost btn-sm" href="#reviews">' + S.received.length + ' Google Reviews</a>' + (PHASE2 ? '<a class="btn btn-ghost btn-sm" href="#badges">' + S.vouchesGot.length + ' vouches</a>' : '') + '<button type="button" class="btn btn-ghost btn-sm" data-act="preview-profile">Preview public profile</button></div></div>' +
       '<div class="card" style="margin-top:16px"><h3>Settings</h3>' + toggleRow("newMembers", "New members in my regions", "Alert me when someone new joins an area I work in.") + (PHASE2 ? toggleRow("recAlerts", "Recommendation alerts", "Tell me about new requests in my areas.") : "") + toggleRow("available", "Available for work", "Show “Available now” on your profile.") + '<div class="row"><div><strong>Plan</strong><p class="muted">BizPro · 2 free regions, extra areas as today.</p></div><a class="btn btn-ghost btn-sm" href="#subscription">Manage plan</a></div></div>',
       '<a class="btn btn-primary btn-sm" href="#edit-profile">Edit profile</a>');
   }
