@@ -485,7 +485,7 @@
       '<div class="card"><div class="step">Step 3</div><h3>Swap Google Reviews</h3><p>Say hi, and swap Google Reviews with your local buddies to boost your reputation.</p></div>';
   }
 
-  var DIR = { q: "", trade: "", regions: null, sort: "reviews" };
+  var DIR = { q: "", trade: "", regions: null, sort: "reviews", need: false };
   function pageDirectory(params) {
     if (DIR.regions === null) DIR.regions = S.myRegions.slice();
     if (params.trade !== undefined) DIR.trade = params.trade;
@@ -500,7 +500,27 @@
       '<button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset" style="width:100%">Reset filters</button>' +
       '<p class="note">2 free regions on your plan. <a href="#my-regions">Change my regions</a></p></aside>' +
       '<div><div class="toolbar"><div id="dirCount"></div><div class="vt" role="group" aria-label="View"><button type="button" class="' + (dview() === "grid" ? "on" : "") + '" data-act="dir-view" data-v="grid" aria-pressed="' + (dview() === "grid") + '">' + bico("list") + 'Cards</button><button type="button" class="' + (dview() === "swipe" ? "on" : "") + '" data-act="dir-view" data-v="swipe" aria-pressed="' + (dview() === "swipe") + '">' + bico("heart") + 'Swipe</button></div><label class="field" style="margin:0"><span>Sort</span><select id="dirSort"><option value="reviews"' + (DIR.sort === "reviews" ? " selected" : "") + '>Most Google Reviews</option><option value="name"' + (DIR.sort === "name" ? " selected" : "") + '>Name</option><option value="new"' + (DIR.sort === "new" ? " selected" : "") + ">Newest members</option></select></label></div>" +
-      '<div class="grid" id="dirGrid"></div></div></div>';
+      '<div id="dirChips"></div><div class="grid" id="dirGrid"></div></div></div>';
+  }
+  function rvBadge(m) {
+    var st = reviewState(m);
+    if (st === "need") return '<div class="rv-badge need"><i class="lg lg-r">' + GI + "</i> Needs your review</div>";
+    if (st === "done") return '<div class="rv-badge done"><i class="lg lg-g">' + GI + "</i> Reviewed &#10003;</div>";
+    return "";
+  }
+  function reviewState(m) {
+    var got = S.received.some(function (r) { return r.from === m.id; }), open = !!openReqFor(m.id);
+    return got ? (open ? "need" : "done") : "none";
+  }
+  var GI = '<svg viewBox="0 0 48 48" width="14" height="14" aria-hidden="true"><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.800l-7.600-5.900c-2.100 1.400-4.900 2.300-8.300 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/><path fill="#FBBC05" d="M10.500 28.700a14.500 14.500 0 0 1 0-9.400l-7.900-6.100a24 24 0 0 0 0 21.600l7.900-6.100z"/><path fill="#EA4335" d="M24 9.500c3.500 0 6.600 1.200 9.100 3.600l6.800-6.800C35.800 2.400 30.300 0 24 0 14.600 0 6.500 5.400 2.600 13.200l7.900 6.100C12.400 13.600 17.700 9.500 24 9.500z"/></svg>';
+  function dirChips() {
+    var seen = {}, trades = [];
+    M.forEach(function (m) { if (m.trade && !seen[m.trade]) { seen[m.trade] = 1; trades.push(m.trade); } });
+    trades.sort();
+    var tr = '<div class="dir-trades" role="group" aria-label="Trade"><button type="button" class="chip' + (!DIR.trade ? " on" : "") + '" data-act="dir-trade" data-v="">All</button>' + trades.map(function (t) { return '<button type="button" class="chip' + (DIR.trade === t ? " on" : "") + '" data-act="dir-trade" data-v="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div>";
+    var st = '<div class="dir-status" role="group" aria-label="Review status"><button type="button" class="chip' + (!DIR.need ? " on" : "") + '" data-act="dir-need" data-v="0">All</button><button type="button" class="chip' + (DIR.need ? " on" : "") + '" data-act="dir-need" data-v="1">Need my review</button></div>';
+    var lg = '<div class="dir-legend"><span><i class="lg lg-g">' + GI + '</i> They reviewed you</span><span><i class="lg lg-r">' + GI + '</i> Needs your review</span><span><i class="lg lg-ok">&#10003;</i> Reviewed</span></div>';
+    return st + tr + lg;
   }
   function dirResults() {
     var q = DIR.q.trim().toLowerCase();
@@ -508,6 +528,7 @@
       if (DIR.trade && m.trade !== DIR.trade) return false;
       if (DIR.regions.length && !m.regions.some(function (r) { return DIR.regions.indexOf(r) > -1; })) return false;
       if (q && (m.name + " " + m.biz + " " + m.trade).toLowerCase().indexOf(q) === -1) return false;
+      if (DIR.need && reviewState(m) !== "need") return false;
       return true;
     });
     list.sort(function (a, b) { return DIR.sort === "name" ? a.name.localeCompare(b.name) : DIR.sort === "new" ? a.joined - b.joined : b.reviews - a.reviews; });
@@ -569,12 +590,13 @@
   function fillDirectory() {
     var g = document.getElementById("dirGrid"); if (!g) return;
     var list = dirResults();
+    var ch = document.getElementById("dirChips"); if (ch) ch.innerHTML = dirChips();
     var where = DIR.regions.length ? DIR.regions.join(", ") : "all regions";
     document.getElementById("dirCount").innerHTML = '<p style="margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em">' + list.length + " member" + (list.length === 1 ? "" : "s") + " in " + esc(where) + "</p><p>" + (DIR.trade ? esc(DIR.trade) + " · " : "") + "Showing your selected areas. " + mock() + "</p>"; if (LIVE()) liveClean(document.getElementById("dirCount"));
     if (dview() === "swipe") { g.className = "sw-wrap"; g.innerHTML = deckHtml(list); bindDeck(); decorate(g); return; }
     g.className = "grid";
     g.innerHTML = list.length ? list.map(function (m) {
-      return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + '</div><div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Say hi</a></div></article>';
+      return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + '</div>' + rvBadge(m) + '<div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Message</a></div><p class="rv-today">Reviews today: 0 of 3</p></article>';
     }).join("") : '<div class="card" style="grid-column:1/-1"><h3>No members match</h3><p>Try another trade or add a region.</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset">Reset filters</button></div></div>';
     noOrphans(g.parentNode);
   }
@@ -1241,7 +1263,7 @@
       case "photo-remove": if (LIVE()) { RBL.removePhoto(v).then(function (ok) { if (ok) { toast("Picture removed."); rerender(); } }); } else { S.profile[v] = ""; save(); toast("Picture removed."); rerender(); } break;
       case "dir-view": try { localStorage.setItem("rb_dir_view", v); } catch (e) {} rerender(); break;
       case "swipe": swipeAct(v); break;
-      case "dir-reset": DIR = { q: "", trade: "", regions: S.myRegions.slice(), sort: "reviews" }; toast("Filters reset to your regions."); go("directory"); break;
+      case "dir-reset": DIR = { q: "", trade: "", regions: S.myRegions.slice(), sort: "reviews", need: false }; toast("Filters reset to your regions."); go("directory"); break;
       case "friend":
         S.friends[v] = S.friends[v] === "sent" ? undefined : "sent"; save();
         toast(S.friends[v] === "sent" ? "Friend request noted (demo). On the live site this opens their Facebook profile." : "Friend request undone.");
@@ -1277,6 +1299,8 @@
       case "gc-off": S.settings.googleConnected = false; save(); toast("Google Business disconnected."); rerender(); break;
       case "voice-listen": document.getElementById("voiceState").textContent = "Listening… (demo) pick a question below"; el.classList.add("on"); setTimeout(function () { el.classList.remove("on"); }, 1800); break;
       case "voice-ask": document.getElementById("voiceState").textContent = "You said: “" + v + "”"; document.getElementById("voiceOut").innerHTML = "<p>" + esc(VOICE_A[v]()) + "</p>"; break;
+      case "dir-trade": DIR.trade = v || ""; fillDirectory(); break;
+      case "dir-need": DIR.need = v === "1"; fillDirectory(); break;
       case "dir-scope": DIR.regions = v === "all" ? REGIONS.slice() : S.myRegions.slice(); go("directory"); rerender(); break;
       case "dir-ac": DIR.trade = v; DIR.q = ""; rerender(); break;
       case "toggle": S.settings[v] = !S.settings[v]; save(); el.classList.toggle("on", S.settings[v]); el.setAttribute("aria-checked", String(S.settings[v])); toast((el.getAttribute("aria-label") || "Setting") + (S.settings[v] ? " on" : " off") + " (saved in this browser)."); break;
