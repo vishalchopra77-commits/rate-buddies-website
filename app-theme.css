@@ -1,0 +1,46 @@
+/* Rate Buddies APP THEME for the website. Loaded last. Palette, type and component styling taken from the mobile app (styles.css v2.1):
+   navy #0A1328, blue #1A5FD4 with a gradient primary button, Plus Jakarta Sans, soft grey-blue canvas, white cards with a light shadow. */
+html:root {
+  --navy: #0A1328; --navy-2: #15244A; --ink: #101A33; --text: #1A2744; --muted: #5A6780; --faint: #8590A3;
+  --line: #E2E8F0; --line-2: #EEF2F8; --bg: #F3F5FA; --card: #FFFFFF;
+  --accent: #1A5FD4; --accent-2: #1658C7; --accent-soft: #E8F1FD; --accent-ink: #0D3F9C; --accent-sky: #3AA0FC; --accent-deep: #1E38B0;
+  --sky: #1A5FD4; --sky-bright: #3AA0FC; --sky-deep: #0D3F9C; --sky-soft: #E8F1FD;
+  --success: #0F9F6E; --success-soft: #E7F8F1; --success-ink: #066B4C;
+  --amber: #F5B942; --amber-soft: #FFF6E0; --amber-ink: #8A5A00; --danger: #D64545; --fb: #1877F2;
+  --sl-ink: #101A33; --sl-muted: #5A6780; --sl-outline: #E2E8F0; --sl-surface: #FFFFFF; --sl-sunken: #F3F5FA;
+  --shadow: 0 1px 2px rgba(16,32,51,.05), 0 10px 28px rgba(16,32,51,.07); --shadow-sm: 0 1px 2px rgba(16,32,51,.06);
+}
+html body { font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; color: var(--text); }
+h1, h2, h3, h4, .dash-hello, .dash-greet, .brand { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
+a { color: var(--accent-ink); }
+
+/* canvas + cards like the app */
+body:has(.nav:not(.nav-home)) { background: var(--bg); }
+body:has(.nav:not(.nav-home)) main#view { background: var(--bg); }
+main#view .card, main#view .dash-card, main#view .dash-feedbox, main#view .dash-action, main#view .dash-goal { background: #fff; border: 1px solid rgba(16,32,51,.05); box-shadow: var(--shadow); }
+
+/* buttons: gradient blue primary, navy, soft, white ghost */
+html body .btn { font-weight: 800; letter-spacing: -.02em; }
+html body .btn-primary, html body .btn.btn-primary { background: linear-gradient(180deg, #2E86F0, #1658C7); color: #fff; border: 0; box-shadow: 0 1px 2px rgba(22,88,199,.25); }
+html body .btn-primary:hover { filter: brightness(1.06); background: linear-gradient(180deg, #2E86F0, #1658C7); }
+html body .btn-ghost, html body .btn.btn-ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
+html body .btn-ghost:hover { background: var(--line-2); }
+html body .btn-fb { background: var(--fb); color: #fff; }
+
+/* chips + segmented control */
+main#view .chip { font-weight: 700; color: var(--muted); background: #fff; border: 1.5px solid var(--line); }
+main#view .chip.on, main#view .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+main#view .seg { background: #E7ECF1; }
+main#view .seg button.on { background: #fff; color: var(--navy); box-shadow: var(--shadow-sm); }
+
+/* pills / status in app colours */
+.pill { background: var(--line-2); color: var(--muted); font-weight: 700; }
+.pill-loc { background: var(--accent-soft); color: var(--accent-ink); }
+.status.ok { background: var(--success-soft); color: var(--success-ink); }
+
+/* inputs */
+.field input, .field select, .field textarea { background: #fff; border: 1.5px solid var(--line); color: var(--ink); }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,95,212,.15); }
+
+/* sidebar + top nav in app navy */
+.nav, body.has-side .nav { background: var(--navy); }
