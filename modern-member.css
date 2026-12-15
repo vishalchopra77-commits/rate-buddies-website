@@ -204,3 +204,23 @@ main#view .dash-card:nth-of-type(n+2) .dash-tile:nth-child(even) { background: l
 main#view a.dash-tile.link:hover { transform: translateY(-3px); box-shadow: 0 12px 22px -8px rgba(15,23,42,.45); border: 0; }
 main#view a.dash-tile.link:hover .tile-go { text-decoration: underline; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { main#view .dash-tile { transition: none; } main#view a.dash-tile.link:hover { transform: none; } }
+
+/* ---- icons on buttons, cards, tiles ---- */
+.btn-ico { width: 16px; height: 16px; flex: none; margin-right: 8px; vertical-align: -3px; }
+main#view .btn, .nav .side-out, .dash-cta { display: inline-flex; align-items: center; justify-content: center; }
+.dash-cta { width: 100%; }
+.nav .side-out .btn-ico { margin-right: 8px; }
+.eb-ico { width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px; }
+.dash-svg { width: 18px; height: 18px; color: #0F8B8D; }
+.dash-ico.msg { font-size: 0; }
+.dash-actions .dash-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px 12px; }
+.act-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #E8F0FB, #F3E8FF); color: #1A66C4; }
+.act-svg { width: 20px; height: 20px; }
+.dash-action:hover .act-ico { background: linear-gradient(135deg, #1A66C4, #7C3AED); color: #fff; }
+.tile-ico { position: absolute; z-index: 1; right: 14px; top: 14px; width: 26px; height: 26px; padding: 6px; box-sizing: content-box; border-radius: 10px; background: rgba(255,255,255,.22); color: #fff; }
+.rp-tabs a { display: inline-flex; align-items: center; }
+main#view .dash-tile > .tile-ico { position: absolute; right: 14px; top: 14px; left: auto; }
+.dash-head .dash-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; }
+.dash-head .dash-ico.msg { background: linear-gradient(135deg, #D1FAE5, #CCFBF1); }
+.dash-head .dash-ico .dash-svg { width: 22px; height: 22px; color: #0F766E; margin: 0; }
+@media (max-width: 991px) { .nav .side-out .btn-ico { display: none; } }

@@ -1007,6 +1007,55 @@
   };
   window.RB_ROUTES = Object.keys(ROUTES);
   var TITLES = { forgot: "Forgot password", reset: "New password", "change-password": "Change password", privacy: "Privacy Policy", terms: "Terms of Use", "complete-profile": "Complete your profile", "google-connect": "Connect Google Business", "ai-voice": "AI voice command", home: "Home", directory: "Find a Buddie", member: "Tradie profile", reviews: "Google Reviews", report: "Report", recommendations: "Recommendations", badges: "Badges", messages: "Messages", account: "My profile", signin: "Sign in", join: "Sign up" };
+  /* ---- icons on buttons, cards and tiles (same line style as the sidebar) ---- */
+  var BI = {
+    search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+    star: '<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.2 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+    userplus: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M19 8v6M16 11h6"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+    msg: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    check: '<path d="M5 12.5l5 5L19 7"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    heart: '<path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    pin: '<path d="M12 17v5M8 3h8l-1 7 3 4H6l3-4z"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    chat: '<path d="M17 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2v4l4-4h4a2 2 0 0 0 2-2v-2"/><path d="M21 11h-6a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1v3l3-3h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2z"/>'
+  };
+  function bico(k, cls) { return '<svg class="' + (cls || "btn-ico") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BI[k] + "</svg>"; }
+  function decorate(root) {
+    if (!root) return;
+    var byText = [[/^review back/i, "star"], [/^find a buddy/i, "search"], [/^open google reviews/i, "star"], [/^open chats/i, "msg"], [/^open$/i, "arrow"], [/^send$/i, "send"], [/^mark all as read/i, "check"], [/^download csv/i, "download"], [/^sign out/i, "logout"], [/^new message/i, "plus"], [/^view profile/i, "user"], [/^pin/i, "pin"], [/^unpin/i, "pin"], [/^ask for|^request/i, "send"], [/^invite/i, "userplus"], [/^save/i, "check"], [/^mark as done/i, "check"], [/^message/i, "msg"]];
+    [].forEach.call(root.querySelectorAll("button.btn, a.btn, .dash-cta, .side-out"), function (b) {
+      if (b.querySelector(".btn-ico") || b.classList.contains("voice-note")) return;
+      var t = (b.textContent || "").trim(), k = null;
+      for (var i = 0; i < byText.length; i++) if (byText[i][0].test(t)) { k = byText[i][1]; break; }
+      if (k) b.insertAdjacentHTML("afterbegin", bico(k));
+    });
+    var act = { directory: "search", reviews: "star", "review-ideas": "bulb", "ai-assistant": "sparkle", invite: "userplus" };
+    [].forEach.call(root.querySelectorAll("a.dash-action"), function (a) {
+      if (a.querySelector("svg")) return; var k = act[(a.getAttribute("href") || "").slice(1)]; if (k) a.insertAdjacentHTML("afterbegin", '<span class="act-ico">' + bico(k, "act-svg") + "</span>");
+    });
+    var tk = { received: "star", given: "heart", waiting: "clock", unread: "mail", chats: "msg" };
+    [].forEach.call(root.querySelectorAll("a.dash-tile.link"), function (a) {
+      if (a.querySelector(".tile-ico")) return; var k = tk[(a.getAttribute("href") || "").split("/")[1]]; if (k) a.insertAdjacentHTML("afterbegin", bico(k, "tile-ico"));
+    });
+    var rk = { received: "star", given: "heart", waiting: "clock", unread: "mail", chats: "msg" };
+    [].forEach.call(root.querySelectorAll(".rp-tabs a"), function (a) {
+      if (a.querySelector("svg")) return; var k = rk[(a.getAttribute("href") || "").split("/")[1]]; if (k) a.insertAdjacentHTML("afterbegin", bico(k));
+    });
+    [].forEach.call(root.querySelectorAll(".dash-ico.msg"), function (e) { e.innerHTML = bico("msg", "dash-svg"); });
+    [].forEach.call(root.querySelectorAll(".dash-goal .goal-eyebrow"), function (e) { if (!e.querySelector("svg")) e.insertAdjacentHTML("afterbegin", bico("star", "btn-ico eb-ico")); });
+  }
   function render(keepScroll) {
     var p = parse();
     var fn = ROUTES[p.r] || pageNotFound;
@@ -1017,6 +1066,7 @@
     if (LIVE() && document.getElementById("pushCard")) paintPush();
     renderNav(p.r);
     renderFoot(p.r);
+    decorate(document.getElementById("view")); decorate(document.getElementById("nav"));
     if (p.r === "directory" || p.r === "members") fillDirectory();
     noOrphans(document.getElementById("view"));
     var tt = TITLES[p.r] || p.r.replace(/-/g, " "); tt = tt.charAt(0).toUpperCase() + tt.slice(1); document.title = (p.r === "home" ? "Rate Buddies — Swap Google Reviews with local tradies" : tt + " · Rate Buddies");
