@@ -339,3 +339,18 @@ main#view .card > h2 .mock, main#view .card > h2 .pill { vertical-align: middle;
 .profile .card .av, .profile .card .av-lg { box-shadow: none; border: 1px solid #E2E8F0; }
 .profile-photo { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 8px; margin: 0 0 16px; }
 @media (max-width: 560px) { .ph-row { grid-template-columns: 1fr; } .ph-cover { width: 100%; height: 120px; } }
+
+/* country + state tag */
+.pill-loc { display: inline-flex; align-items: center; gap: 4px; background: #eef2ff; color: #3730a3; font-weight: 600; }
+.pill-loc svg { flex: none; }
+
+/* avatars: sharper corners, thinner ring */
+.av, .av-lg, .av img, .card.tr .av, .profile .card .av, .card.tr .av img, .profile .card .av img, .sw-photo, .sw-photo img { border-radius: 4px !important; }
+.av, .av-lg { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--sky) !important; }
+.card.tr .av, .profile .card .av { overflow: hidden; }
+.profile-photo, .profile-photo img, main#view .review { border-radius: 4px !important; }
+
+/* picture fills the whole box */
+.av { overflow: hidden; padding: 0 !important; border: 0 !important; }
+.av img { width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; display: block; }
+.av img[src*="illust-"], .sw-photo img[src*="illust-"] { transform: scale(1.32); }

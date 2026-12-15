@@ -178,6 +178,7 @@
     var pct = Math.max(0, Math.min(100, Math.round(m.rating / 5 * 100)));
     return '<div class="gr" aria-label="Rated ' + m.rating.toFixed(1) + ' out of 5 from ' + m.reviews + ' Google Reviews"><b>' + m.rating.toFixed(1) + '</b><span class="gr-stars" style="--p:' + pct + '%" aria-hidden="true">\u2605\u2605\u2605\u2605\u2605</span><span class="gr-n">(' + m.reviews + ")</span></div>";
   }
+  function locPill(m) { var st = String(m.state || "WA").toUpperCase(), c = m.country || "Aus"; return '<span class="pill pill-loc"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>' + esc(c) + " (" + esc(st) + ")</span>"; }
   function pills(arr) { return arr.map(function (r) { return '<span class="pill">' + esc(r) + "</span>"; }).join(""); }
   function mock() { return '<span class="mock">Fictional data</span>'; }
   function pageHero(title, sub, img) {
@@ -316,7 +317,7 @@
   }
 
   function memberCardFeatured(m) {
-    return '<a class="card feat-card tr" href="#member/' + m.id + '"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + "</div>" + fbLine(m) + "<div>" + pills(m.regions) + "</div></a>";
+    return '<a class="card feat-card tr" href="#member/' + m.id + '"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + "</div>" + fbLine(m) + "<div>" + locPill(m) + pills(m.regions) + "</div></a>";
   }
   function pageHomeLegacy() {
     var feat = ["jamie", "amelia", "mei", "luca"].map(byId);
@@ -524,7 +525,7 @@
     if (i >= n) return '<div class="sw-empty card"><h3>You have seen everyone</h3><p>That is all ' + n + " member" + (n === 1 ? "" : "s") + ' for these filters. Change the filters or start again.</p><div class="actions"><button type="button" class="btn btn-primary btn-sm" data-act="swipe" data-v="restart">Start again</button></div>' + undo + "</div>";
     var card = function (m, top) {
       var ph = m.img ? '<img src="' + m.img + '" alt="' + (top ? "Illustrated fictional avatar of " + esc(m.name) : "") + '" draggable="false">' : '<span class="sw-ini">' + esc(initials(m.name)) + "</span>";
-      return '<article class="sw-card' + (top ? " top" : " back") + '" data-id="' + m.id + '"' + (top ? "" : ' aria-hidden="true"') + '><div class="sw-photo">' + ph + '<span class="sw-stamp sw-no">PASS</span><span class="sw-stamp sw-yes">SAY HI</span></div><div class="sw-body"><div class="sw-name">' + esc(m.name) + "</div>" + gstars(m) + '<div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + pills(m.regions) + "</div>" + (m.bio ? '<p class="sw-bio">' + esc(short(m.bio)) + "</p>" : "") + "</div></article>";
+      return '<article class="sw-card' + (top ? " top" : " back") + '" data-id="' + m.id + '"' + (top ? "" : ' aria-hidden="true"') + '><div class="sw-photo">' + ph + '<span class="sw-stamp sw-no">PASS</span><span class="sw-stamp sw-yes">SAY HI</span></div><div class="sw-body"><div class="sw-name">' + esc(m.name) + "</div>" + gstars(m) + '<div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + "</div>" + (m.bio ? '<p class="sw-bio">' + esc(short(m.bio)) + "</p>" : "") + "</div></article>";
     };
     var m = list[i], nx = list[i + 1];
     return '<div class="sw-count">' + (i + 1) + " of " + n + ' · swipe right to say hi, left to pass</div><div class="sw-stack">' + (nx ? card(nx, false) : "") + card(m, true) + '</div>' +
@@ -563,7 +564,7 @@
     if (dview() === "swipe") { g.className = "sw-wrap"; g.innerHTML = deckHtml(list); bindDeck(); decorate(g); return; }
     g.className = "grid";
     g.innerHTML = list.length ? list.map(function (m) {
-      return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + pills(m.regions) + '</div><div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Say hi</a></div></article>';
+      return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + '</div><div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Say hi</a></div></article>';
     }).join("") : '<div class="card" style="grid-column:1/-1"><h3>No members match</h3><p>Try another trade or add a region.</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset">Reset filters</button></div></div>';
     noOrphans(g.parentNode);
   }
@@ -579,7 +580,7 @@
     var frBtn = fr === "friends" ? '<span class="status ok">Facebook friends</span>' : fr === "sent" ? '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">Request sent · Undo</button>' : '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">Add friend</button>';
     var cv = m.cover || m.img, photo = cv ? '<img class="profile-photo" src="' + esc(cv) + '" alt="' + (m.cover ? "Cover photo of " : "Illustrated fictional avatar of ") + esc(m.name) + '">' : "";
     return crumb([["Home", "home"], ["Find a Buddie", "directory"], [m.name]]) +
-      '<div class="profile"><aside class="card sticky">' + photo + '<div class="who" style="gap:14px">' + av(m, "av av-lg") + '<div class="who-t"><div style="font-size:22px;font-weight:700;line-height:1.2">' + esc(m.name) + '</div>' + gstars(m) + '</div></div><div class="meta" style="font-weight:500;color:var(--muted);margin-top:12px">' + esc(m.trade) + " · " + esc(m.biz) + '</div>' + fbLine(m) + '<div style="margin-top:12px">' + pills(m.regions) + '<span class="pill">Available now</span></div><p style="margin:10px 0 0;font-weight:600">' + esc(m.bio) + " Fictional demo profile.</p>" +
+      '<div class="profile"><aside class="card sticky">' + photo + '<div class="who" style="gap:14px">' + av(m, "av av-lg") + '<div class="who-t"><div style="font-size:22px;font-weight:700;line-height:1.2">' + esc(m.name) + '</div>' + gstars(m) + '</div></div><div class="meta" style="font-weight:500;color:var(--muted);margin-top:12px">' + esc(m.trade) + " · " + esc(m.biz) + '</div>' + fbLine(m) + '<div style="margin-top:12px">' + locPill(m) + pills(m.regions) + '<span class="pill">Available now</span></div><p style="margin:10px 0 0;font-weight:600">' + esc(m.bio) + " Fictional demo profile.</p>" +
       '<div class="actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a>' + frBtn + '<button type="button" class="btn btn-ghost" data-act="ask-review" data-v="' + m.id + '">Request a Google Review</button><button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button></div></aside>' +
       '<div><div class="card"><h2 style="margin:0 0 6px;font-size:22px">Google Reviews ' + mock() + '</h2><p class="muted" style="margin:0 0 6px">Reviews members have left for ' + esc(first(m)) + " on Google. Ideas only — you write the real words.</p>" + memberReviews(m) + "</div>" +
       (PHASE2 ? '<div class="card" style="margin-top:16px"><h2 style="margin:0 0 6px;font-size:22px">Badges and vouches</h2><p>3 vouches from members in ' + (m.id === "amelia" || m.id === "mei" ? "her" : "their") + ' areas. <a href="#badges">How badges work</a></p></div>' : "") + "</div></div>";

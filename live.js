@@ -282,7 +282,7 @@
     list.forEach(function (p) {
       byId[p.id] = p; if (p.id === me.id) { Object.assign(me, p); return; }
       var n = ((p.first_name || "") + " " + (p.last_name || "")).trim() || "Member";
-      M.push({ id: p.id, name: n, trade: p.trade || "", biz: p.business || "", rating: 0, reviews: p.reviews_received_count || 0, fb: 0, regions: (p.regions || []).map(nm), img: "", joined: Math.max(1, Math.round((Date.now() - new Date(p.created_at)) / 6048e5)), bio: p.bio || "" });
+      M.push({ id: p.id, name: n, trade: p.trade || "", biz: p.business || "", rating: 0, reviews: p.reviews_received_count || 0, fb: 0, regions: (p.regions || []).map(nm), state: p.state || "", img: "", joined: Math.max(1, Math.round((Date.now() - new Date(p.created_at)) / 6048e5)), bio: p.bio || "" });
     });
     var rv = await db.from("google_reviews").select("id,from_member_id,to_member_id,status,swap_id,done_at,created_at");
     var sw = await db.from("review_swaps").select("id,requester_id,recipient_id,mode,review_text,note,status,created_at").order("created_at", { ascending: false });
