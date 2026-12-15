@@ -396,6 +396,10 @@
       '<div class="card rp-card"><div class="rp-bar"><strong>' + rows.length + " item" + (rows.length === 1 ? "" : "s") + '</strong><button type="button" class="btn btn-ghost btn-sm" data-act="report-csv" data-v="' + kind + '">Download CSV</button></div>' +
       (rows.length ? '<div class="rp-scroll"><table class="rp-table" id="reportTable" data-name="' + kind + '"><thead><tr>' + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.map(function (r) { return "<tr>" + r.map(function (c, i) { return '<td data-label="' + esc(head[i]) + '">' + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>" : '<p class="rp-empty">' + empty + "</p>") + "</div></div>";
   }
+  function capLine(today, cap) {
+    if (today >= cap) { var n = new Date(), mid = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), mins = Math.max(1, Math.round((mid - n) / 60000)), left = Math.floor(mins / 60) + "h " + (mins % 60) + "m"; return '<div class="ov-lock"><strong>Daily limit reached: ' + today + " of " + cap + ' today</strong><span>Opens tomorrow \u00b7 Opens in ' + left + "</span></div>"; }
+    return '<div class="ov-cap">Reviews on your listing today: <strong>' + today + " of " + cap + "</strong></div>";
+  }
   function pageDashboard() {
     try { var dk = 'rb_goal_' + new Date().toDateString(); if (Math.min(S.received.length, 3) >= 3 && !sessionStorage.getItem(dk)) { sessionStorage.setItem(dk, '1'); setTimeout(confetti, 400); } } catch (e) {}
     var G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/></svg>';
@@ -404,15 +408,15 @@
     var keys = Object.keys(S.threads), unread = 0;
     var chats = keys.slice(0, 3).map(function (k) {
       var t = S.threads[k], last = t[t.length - 1], m = byId(k), name = k === "group" ? "Hills tradies" : (m ? m.name : k);
-      if (last && !last.me) unread++;
-      return '<a class="dash-row dash-chat" href="#messages/' + k + '"><span class="dash-who">' + (m ? av(m) : '<span class="bd">H</span>') + "<span><strong>" + esc(name) + "</strong><em>" + esc(last ? last.t : "") + "</em></span></span><small>" + esc(last ? last.w : "") + "</small></a>";
+      var isUn = !!(last && !last.me); if (isUn) unread++;
+      return '<a class="dash-row dash-chat" href="#messages/' + k + '"><span class="dash-who">' + (m ? av(m) : '<span class="ov-av-g">H</span>') + "<span><strong>" + esc(name) + "</strong><em>" + esc(last ? last.t : "") + "</em></span></span><small>" + esc(last ? last.w : "") + (isUn ? '<span class="ub">1</span>' : "") + "</small></a>";
     }).join("") || '<p class="dash-empty">No conversations yet.</p>';
     var tiles = function (a) { return '<div class="dash-tiles">' + a.map(function (x) { return x[2] ? '<a class="dash-tile link" href="#report/' + x[2] + '"><b>' + x[0] + "</b><span>" + x[1] + '</span><i class="tile-go">Full report &rarr;</i></a>' : '<div class="dash-tile"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>"; };
     var acts = [["directory", "Find a Buddie"], ["reviews", "Google Reviews"], ["review-ideas", "Review ideas"], ["ai-assistant", "AI assistant"], ["invite", "Invite a tradie"]];
     var feed = visibleNotifs().slice(0, 5).map(function (n) { return '<a class="dash-feed" href="#' + esc(n.go || "notifications") + '"><i></i><span>' + esc(n.t) + "<small>" + esc(n.w || "") + "</small></span></a>"; }).join("") || '<p class="dash-empty">Nothing yet. Your activity will show here.</p>';
     return '<div class="dash"><div class="dash-hello">' + meAv("av av-lg") + '<div><p class="dash-greet">' + greetHi() + ", " + esc(ME.first) + '</p><p class="dash-biz">' + esc(ME.biz) + "</p></div></div>" +
-      progressCard(today, cap, given) + '<div class="dash-grid"><section class="dash-card"><div class="dash-head"><span class="dash-ico">' + G + "</span><h2>Google Reviews</h2></div>" + tiles([[today + " of " + cap, "Received today", "received"], [String(given), "Given", "given"]]) +
-      '<p class="dash-sub">Review back</p>' + backs + '<a class="dash-cta" href="#reviews">Open Google Reviews</a></section>' +
+      progressCard(today, cap, given) + '<div class="dash-grid"><section class="dash-card"><div class="dash-head"><span class="dash-ico">' + G + "</span><h2>Google Reviews</h2></div>" + tiles([[String(S.received.length), "Received", "received"], [String(given), "Given", "given"]]) + capLine(today, cap) +
+      '<p class="dash-sub">Review back</p>' + backs + '<a class="dash-cta" href="#reviews">Open Reviews</a></section>' +
       '<section class="dash-card"><div class="dash-head"><span class="dash-ico msg">' + "&#9993;" + "</span><h2>Messages</h2></div>" + tiles([[String(unread), "Unread", "unread"], [String(keys.length), "Chats", "chats"]]) + chats + '<a class="dash-cta" href="#messages">Open chats</a></section></div>' +
       '<p class="dash-label">Quick actions</p><div class="dash-actions">' + acts.map(function (a) { return '<a class="dash-action" href="#' + a[0] + '">' + a[1] + "</a>"; }).join("") + "</div>" +
       '<p class="dash-label">Recent activity</p><div class="dash-feedbox">' + feed + "</div></div>";
