@@ -44,3 +44,40 @@ main#view .seg button.on { background: #fff; color: var(--navy); box-shadow: var
 
 /* sidebar + top nav in app navy */
 .nav, body.has-side .nav { background: var(--navy); }
+
+/* ===== Member Home: exact app card colours (v15.css .ov-*, .dash-tile.*) ===== */
+main#view .dash-grid .dash-card { position: relative; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(11,31,51,.04); }
+main#view .dash-grid .dash-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; z-index: 2; }
+main#view .dash-grid .dash-card .dash-head { margin: -20px -20px 14px; padding: 12px 18px 12px 22px; }
+main#view .dash-grid .dash-card .dash-head h2 { color: #0B1F33; font-weight: 800; letter-spacing: -.02em; }
+main#view .dash-grid .dash-card .dash-ico { background: #fff; box-shadow: 0 1px 3px rgba(11,31,51,.08); }
+/* 1st card = Google reviews: amber */
+main#view .dash-grid .dash-card:nth-child(1) { background: #FFFBF3; }
+main#view .dash-grid .dash-card:nth-child(1)::before { background: #E08A00; }
+main#view .dash-grid .dash-card:nth-child(1) .dash-head { background: linear-gradient(180deg, #FFE7B8, #FFF3DC); }
+main#view .dash-grid .dash-card:nth-child(1) .dash-tile:nth-child(1) { background: linear-gradient(135deg, #FFD56A, #E08A00); color: #3A2800; }
+main#view .dash-grid .dash-card:nth-child(1) .dash-tile:nth-child(2) { background: linear-gradient(135deg, #2A4A8A, #0A1328); color: #fff; }
+main#view .dash-grid .dash-card:nth-child(1) .dash-cta { border-color: #C5D8F5; color: #1557B0; }
+/* 2nd card = Messages: blue with green header */
+main#view .dash-grid .dash-card:nth-child(2) { background: #F3F7FF; }
+main#view .dash-grid .dash-card:nth-child(2)::before { background: #1A5FD4; }
+main#view .dash-grid .dash-card:nth-child(2) .dash-head { background: linear-gradient(180deg, #CFF3E4, #E5F8F0); }
+main#view .dash-grid .dash-card:nth-child(2) .dash-tile:nth-child(1) { background: linear-gradient(135deg, #4AA8FC, #1658C7); color: #fff; }
+main#view .dash-grid .dash-card:nth-child(2) .dash-tile:nth-child(2) { background: linear-gradient(135deg, #1A5FD4, #1E38B0); color: #fff; }
+main#view .dash-grid .dash-card:nth-child(2) .dash-cta { border-color: #C5D8F5; color: #0D3F9C; }
+main#view .dash-grid .dash-card .dash-tile b, main#view .dash-grid .dash-card .dash-tile span, main#view .dash-grid .dash-card .dash-tile .tile-go { color: inherit; }
+main#view .dash-grid .dash-card .dash-cta { background: #fff; border: 1.5px solid; font-weight: 800; }
+main#view .dash-grid .dash-card .dash-tile .tile-ico { background: rgba(255,255,255,.2); color: inherit; }
+
+/* section labels like the app */
+main#view .dash-label, main#view .dash-sub { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+/* quick actions: app icon colours */
+main#view .dash-action { border-radius: 12px; font-weight: 800; color: var(--ink); }
+main#view .dash-actions .dash-action:nth-child(1) .act-ico { background: linear-gradient(135deg, #4AA8FC, #1658C7); color: #fff; }
+main#view .dash-actions .dash-action:nth-child(2) .act-ico { background: linear-gradient(135deg, #FFD56A, #E08A00); color: #3A2800; }
+main#view .dash-actions .dash-action:nth-child(3) .act-ico { background: linear-gradient(135deg, #2A4A8A, #0A1328); color: #fff; }
+main#view .dash-actions .dash-action:nth-child(4) .act-ico { background: linear-gradient(135deg, #22C55E, #0A7A58); color: #fff; }
+main#view .dash-actions .dash-action:nth-child(5) .act-ico { background: linear-gradient(135deg, #FFD56A, #E08A00); color: #3A2800; }
+/* notifications unread tint, daily limit banner in app red */
+.notif.unread, .notif-row.unread, main#view .nrow.unread { background: #F3FBEE; }
+.ov-lock { background: #FDECEC; border-color: #F0B4B4; }
