@@ -221,3 +221,22 @@ main#view .card:has(> .nrow) { background: transparent; border: 0; box-shadow: n
 .set-ic { flex: none; width: 38px; height: 38px; border-radius: 12px; background: #E8F1FD; display: grid; place-items: center; }
 .set-tx b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
 .set-tx small { color: #5A6780; font-size: 13px; font-weight: 600; }
+
+/* ===== One navigation: account pages nested in the left sidebar, no second menu in the page (desktop) ===== */
+.nav .nav-sub { display: block; padding: 8px 12px 8px 50px; color: rgba(255,255,255,.72); font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 8px; }
+.nav .nav-sub0 { padding-left: 14px; }
+.nav .nav-sub:hover { color: #fff; background: rgba(255,255,255,.06); }
+.nav .nav-sub.on { color: #fff; background: rgba(58,160,252,.18); }
+@media (min-width: 992px) {
+  body.has-side main#view .split { display: block; }
+  body.has-side main#view .split > .acct-nav { display: none !important; }
+  body.has-side main#view .ph .wrap p, body.has-side main#view .crumb { }
+  body.has-side .nav .nav-inner { overflow-y: auto; }
+}
+@media (max-width: 991px) { .nav .nav-more, .nav .nav-sub { display: none; } }
+@media (min-width: 992px) {
+  body.has-side .nav .nav-inner { height: auto; min-height: 100%; }
+  body.has-side .nav .nav-links a.nav-sub { min-height: 34px; padding: 6px 12px 6px 50px; font-size: 14px; }
+  body.has-side .nav .nav-links a.nav-sub0 { padding-left: 14px; }
+  body.has-side .nav .side-grp { padding-top: 14px; }
+}

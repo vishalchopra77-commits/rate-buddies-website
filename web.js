@@ -251,6 +251,27 @@
     if (r === "home") return "home";
     return "";
   }
+  /* one left menu: every account page is nested in the sidebar (no second menu inside the page) */
+  function acctNavHtml(cur, ico, lk) {
+    var skip = { reviews: 1, messages: 1 };
+    var top = [["account", "My Profile"], ["notifications", "Notifications"], ["subscription", "Plan and Billing"], ["settings", "Settings"]];
+    var subOf = { account: [["edit-profile", "Edit profile"], ["my-regions", "My regions"]] };
+    var html = '<div class="side-grp">Account</div><nav class="nav-links nav-acct" aria-label="Account">';
+    top.forEach(function (n) {
+      var kids = subOf[n[0]] || [], open = cur === n[0] || kids.some(function (k) { return k[0] === cur; });
+      html += lk(n, cur === n[0]);
+      if (kids.length && open) html += kids.map(function (k) { return '<a class="nav-sub' + (cur === k[0] ? " on" : "") + '" href="#' + k[0] + '"' + (cur === k[0] ? ' aria-current="page"' : "") + "><span>" + k[1] + "</span></a>"; }).join("");
+    });
+    html += "</nav>";
+    var shown = {}; top.forEach(function (n) { shown[n[0]] = 1; }); subOf.account.forEach(function (k) { shown[k[0]] = 1; });
+    ACCT.forEach(function (g) {
+      if (g[0] === "You") return;
+      var items = (PHASE2 ? g[1] : g[1].filter(function (l) { return !isPhase2Route(l[0]); })).filter(function (l) { return !skip[l[0]] && !shown[l[0]]; });
+      if (!items.length) return;
+      html += '<div class="side-grp">' + g[0] + '</div><nav class="nav-links nav-more" aria-label="' + g[0] + '">' + items.map(function (l) { return '<a class="nav-sub nav-sub0' + (cur === l[0] ? " on" : "") + '" href="#' + l[0] + '"' + (cur === l[0] ? ' aria-current="page"' : "") + "><span>" + l[1] + "</span></a>"; }).join("") + "</nav>";
+    });
+    return html;
+  }
   function renderNav(r) {
     var on = navSection(r);
     var unread = visibleNotifs().filter(function (n) { return !n.read; }).length;
@@ -291,7 +312,7 @@
       var lk = function (n, isOn) { return '<a href="#' + n[0] + '"' + (isOn ? ' class="on" aria-current="page"' : "") + ">" + ico(n[0]) + "<span>" + n[1] + "</span></a>"; };
       navEl.innerHTML = '<div class="nav-inner"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a>' +
         '<div class="side-grp">Menu</div><nav class="nav-links" aria-label="Primary">' + main.map(function (n) { return lk(n, on === n[0]); }).join("") + "</nav>" +
-        '<div class="side-grp">Account</div><nav class="nav-links nav-acct" aria-label="Account">' + acct.map(function (n) { return lk(n, cur === n[0]); }).join("") + "</nav>" +
+        acctNavHtml(cur, ico, lk) +
         '<div class="nav-end"><a class="side-user" href="#account">' + meAv("av") + '<span class="side-user-t"><b>' + esc(ME.first) + '</b><small>' + esc(ME.biz || "Member") + '</small></span></a>' + (unread ? '<a class="side-alert" href="#notifications">' + unread + ' new alert' + (unread === 1 ? "" : "s") + '</a>' : "") + '<button type="button" class="side-out" data-act="signout">Sign out</button></div></div>';
       /* phone app shell (matches the mobile app): top bar + bottom tab bar, shown under 992px by CSS */
       var tt = (NAVS.filter(function (n) { return n[0] === on; })[0] || acct.filter(function (n) { return n[0] === cur; })[0] || ["", "Home"])[1];
