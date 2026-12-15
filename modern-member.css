@@ -188,3 +188,19 @@ main#view .notif .btn { min-height: 36px; padding: 6px 16px; }
   body.has-side main#view .split > aside.side.acct-nav { position: sticky; top: 16px; }
   body.has-side main#view .split > :not(aside) { min-width: 0; max-width: 960px; }
 }
+
+/* ---- colourful gradient stat tiles ---- */
+main#view .dash-tile { position: relative; overflow: hidden; border: 0; border-radius: 12px; padding: 18px 18px 16px; min-height: 104px; justify-content: flex-end; color: #fff; background: linear-gradient(135deg, #2563EB 0%, #1A66C4 45%, #06B6D4 100%); box-shadow: 0 6px 16px -6px rgba(37,99,235,.55); transition: transform 150ms ease-out, box-shadow 150ms ease-out; }
+main#view .dash-tile::before { content: ""; position: absolute; right: -28px; top: -34px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.16); }
+main#view .dash-tile::after { content: ""; position: absolute; right: 30px; bottom: -44px; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,.09); }
+main#view .dash-tile > * { position: relative; z-index: 1; }
+main#view .dash-tile b { font-size: 34px; line-height: 1.05; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.18); }
+main#view .dash-tile span { color: rgba(255,255,255,.95); font-size: 14px; font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,.2); }
+main#view .dash-tile .tile-go { color: #fff; opacity: .92; font-size: 12px; margin-top: 8px; }
+main#view .dash-tile:nth-child(2n) { background: linear-gradient(135deg, #7C3AED 0%, #A855F7 50%, #EC4899 100%); box-shadow: 0 6px 16px -6px rgba(124,58,237,.55); }
+main#view .dash-tile:nth-child(3n) { background: linear-gradient(135deg, #D97706 0%, #EA580C 55%, #DC2626 100%); box-shadow: 0 6px 16px -6px rgba(249,115,22,.55); }
+main#view .dash-card:nth-of-type(n+2) .dash-tile:nth-child(odd) { background: linear-gradient(135deg, #047857 0%, #059669 50%, #65A30D 100%); box-shadow: 0 6px 16px -6px rgba(16,185,129,.55); }
+main#view .dash-card:nth-of-type(n+2) .dash-tile:nth-child(even) { background: linear-gradient(135deg, #DB2777 0%, #F43F5E 55%, #FB923C 100%); box-shadow: 0 6px 16px -6px rgba(244,63,94,.5); }
+main#view a.dash-tile.link:hover { transform: translateY(-3px); box-shadow: 0 12px 22px -8px rgba(15,23,42,.45); border: 0; }
+main#view a.dash-tile.link:hover .tile-go { text-decoration: underline; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { main#view .dash-tile { transition: none; } main#view a.dash-tile.link:hover { transform: none; } }
