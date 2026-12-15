@@ -262,3 +262,39 @@ input, select, textarea, .field input { border-radius: 6px; }
 .card.tr .nm { font-size: 17px; font-weight: 700; }
 .card.tr > .meta { margin: 12px 0 10px; }
 .profile .card .av-lg { width: 72px; height: 72px; flex: none; }
+
+/* ---- Find a Buddie: Cards / Swipe toggle and swipe deck ---- */
+.vt { display: inline-flex; border: 1px solid #CBD5E1; border-radius: 6px; overflow: hidden; background: #fff; }
+.vt button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; background: transparent; color: #334155; font-size: 14px; font-weight: 500; cursor: pointer; min-height: 38px; }
+.vt button + button { border-left: 1px solid #CBD5E1; }
+.vt button.on { background: #1A66C4; color: #fff; }
+.vt .btn-ico { margin-right: 0; width: 15px; height: 15px; }
+.sw-wrap { display: flex; flex-direction: column; align-items: center; padding: 8px 0 24px; }
+.sw-count { font-size: 13px; color: #64748B; margin-bottom: 12px; text-align: center; }
+.sw-stack { position: relative; width: min(100%, 420px); height: 560px; touch-action: pan-y; }
+.sw-card { position: absolute; inset: 0; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; box-shadow: 0 10px 30px -10px rgba(15,23,42,.35); overflow: hidden; display: flex; flex-direction: column; user-select: none; }
+.sw-card.top { cursor: grab; z-index: 2; } .sw-card.top:active { cursor: grabbing; }
+.sw-card.back { transform: scale(.95) translateY(14px); opacity: .85; z-index: 1; box-shadow: none; }
+.sw-photo { position: relative; flex: 1 1 auto; min-height: 0; background: linear-gradient(135deg, #DBEAFE, #E9D5FF); display: grid; place-items: center; overflow: hidden; }
+.sw-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; pointer-events: none; }
+.sw-ini { font-size: 72px; font-weight: 700; color: #1E3A8A; }
+.sw-stamp { position: absolute; top: 22px; padding: 4px 12px; border: 3px solid; border-radius: 6px; font-size: 22px; font-weight: 700; letter-spacing: .06em; opacity: 0; background: rgba(255,255,255,.85); }
+.sw-yes { left: 20px; color: #15803D; border-color: #15803D; transform: rotate(-12deg); }
+.sw-no { right: 20px; color: #DC2626; border-color: #DC2626; transform: rotate(12deg); }
+.sw-body { padding: 14px 18px 18px; background: #fff; }
+.sw-name { font-size: 24px; font-weight: 700; color: #0F172A; line-height: 1.2; margin-bottom: 4px; }
+.sw-body .meta { margin: 6px 0 10px; font-size: 14px; color: #475569; }
+.sw-bio { margin: 10px 0 0; font-size: 14px; color: #475569; line-height: 1.45; }
+.sw-btns { display: flex; gap: 12px; margin-top: 22px; justify-content: center; flex-wrap: wrap; }
+.sw-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 84px; height: 72px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; color: #334155; font-size: 12px; font-weight: 500; text-decoration: none; cursor: pointer; transition: transform 120ms ease-out, box-shadow 120ms; }
+.sw-b:hover { transform: translateY(-2px); box-shadow: 0 6px 14px -6px rgba(15,23,42,.4); }
+.sw-ico { width: 24px; height: 24px; margin: 0; } .sw-ico.x { transform: rotate(45deg); }
+.sw-b.no { color: #DC2626; border-color: #FECACA; } .sw-b.no:hover { background: #FEF2F2; }
+.sw-b.rv { color: #D97706; border-color: #FDE68A; } .sw-b.rv:hover { background: #FFFBEB; }
+.sw-b.pf { color: #1A66C4; border-color: #BFD5F2; } .sw-b.pf:hover { background: #EEF4FC; }
+.sw-b.yes { color: #fff; background: linear-gradient(135deg, #047857, #10B981); border-color: transparent; } .sw-b.yes:hover { background: linear-gradient(135deg, #065F46, #059669); }
+.sw-undo { margin-top: 14px; background: none; border: 0; color: #1A66C4; font-size: 14px; cursor: pointer; text-decoration: underline; } .sw-undo:disabled { color: #94A3B8; text-decoration: none; cursor: default; }
+.sw-empty { width: min(100%, 420px); text-align: center; padding: 32px 24px; }
+@media (max-width: 560px) { .sw-stack { height: 500px; } .sw-b { width: 72px; } .vt button { padding: 8px 10px; } }
+@media (prefers-reduced-motion: reduce) { .sw-b { transition: none; } .sw-b:hover { transform: none; } }
+@media (min-width: 992px) { .sw-stack { height: clamp(420px, calc(100vh - 370px), 560px); } }

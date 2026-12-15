@@ -452,7 +452,7 @@
       '<div class="field"><span>Regions</span><div class="chips">' + REGIONS.map(function (r) { return '<button type="button" class="chip' + (DIR.regions.indexOf(r) > -1 ? " on" : "") + '" aria-pressed="' + (DIR.regions.indexOf(r) > -1) + '" data-act="dir-region" data-v="' + esc(r) + '">' + esc(r) + "</button>"; }).join("") + "</div></div>" +
       '<button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset" style="width:100%">Reset filters</button>' +
       '<p class="note">2 free regions on your plan. <a href="#my-regions">Change my regions</a></p></aside>' +
-      '<div><div class="toolbar"><div id="dirCount"></div><label class="field" style="margin:0"><span>Sort</span><select id="dirSort"><option value="reviews"' + (DIR.sort === "reviews" ? " selected" : "") + '>Most Google Reviews</option><option value="name"' + (DIR.sort === "name" ? " selected" : "") + '>Name</option><option value="new"' + (DIR.sort === "new" ? " selected" : "") + ">Newest members</option></select></label></div>" +
+      '<div><div class="toolbar"><div id="dirCount"></div><div class="vt" role="group" aria-label="View"><button type="button" class="' + (dview() === "grid" ? "on" : "") + '" data-act="dir-view" data-v="grid" aria-pressed="' + (dview() === "grid") + '">' + bico("list") + 'Cards</button><button type="button" class="' + (dview() === "swipe" ? "on" : "") + '" data-act="dir-view" data-v="swipe" aria-pressed="' + (dview() === "swipe") + '">' + bico("heart") + 'Swipe</button></div><label class="field" style="margin:0"><span>Sort</span><select id="dirSort"><option value="reviews"' + (DIR.sort === "reviews" ? " selected" : "") + '>Most Google Reviews</option><option value="name"' + (DIR.sort === "name" ? " selected" : "") + '>Name</option><option value="new"' + (DIR.sort === "new" ? " selected" : "") + ">Newest members</option></select></label></div>" +
       '<div class="grid" id="dirGrid"></div></div></div>';
   }
   function dirResults() {
@@ -477,11 +477,55 @@
       while ((n = w.nextNode())) { if (n !== last) n.nodeValue = n.nodeValue.replace(/ ([^ ]{1,14}[.!?\u201d])(\s*)$/, "\u00a0$1$2"); }
     });
   }
+  function dview() { try { return localStorage.getItem("rb_dir_view") === "swipe" ? "swipe" : "grid"; } catch (e) { return "grid"; } }
+  var DECK = { idx: 0, sig: "", hist: [] };
+  function deckSig() { return JSON.stringify([DIR.q, DIR.trade, (DIR.regions || []).slice().sort(), DIR.sort]); }
+  function deckHtml(list) {
+    var sg = deckSig(); if (sg !== DECK.sig) { DECK.sig = sg; DECK.idx = 0; DECK.hist = []; }
+    var n = list.length, i = DECK.idx;
+    var undo = '<button type="button" class="sw-undo" data-act="swipe" data-v="undo"' + (DECK.hist.length ? "" : " disabled") + ">" + "Undo last</button>";
+    if (!n) return '<div class="sw-empty card"><h3>No members match</h3><p>Change the filters on the left, then swipe again.</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset">Reset filters</button></div></div>';
+    if (i >= n) return '<div class="sw-empty card"><h3>You have seen everyone</h3><p>That is all ' + n + " member" + (n === 1 ? "" : "s") + ' for these filters. Change the filters or start again.</p><div class="actions"><button type="button" class="btn btn-primary btn-sm" data-act="swipe" data-v="restart">Start again</button></div>' + undo + "</div>";
+    var card = function (m, top) {
+      var ph = m.img ? '<img src="' + m.img + '" alt="' + (top ? "Illustrated fictional avatar of " + esc(m.name) : "") + '" draggable="false">' : '<span class="sw-ini">' + esc(initials(m.name)) + "</span>";
+      return '<article class="sw-card' + (top ? " top" : " back") + '" data-id="' + m.id + '"' + (top ? "" : ' aria-hidden="true"') + '><div class="sw-photo">' + ph + '<span class="sw-stamp sw-no">PASS</span><span class="sw-stamp sw-yes">SAY HI</span></div><div class="sw-body"><div class="sw-name">' + esc(m.name) + "</div>" + gstars(m) + '<div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + pills(m.regions) + "</div>" + (m.bio ? '<p class="sw-bio">' + esc(short(m.bio)) + "</p>" : "") + "</div></article>";
+    };
+    var m = list[i], nx = list[i + 1];
+    return '<div class="sw-count">' + (i + 1) + " of " + n + ' · swipe right to say hi, left to pass</div><div class="sw-stack">' + (nx ? card(nx, false) : "") + card(m, true) + '</div>' +
+      '<div class="sw-btns"><button type="button" class="sw-b no" data-act="swipe" data-v="pass" aria-label="Pass">' + bico("plus", "sw-ico x") + '<span>Pass</span></button>' +
+      '<button type="button" class="sw-b rv" data-act="ask-review" data-v="' + m.id + '" aria-label="Request a Google Review">' + bico("star", "sw-ico") + '<span>Review</span></button>' +
+      '<a class="sw-b pf" href="#member/' + m.id + '" aria-label="View profile">' + bico("user", "sw-ico") + '<span>Profile</span></a>' +
+      '<button type="button" class="sw-b yes" data-act="swipe" data-v="hi" aria-label="Say hi">' + bico("msg", "sw-ico") + '<span>Say hi</span></button></div>' + undo;
+  }
+  function swipeAct(kind) {
+    var list = dirResults(), m = list[DECK.idx];
+    if (kind === "undo") { if (DECK.hist.length) { DECK.idx = DECK.hist.pop(); fillDirectory(); } return; }
+    if (kind === "restart") { DECK.idx = 0; DECK.hist = []; fillDirectory(); return; }
+    if (!m) return;
+    var card = document.querySelector(".sw-card.top"), dir = kind === "hi" ? 1 : -1;
+    var done = function () { DECK.hist.push(DECK.idx); DECK.idx++; if (kind === "hi") { go("messages/" + m.id); } else fillDirectory(); };
+    if (card && !matchMedia("(prefers-reduced-motion: reduce)").matches) { card.style.transition = "transform 260ms ease-out, opacity 260ms"; card.style.transform = "translateX(" + dir * 520 + "px) rotate(" + dir * 14 + "deg)"; card.style.opacity = "0"; setTimeout(done, 240); } else done();
+  }
+  function bindDeck() {
+    var c = document.querySelector(".sw-card.top"); if (!c) return;
+    var sx = 0, dx = 0, drag = false;
+    var yes = c.querySelector(".sw-yes"), no = c.querySelector(".sw-no");
+    c.addEventListener("pointerdown", function (e) { drag = true; sx = e.clientX; dx = 0; c.setPointerCapture(e.pointerId); c.style.transition = "none"; });
+    c.addEventListener("pointermove", function (e) { if (!drag) return; dx = e.clientX - sx; c.style.transform = "translateX(" + dx + "px) rotate(" + dx / 22 + "deg)"; yes.style.opacity = Math.max(0, Math.min(1, dx / 110)); no.style.opacity = Math.max(0, Math.min(1, -dx / 110)); });
+    var end = function () { if (!drag) return; drag = false; if (dx > 110) swipeAct("hi"); else if (dx < -110) swipeAct("pass"); else { c.style.transition = "transform 200ms ease-out"; c.style.transform = ""; yes.style.opacity = 0; no.style.opacity = 0; } };
+    c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!document.querySelector(".sw-card.top") || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ""))) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); swipeAct("hi"); } else if (e.key === "ArrowLeft") { e.preventDefault(); swipeAct("pass"); }
+  });
   function fillDirectory() {
     var g = document.getElementById("dirGrid"); if (!g) return;
     var list = dirResults();
     var where = DIR.regions.length ? DIR.regions.join(", ") : "all regions";
     document.getElementById("dirCount").innerHTML = '<p style="margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em">' + list.length + " member" + (list.length === 1 ? "" : "s") + " in " + esc(where) + "</p><p>" + (DIR.trade ? esc(DIR.trade) + " · " : "") + "Showing your selected areas. " + mock() + "</p>"; if (LIVE()) liveClean(document.getElementById("dirCount"));
+    if (dview() === "swipe") { g.className = "sw-wrap"; g.innerHTML = deckHtml(list); bindDeck(); decorate(g); return; }
+    g.className = "grid";
     g.innerHTML = list.length ? list.map(function (m) {
       return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + pills(m.regions) + '</div><div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Say hi</a></div></article>';
     }).join("") : '<div class="card" style="grid-column:1/-1"><h3>No members match</h3><p>Try another trade or add a region.</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset">Reset filters</button></div></div>';
@@ -1146,6 +1190,8 @@
       case "fb-signin": modal("Facebook sign-in isn’t live yet", "<p>This test site doesn’t connect to Facebook, so nothing is sent to Facebook or the live app. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function () { demoSignIn(); }); break;
       case "signout": if (LIVE()) RBL.logout(); S.signedIn = false; save(); toast(LIVE() ? "You are signed out." : "Signed out of the demo account."); go("home"); break;
       case "dir-region": var i = DIR.regions.indexOf(v); if (i > -1) DIR.regions.splice(i, 1); else DIR.regions.push(v); el.classList.toggle("on"); el.setAttribute("aria-pressed", String(i === -1)); fillDirectory(); break;
+      case "dir-view": try { localStorage.setItem("rb_dir_view", v); } catch (e) {} rerender(); break;
+      case "swipe": swipeAct(v); break;
       case "dir-reset": DIR = { q: "", trade: "", regions: S.myRegions.slice(), sort: "reviews" }; toast("Filters reset to your regions."); go("directory"); break;
       case "friend":
         S.friends[v] = S.friends[v] === "sent" ? undefined : "sent"; save();
