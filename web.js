@@ -639,14 +639,23 @@
   }
   function pageMember(id) {
     var m = byId(id); if (!m) return pageNotFound();
+    var e = m.extras || {}, cv = m.cover, rq = openReqFor(m.id);
     var fr = S.friends[m.id];
-    var frBtn = fr === "friends" ? '<span class="status ok">Facebook friends</span>' : fr === "sent" ? '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">Request sent · Undo</button>' : '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">Add friend</button>';
-    var cv = m.cover || m.img, photo = cv ? '<img class="profile-photo" src="' + esc(cv) + '" alt="' + (m.cover ? "Cover photo of " : "Illustrated fictional avatar of ") + esc(m.name) + '">' : "";
-    return crumb([["Home", "home"], ["Find a Buddie", "directory"], [m.name]]) +
-      '<div class="profile"><aside class="card sticky">' + photo + '<div class="who" style="gap:14px">' + av(m, "av av-lg") + '<div class="who-t"><div style="font-size:22px;font-weight:700;line-height:1.2">' + esc(m.name) + '</div>' + gstars(m) + '</div></div><div class="meta" style="font-weight:500;color:var(--muted);margin-top:12px">' + esc(m.trade) + " · " + esc(m.biz) + '</div>' + fbLine(m) + '<div style="margin-top:12px">' + locPill(m) + pills(m.regions) + '<span class="pill">Available now</span></div><p style="margin:10px 0 0;font-weight:600">' + esc(m.bio) + " Fictional demo profile.</p>" +
-      '<div class="actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a>' + frBtn + '<button type="button" class="btn btn-ghost" data-act="ask-review" data-v="' + m.id + '">Request a Google Review</button><button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button></div></aside>' +
-      '<div><div class="card"><h2 style="margin:0 0 6px;font-size:22px">Google Reviews ' + mock() + '</h2><p class="muted" style="margin:0 0 6px">Reviews members have left for ' + esc(first(m)) + " on Google. Ideas only — you write the real words.</p>" + memberReviews(m) + "</div>" + extrasView(m.extras, false) +
-      (PHASE2 ? '<div class="card" style="margin-top:16px"><h2 style="margin:0 0 6px;font-size:22px">Badges and vouches</h2><p>3 vouches from members in ' + (m.id === "amelia" || m.id === "mei" ? "her" : "their") + ' areas. <a href="#badges">How badges work</a></p></div>' : "") + "</div></div>";
+    var sec = function (label, inner) { return '<section class="me-card"><h3 class="me-lbl">' + label + "</h3>" + inner + "</section>"; };
+    var blocks = "";
+    if (m.bio || e.about) blocks += sec("About my business", (m.bio ? '<p class="me-body">' + esc(m.bio) + "</p>" : "") + (e.about ? '<p class="me-body">' + esc(e.about) + "</p>" : "") + (e.years ? '<p class="me-k">Years in business</p><p class="me-strong">' + esc(e.years) + " years</p>" : "") + ((m.regions || []).length ? '<p class="me-k">Service areas</p><div class="me-pills">' + pills(m.regions) + "</div>" : ""));
+    if ((e.expertise || []).length || e.licences) blocks += sec("Expertise", ((e.expertise || []).length ? '<div class="me-pills me-blue">' + pills(e.expertise) + "</div>" : "") + (e.licences ? '<p class="me-k">Licences</p><p class="me-body">' + esc(e.licences) + "</p>" : ""));
+    if ((e.partners || []).length || e.partnerNote) blocks += sec("My ideal referral partner", ((e.partners || []).length ? '<div class="me-pills me-blue">' + pills(e.partners) + "</div>" : "") + (e.partnerNote ? '<p class="me-body">' + esc(e.partnerNote) + "</p>" : ""));
+    blocks += sec("Google Reviews " + mock(), '<p class="me-note" style="margin:0 0 6px">Reviews members have left for ' + esc(first(m)) + " on Google. Ideas only \u2014 you write the real words.</p>" + memberReviews(m));
+    var ln = LINKS.filter(function (l) { return e.links && e.links[l[0]]; });
+    if (ln.length) blocks += sec("Links", '<p class="px-links">' + ln.map(function (l) { return '<a href="' + esc(e.links[l[0]]) + '" target="_blank" rel="noopener nofollow">' + l[1].replace(" / review link", "") + "</a>"; }).join(" \u00b7 ") + "</p>");
+    var status = rq ? '<div class="rv-msg mem-status"><div class="rv-line"><b>' + esc(first(m)) + ' left you a Google review.</b></div><button type="button" class="rv-back" data-act="leave-review" data-v="' + rq.id + '">Review back</button></div>' : "";
+    var frBtn = !PHASE2 ? "" : fr === "friends" ? '<span class="status ok">Facebook friends</span>' : '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">' + (fr === "sent" ? "Request sent \u00b7 Undo" : "Add friend") + "</button>";
+    return '<div class="me-page mem-page"><div class="me-cover"' + (cv ? ' style="background-image:url(' + esc(cv) + ')"' : "") + '><a class="me-edit" href="#directory">&lsaquo; Members</a></div>' +
+      '<div class="me-head">' + av(m, "av me-av") + '<h1 class="me-name">' + esc(m.name) + '</h1><p class="me-biz">' + esc(m.biz) + '</p>' +
+      '<div class="me-pills me-center"><span class="pill pill-trade">' + esc(m.trade) + "</span>" + locPill(m) + pills(m.regions || []) + '<span class="pill pill-ok">Available now</span></div>' + gstars(m) +
+      '<div class="me-actions mem-actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a><button type="button" class="btn btn-ghost" data-act="ask-review" data-v="' + m.id + '">Request a Google Review</button>' + frBtn + (PHASE2 ? '<button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button>' : "") + "</div></div>" +
+      (status ? '<div class="me-card">' + status + "</div>" : "") + blocks + "</div>";
   }
 
   var REVTAB = "received";
@@ -779,7 +788,7 @@
       '<div class="me-head">' + meAv("av me-av") + '<h1 class="me-name">' + esc(ME.name) + ' <span class="me-you">YOU</span></h1><p class="me-biz">' + esc(ME.biz) + '</p>' +
       '<div class="me-pills me-center">' + '<span class="pill pill-trade">' + esc(S.profile.trade) + "</span>" + myLocPill() + pills(S.myRegions || []) + "</div>" +
       '<a class="me-gr" href="#reviews">' + gG + " <b>" + (n ? "5.0 \u00b7 " : "") + n + " Google review" + (n === 1 ? "" : "s") + "</b></a>" +
-      '<div class="me-actions"><button type="button" class="btn btn-ghost btn-sm" data-act="preview-profile">Preview public profile</button></div></div>' + prog + blocks + "</div>";
+      '<div class="me-actions"><button type="button" class="btn btn-ghost btn-sm" data-act="preview-profile">Preview public profile</button></div></div>' + prog + blocks + '<section class="me-card me-more"><h3 class="me-lbl">More</h3>' + [["settings", "Settings"], ["subscription", "Plan and billing"], ["notifications", "Notifications"], ["review-ideas", "Review ideas"], ["ai-assistant", "AI assistant"], ["invite", "Invite members"], ["how-it-works", "How it works"], ["tutorials", "Tutorials"], ["faqs", "FAQs"], ["support", "Support"]].filter(function (l) { return PHASE2 || !isPhase2Route(l[0]); }).map(function (l) { return '<a class="me-link" href="#' + l[0] + '">' + l[1] + "<i>&rsaquo;</i></a>"; }).join("") + '<button type="button" class="me-link me-out" data-act="signout">Sign out</button></section>' + "</div>";
   }
   function toggleRow(k, t, d) { var on = !!S.settings[k]; return '<div class="row"><div><strong>' + t + '</strong><p class="muted">' + d + '</p></div><button type="button" class="toggle' + (on ? " on" : "") + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(t) + '" data-act="toggle" data-v="' + k + '"><i></i></button></div>'; }
   var EXPERT = { "Pest Control": ["Termite inspections", "General pests", "Rodent control", "Commercial", "Residential", "Emergency call-outs", "Pre-purchase inspections"], "Plumber": ["Blocked drains", "Hot water systems", "Bathroom renovations", "Gas fitting", "Emergency call-outs", "Commercial", "Residential"], "Electrician": ["Switchboards", "Lighting", "Safety inspections", "Solar", "Emergency call-outs", "Commercial", "Residential"] };

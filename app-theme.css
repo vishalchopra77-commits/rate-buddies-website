@@ -267,3 +267,20 @@ main#view .card:has(> .nrow) { background: transparent; border: 0; box-shadow: n
 .me-prog .px-bar { display: block; margin-top: 8px; }
 @media (max-width: 991px) { body.has-side main#view .me-page { margin: 0 -16px; } .me-card, .me-prog { margin-left: 12px; margin-right: 12px; } }
 @media (max-width: 991px) { body.has-side main#view .me-page { margin: 0; max-width: 100%; overflow: hidden; } .me-cover { border-radius: 18px; } .me-edit { right: 12px; } }
+.mem-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.mem-page .pill-ok { background: #E7F8F1; color: #066B4C; }
+.mem-page .me-head .gstars, .mem-page .me-head .stars { display: inline-block; margin-top: 10px; }
+.mem-status { background: #FFF6E0; }
+@media (max-width: 991px) { .mem-actions .btn { flex: 1 1 100%; } }
+
+/* Account pages: no big "Your account" banner or breadcrumb (the left menu already shows where you are) */
+body.has-side main#view:has(.split) .ph, body.has-side main#view:has(.split) .crumb { display: none; }
+body.has-side main#view .split .toolbar h1 { font-size: 28px; font-weight: 800; letter-spacing: -.035em; color: #101A33; margin: 0 0 4px; }
+body.has-side main#view .split .toolbar p { color: #5A6780; font-weight: 500; margin: 0; }
+body.has-side main#view .split { padding-top: 8px; }
+.me-more { display: none; }
+.me-link { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; border: 0; border-bottom: 1px solid #F3F5FA; padding: 13px 2px; font: 700 16px "Plus Jakarta Sans", sans-serif; color: #101A33; text-decoration: none; text-align: left; cursor: pointer; }
+.me-link i { font-style: normal; color: #8590A3; font-size: 20px; }
+.me-out { color: #D64545; border-bottom: 0; }
+@media (max-width: 991px) { .me-more { display: block; } body.has-side main#view .split > .acct-nav { display: none !important; } }
+.mem-page .me-head > .gs, .mem-page .me-head > div:not(.me-pills):not(.me-actions) { text-align: center; margin-top: 10px; }
