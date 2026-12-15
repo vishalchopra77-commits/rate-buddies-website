@@ -174,3 +174,19 @@ main#view .chip, .pill { border-radius: 99px; }
   body.has-side main#view .vt { flex-wrap: wrap; }
 }
 @media (max-width: 991px) { body.has-side main#view .split { align-items: stretch !important; } body.has-side main#view .split > div { width: 100% !important; max-width: 100% !important; box-sizing: border-box; } }
+
+/* ===== Reviews: the app's "They left you a Google review" cards ===== */
+.rv-lbl { font: 800 11px "Plus Jakarta Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8590A3; margin: 4px 2px 10px; }
+.rv-card { background: #fff; border: 1px solid #EEF2F8; border-radius: 18px; padding: 12px; margin: 0 0 12px; box-shadow: 0 1px 2px rgba(16,32,51,.05), 0 10px 28px rgba(16,32,51,.05); }
+.rv-msg { background: #FFF6E0; border: 1px solid #F3DFA6; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.rv-line { display: flex; align-items: center; gap: 8px; color: #101A33; font-size: 15px; }
+.rv-tick { color: #101A33; font-weight: 800; }
+.rv-done { color: #0F9F6E; font-weight: 800; font-size: 14px; }
+.rv-back { display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer; background: linear-gradient(180deg, #2E86F0, #1658C7); color: #fff; font: 800 14px "Plus Jakarta Sans", sans-serif; padding: 10px 16px; border-radius: 99px; }
+.rv-back svg { background: #fff; border-radius: 50%; padding: 2px; width: 22px; height: 22px; }
+.rv-who { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-top: 12px; color: #101A33; }
+.rv-who .av { width: 52px; height: 52px; flex: none; font-size: 17px; }
+.rv-who strong { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+.rv-who small { color: #5A6780; font-size: 13px; font-weight: 600; }
+main#view .card:has(> .rv-lbl) { background: transparent; border: 0; box-shadow: none; padding: 0; }
+@media (min-width: 992px) { .rv-card { max-width: 640px; } }
