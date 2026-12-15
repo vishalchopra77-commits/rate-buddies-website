@@ -81,3 +81,96 @@ main#view .dash-actions .dash-action:nth-child(5) .act-ico { background: linear-
 /* notifications unread tint, daily limit banner in app red */
 .notif.unread, .notif-row.unread, main#view .nrow.unread { background: #F3FBEE; }
 .ov-lock { background: #FDECEC; border-color: #F0B4B4; }
+
+/* ===== App look: round avatars, app corner radii ===== */
+.av, .av-lg, .av img, .card.tr .av, .profile .card .av, .card.tr .av img, .profile .card .av img, .sw-photo, .sw-photo img, .bd { border-radius: 50% !important; }
+.av, .av-lg { background: linear-gradient(135deg, #2E5BD6, #1E38B0) !important; color: #fff; box-shadow: none; border: 0; }
+.nav:not(.nav-home) .av { box-shadow: 0 0 0 2px rgba(255,255,255,.35); }
+.dash-hello .av { box-shadow: none !important; }
+main#view .card, main#view .dash-card, main#view .dash-feedbox, main#view .dash-action, .req-card, .rec-card { border-radius: 18px; }
+main#view .dash-tile { border-radius: 16px; }
+.btn { border-radius: 14px; }
+.btn-sm, .dash-cta { border-radius: 99px; }
+.dash-cta { border-radius: 16px; }
+main#view .chip, .pill { border-radius: 99px; }
+.pill-loc { border-radius: 99px; }
+.dash-goal { display: none !important; } /* the app's Home has no goal card */
+.dash-hello { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0; }
+
+/* ===== Phone app shell (under 992px): top bar + bottom tabs like the mobile app ===== */
+.app-top, #apptabs { display: none; }
+@media (max-width: 991px) {
+  body.has-side .nav:not(.nav-home) { background: rgba(243,245,250,.96) !important; backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 40; border-bottom: 0; padding: 0; }
+  body.has-side .nav:not(.nav-home) .nav-inner { display: none; }
+  body.has-side .app-top { display: flex; align-items: center; gap: 6px; height: 56px; padding: 0 12px; }
+  body.has-side .app-logo img { width: 34px; height: 34px; border-radius: 10px; display: block; }
+  body.has-side .app-title { flex: 1; text-align: center; font-size: 19px; font-weight: 800; letter-spacing: -.03em; color: #101A33; }
+  body.has-side .app-ic { position: relative; width: 40px; height: 40px; display: grid; place-items: center; color: #101A33; text-decoration: none; }
+  body.has-side .app-ic .nav-ico { width: 24px; height: 24px; }
+  body.has-side .app-ic .ab { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: #D64545; color: #fff; font: 800 11px/18px "Plus Jakarta Sans", sans-serif; font-style: normal; text-align: center; }
+  body.has-side #apptabs { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(255,255,255,.94); backdrop-filter: blur(14px); border-top: 1px solid #E2E8F0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around; }
+  body.has-side #apptabs a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 16px; color: #8590A3; font: 700 11px "Plus Jakarta Sans", sans-serif; text-decoration: none; }
+  body.has-side #apptabs a .nav-ico { width: 26px; height: 26px; }
+  body.has-side #apptabs a.on { color: #0A1328; background: #E8F1FD; }
+  body.has-side #apptabs a.on .nav-ico { color: #1658C7; }
+  body.has-side main#view { padding-bottom: 92px; }
+  body.has-side .foot, body.has-side footer { padding-bottom: 92px; }
+  .dash-hello .av-lg { width: 56px; height: 56px; font-size: 20px; }
+}
+@media (max-width: 991px) {
+  body.has-side .app-ic .nav-ico, body.has-side #apptabs .nav-ico { display: block !important; }
+  main#view .dash-tile .tile-go { display: none; }
+}
+.dash-grid .dash-card:first-child .tile-ico { background: rgba(255,255,255,.55) !important; }
+
+/* ===== Phone: drop page heroes and breadcrumbs (the app has a top bar instead) ===== */
+@media (max-width: 991px) {
+  body.has-side main#view .ph, body.has-side main#view .crumb { display: none; }
+  body.has-side main#view .view-wrap, body.has-side main#view .dash { padding-top: 8px; }
+  /* Chats like the app: list screen, then full-screen thread */
+  .chat.is-list .chat-panel { display: none; }
+  .chat.is-open .threads { display: none; }
+  .chat { display: block; }
+  .chat .threads { display: block; overflow: visible; border: 0; background: transparent; padding: 0; }
+  .th-lbl { font: 800 11px "Plus Jakarta Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8590A3; margin: 14px 4px 6px; }
+  .chat .thread { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #EEF2F8; border-radius: 18px; padding: 12px; margin: 0 0 8px; box-shadow: 0 1px 2px rgba(16,32,51,.05); position: relative; min-width: 0; width: auto; }
+  .chat .thread .av { width: 52px; height: 52px; flex: none; font-size: 17px; }
+  .chat .thread .online { position: absolute; left: 50px; top: 46px; width: 12px; height: 12px; border-radius: 50%; background: #0F9F6E; border: 2px solid #fff; }
+  .chat .thread .th-mid { flex: 1; min-width: 0; }
+  .chat .thread .nm { font-weight: 800; color: #5A6780; font-size: 16px; letter-spacing: -.02em; }
+  .chat .thread .pv { color: #8590A3; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat .thread .th-end { display: flex; align-items: center; gap: 6px; color: #8590A3; font-size: 12px; font-weight: 700; flex: none; }
+  .chat .thread .ub2 { min-width: 22px; height: 22px; border-radius: 99px; background: #1A5FD4; color: #fff; font: 800 12px/22px "Plus Jakarta Sans", sans-serif; text-align: center; font-style: normal; }
+  .chat-back { display: inline-block; margin: 0 0 8px; font-weight: 800; color: #0D3F9C; text-decoration: none; font-size: 15px; }
+}
+@media (min-width: 992px) { .chat-back { display: none; } .th-lbl { display: none; } .chat .thread .th-end { display: none; } .chat .thread .th-mid { min-width: 0; } }
+@media (max-width: 991px) { body.has-side footer, body.has-side .foot, body.has-side #foot { display: none !important; } }
+
+/* Phone: profile first, account menu below as a light list (like the app's More list) */
+@media (max-width: 991px) {
+  body.has-side .split { display: flex; flex-direction: column; }
+  body.has-side .split > .acct-nav { order: 2; background: #fff !important; color: #101A33; border: 1px solid #EEF2F8; border-radius: 18px; box-shadow: 0 1px 2px rgba(16,32,51,.05); margin-top: 16px; padding: 8px 8px 12px; display: block; }
+  body.has-side .acct-nav h2 { display: none; }
+  body.has-side .acct-nav .grp { color: #8590A3; font: 800 11px "Plus Jakarta Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; margin: 12px 8px 4px; }
+  body.has-side .acct-nav a { display: block; color: #101A33; font-weight: 700; padding: 12px 10px; border-radius: 12px; border-bottom: 1px solid #F3F5FA; }
+  body.has-side .acct-nav a.on { background: #E8F1FD; color: #0D3F9C; }
+}
+@media (max-width: 991px) {
+  body.has-side main#view .split { display: flex !important; flex-direction: column !important; }
+  body.has-side main#view .split > .acct-nav { order: 2 !important; }
+  body.has-side main#view .split > div { order: 1; min-width: 0; }
+  body.has-side main#view .acct-nav a { color: #101A33 !important; background: transparent; font-size: 15px; }
+  body.has-side main#view .acct-nav a.on { background: #E8F1FD !important; color: #0D3F9C !important; }
+}
+@media (max-width: 991px) {
+  body.has-side main#view .profile > .card:first-child, body.has-side main#view .card.tr { text-align: center; }
+  body.has-side main#view .profile > .card:first-child .av, body.has-side main#view .profile-photo { margin-left: auto; margin-right: auto; }
+  body.has-side main#view .profile > .card:first-child .pills, body.has-side main#view .profile > .card:first-child .actions { justify-content: center; }
+}
+@media (max-width: 991px) {
+  body.has-side main#view .toolbar { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+  body.has-side main#view .toolbar > * { min-width: 0; max-width: 100%; }
+  body.has-side main#view .toolbar > div:first-child { flex: 1 1 100%; }
+  body.has-side main#view .vt { flex-wrap: wrap; }
+}
+@media (max-width: 991px) { body.has-side main#view .split { align-items: stretch !important; } body.has-side main#view .split > div { width: 100% !important; max-width: 100% !important; box-sizing: border-box; } }
