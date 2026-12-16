@@ -377,3 +377,22 @@ body.has-side main#view .card.tr { text-align: left; padding: 14px; }
   .auth-word i { font-style: normal; color: #1A5FD4; }
 }
 .rv-msg .rv-locked, .rv-msg .rv-lim { width: 100%; box-sizing: border-box; align-self: stretch; }
+
+/* Find a Buddie: tidy filter bar (desktop) */
+body.has-side main#view .split > aside.side[aria-label="Filters"] { position: static !important; margin: 0 0 20px !important; padding: 18px 20px; display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr); gap: 14px 18px; align-items: end; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 1px 2px rgba(16,32,51,.05); }
+body.has-side main#view .split > aside.side[aria-label="Filters"] > h2 { grid-column: 1 / -1; margin: 0; font-size: 16px; font-weight: 800; color: #101A33; }
+body.has-side main#view .split > aside.side[aria-label="Filters"] > .seg { grid-column: 1; margin: 0; align-self: end; }
+body.has-side main#view .split > aside.side[aria-label="Filters"] > .field.auth-ac { grid-column: 2; margin: 0; }
+body.has-side main#view .split > aside.side[aria-label="Filters"] > label.field { grid-column: 3; margin: 0; }
+body.has-side main#view .split > aside.side[aria-label="Filters"] > div.field:not(.auth-ac) { grid-column: 1 / -1; margin: 0; }
+body.has-side main#view .split > aside.side[aria-label="Filters"] > .btn { grid-column: 1; width: auto !important; justify-self: start; padding: 0 18px; }
+body.has-side main#view .split > aside.side[aria-label="Filters"] > .note { grid-column: 2 / -1; margin: 0; align-self: center; font-size: 13px; }
+body.has-side main#view .split:has(> aside.side[aria-label="Filters"]) { display: block !important; }
+body.has-side main#view .split:has(> aside.side[aria-label="Filters"]) > :not(aside) { max-width: none; }
+body.has-side main#view #dirChips { margin-top: 4px; }
+body.has-side main#view .dir-status { padding-top: 0; }
+@media (max-width: 991px) {
+  body.has-side main#view .split > aside.side[aria-label="Filters"] { display: block; padding: 16px; }
+  body.has-side main#view .split > aside.side[aria-label="Filters"] > * { margin-bottom: 12px; }
+  body.has-side main#view .split > aside.side[aria-label="Filters"] > .btn { width: 100% !important; }
+}
