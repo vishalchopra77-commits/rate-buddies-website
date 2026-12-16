@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Two tradies in work uniforms, Gary in a yellow hard hat and Tom in a cap, each saying hey and leaving the other a five-star Google Review on their phones">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -70 1280 790" role="img" aria-label="Two tradies in work uniforms, Gary in a yellow hard hat and Tom in a cap, each saying hey and leaving the other a five-star Google Review on their phones">
 <defs>
 <style>.bub{animation:rbBob 3.4s ease-in-out infinite;transform-box:fill-box}.br{animation-delay:1.7s}@keyframes rbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.bub{animation:none}}</style>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4EEFD"/><stop offset="1" stop-color="#C9DDF8"/></linearGradient>
 <filter id="sh" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0A1328" flood-opacity=".18"/></filter>
 </defs>
-<rect width="1280" height="720" fill="url(#bg)"/>
+<rect y="-70" width="1280" height="790" fill="url(#bg)"/>
 <circle cx="170" cy="120" r="210" fill="#fff" opacity=".35"/><circle cx="1130" cy="640" r="260" fill="#fff" opacity=".3"/>
 <circle cx="640" cy="360" r="190" fill="#fff" opacity=".4"/>
 <path d="M0 650 H1280 V720 H0Z" fill="#0D2A66" opacity=".12"/>
