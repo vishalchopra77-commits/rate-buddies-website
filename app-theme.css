@@ -406,3 +406,9 @@ body.has-side main#view .dir-status { padding-top: 0; }
 @media (max-width: 820px) { .auth-side .auth-art { aspect-ratio: 16/9; } .auth-side h2, .auth-side ul, .auth-side p { margin-left: 20px !important; margin-right: 20px !important; } }
 .auth-side .auth-art { width: calc(100% - 56px); margin: 32px 28px 0; border-radius: 18px; }
 @media (max-width: 820px) { .auth-side .auth-art { width: calc(100% - 40px); margin: 22px 20px 0; } }
+/* Auth side: graphic touches the panel edges; more air around the benefits */
+.auth-side .auth-art, .auth-side .auth-art { width: 100% !important; margin: 0 !important; border-radius: 0 !important; }
+.auth-side { gap: 22px; }
+.auth-side h2 { margin: 18px 32px 0 !important; }
+.auth-side ul { gap: 20px !important; margin: 4px 32px 0 !important; }
+@media (max-width: 820px) { .auth-side .auth-art { margin: 0 !important; } .auth-side ul { gap: 16px !important; } }
