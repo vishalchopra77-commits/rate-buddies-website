@@ -476,7 +476,7 @@
 
       '<section class="sec" id="video"><div class="w explain"><div><p class="kicker">See it in action</p><h2>Google Review swaps, explained in 60 seconds</h2>' +
       '<ul class="checks"><li><i>' + chk + "</i>What a swap looks like</li><li><i>" + chk + "</i>How buddies are matched by area</li><li><i>" + chk + "</i>Keeping every review genuine</li></ul><p class=\"soon\">Explainer video coming soon</p></div>" +
-      '<div class="vid" role="img" aria-label="Placeholder for a future explainer video about Google Review swaps. No video yet."><img src="img/graphic-review-swap.svg?v=4" alt="">' +
+      '<div class="vid" role="img" aria-label="Placeholder for a future explainer video about Google Review swaps. No video yet."><img src="img/graphic-review-swap.svg?v=5" alt="">' +
       '<button type="button" class="play" aria-label="Play explainer video (coming soon)" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>' +
       '<div class="cap">Watch how Google Review swaps work<span>Placeholder — explainer video coming soon</span></div></div></div></section>' +
 
@@ -1098,7 +1098,7 @@
   function authShell(title, sub, body, side) {
     return '<div class="auth">' + side + '<div class="auth-card"><div class="auth-hd"><a class="auth-back" href="#home" aria-label="Back">&lsaquo;</a><span>' + (/Welcome/.test(title || "") ? "Sign in" : "Create account") + '</span></div><div class="auth-word"><img src="logo-192.png" alt=""><b>RATE <i>BUDDIES</i></b></div>' + (title ? "<h1>" + title + "</h1>" : "") + (sub ? '<p class="au-sub">' + sub + "</p>" : "") + body + '<p class="auth-note">' + (LIVE() ? "Your details are saved securely in the Rate Buddies member database." : "Test site: nothing you type here is sent anywhere.") + '</p></div></div>';
   }
-  function authSide(title) { return '<aside class="auth-side"><img class="auth-art" src="img/graphic-review-swap.svg?v=4" alt="Two Perth tradies swapping five-star Google Reviews"><h2>' + title + '</h2><ul><li>Find local buddies</li><li>Refer business to each other</li><li>Swap Google Reviews</li><li>Boost your reputation</li></ul><p>7 days free · Built for Perth tradies</p></aside>'; }
+  function authSide(title) { return '<aside class="auth-side"><img class="auth-art" src="img/graphic-review-swap.svg?v=5" alt="Two Perth tradies swapping five-star Google Reviews"><h2>' + title + '</h2><ul><li>Find local buddies</li><li>Refer business to each other</li><li>Swap Google Reviews</li><li>Boost your reputation</li></ul><p>7 days free · Built for Perth tradies</p></aside>'; }
   function pageSignin(mode) {
     if (S.signedIn) return '<div class="auth"><div class="auth-card"><h1>You’re signed in as ' + esc(ME.first) + '</h1><div class="auth-actions"><a class="btn btn-primary" href="#account">Go to my account</a><button type="button" class="btn btn-ghost" data-act="signout">Sign out</button></div></div></div>';
     if (mode !== "join") {
