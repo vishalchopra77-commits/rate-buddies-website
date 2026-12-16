@@ -396,3 +396,11 @@ body.has-side main#view .dir-status { padding-top: 0; }
   body.has-side main#view .split > aside.side[aria-label="Filters"] > * { margin-bottom: 12px; }
   body.has-side main#view .split > aside.side[aria-label="Filters"] > .btn { width: 100% !important; }
 }
+
+/* Auth side panel: graphic on top, headline + benefits below */
+.auth-side { padding: 0 0 28px !important; gap: 14px; overflow: hidden; justify-content: flex-start; }
+.auth-side .auth-art { display: block; width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover; }
+.auth-side h2 { margin: 10px 32px 0 !important; font-size: 26px; }
+.auth-side ul { margin: 0 32px !important; }
+.auth-side p { margin: auto 32px 0 !important; }
+@media (max-width: 820px) { .auth-side .auth-art { aspect-ratio: 16/9; } .auth-side h2, .auth-side ul, .auth-side p { margin-left: 20px !important; margin-right: 20px !important; } }

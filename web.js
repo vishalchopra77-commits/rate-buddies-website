@@ -1098,7 +1098,7 @@
   function authShell(title, sub, body, side) {
     return '<div class="auth">' + side + '<div class="auth-card"><div class="auth-hd"><a class="auth-back" href="#home" aria-label="Back">&lsaquo;</a><span>' + (/Welcome/.test(title || "") ? "Sign in" : "Create account") + '</span></div><div class="auth-word"><img src="logo-192.png" alt=""><b>RATE <i>BUDDIES</i></b></div>' + (title ? "<h1>" + title + "</h1>" : "") + (sub ? '<p class="au-sub">' + sub + "</p>" : "") + body + '<p class="auth-note">' + (LIVE() ? "Your details are saved securely in the Rate Buddies member database." : "Test site: nothing you type here is sent anywhere.") + '</p></div></div>';
   }
-  function authSide(title) { return '<aside class="auth-side"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><h2>' + title + '</h2><ul><li>Find local buddies</li><li>Refer business to each other</li><li>Swap Google Reviews</li><li>Boost your reputation</li></ul><p>7 days free · Built for Perth tradies</p></aside>'; }
+  function authSide(title) { return '<aside class="auth-side"><img class="auth-art" src="img/graphic-review-swap.svg" alt="Two Perth tradies swapping five-star Google Reviews"><h2>' + title + '</h2><ul><li>Find local buddies</li><li>Refer business to each other</li><li>Swap Google Reviews</li><li>Boost your reputation</li></ul><p>7 days free · Built for Perth tradies</p></aside>'; }
   function pageSignin(mode) {
     if (S.signedIn) return '<div class="auth"><div class="auth-card"><h1>You’re signed in as ' + esc(ME.first) + '</h1><div class="auth-actions"><a class="btn btn-primary" href="#account">Go to my account</a><button type="button" class="btn btn-ghost" data-act="signout">Sign out</button></div></div></div>';
     if (mode !== "join") {
