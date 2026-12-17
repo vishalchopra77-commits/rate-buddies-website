@@ -1457,7 +1457,7 @@
         jnField("Email", "jnEmail", "you@example.com", JN.email, { type: "email", attrs: ' autocomplete="email"' }) +
         jnField("Password", "jnPass", "At least 8 characters", "", { type: "password", attrs: ' autocomplete="new-password"' }) +
         '<p class="au-group">About you</p><div class="au-two">' + jnField("First name", "jnFirst", "First name", JN.first, { attrs: ' autocomplete="given-name"' }) + jnField("Last name", "jnLast", "Last name", JN.last, { attrs: ' autocomplete="family-name"' }) + '</div>' +
-        '<p class="au-group">Where you are</p><div id="auWhere" data-mode="top">' + whereHTML("top") + '</div><div id="auAreas" data-mode="areas">' + whereHTML("areas") + '</div><p class="au-count" id="auCount">' + countTxt(nReg) + '</p>' +
+        '<p class="au-group">Where you are</p><div id="auWhere" data-mode="top">' + whereHTML("top") + '</div><div id="auAreas" data-mode="areas">' + whereHTML("areas") + '</div>' +
         '<p class="au-group">Your business</p>' +
         jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
         acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", JN.trade) +
