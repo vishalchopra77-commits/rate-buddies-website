@@ -246,20 +246,21 @@
   }
 
   /* ---------- nav + footer ---------- */
-  var NAVS = [["home", "Home"], ["directory", "Find a Buddie"], ["reviews", "Google Reviews"], ["recommendations", "Recommendations"], ["badges", "Badges"], ["inbox", "Inbox"]];
+  var NAVS = [["home", "Home"], ["directory", "Find a Buddie"], ["reviews", "Google Reviews"], ["recommendations", "Recommendations"], ["badges", "Badges"], ["inbox", "Inbox"], ["notifications", "Notifications"]];
   function navSection(r) {
     if (r === "member" || r === "directory") return "directory";
     if (r === "reviews" || r === "incoming-swap" || r === "pending" || r === "deliver" || r === "report") return "reviews";
     if (r === "recommendations" || r === "rec-compose" || r === "fb-recommend" || r === "promo-queue") return "recommendations";
     if (r === "badges") return "badges";
     if (r === "messages" || r === "inbox") return "inbox";
+    if (r === "notifications") return "notifications";
     if (r === "home") return "home";
     return "";
   }
   /* one left menu: every account page is nested in the sidebar (no second menu inside the page) */
   function acctNavHtml(cur, ico, lk) {
     var skip = { reviews: 1, messages: 1 };
-    var top = [["account", "My Profile"], ["notifications", "Notifications"], ["subscription", "Plan and Billing"], ["settings", "Settings"]];
+    var top = [["account", "My Profile"], ["subscription", "Plan and Billing"], ["settings", "Settings"]];
     var subOf = { account: [["edit-profile", "Edit profile"], ["my-regions", "My regions"]] };
     var html = '<div class="side-grp">Account</div><nav class="nav-links nav-acct" aria-label="Account">';
     top.forEach(function (n) {
@@ -268,7 +269,7 @@
       if (kids.length && open) html += kids.map(function (k) { return '<a class="nav-sub' + (cur === k[0] ? " on" : "") + '" href="#' + k[0] + '"' + (cur === k[0] ? ' aria-current="page"' : "") + "><span>" + k[1] + "</span></a>"; }).join("");
     });
     html += "</nav>";
-    var shown = {}; top.forEach(function (n) { shown[n[0]] = 1; }); subOf.account.forEach(function (k) { shown[k[0]] = 1; });
+    var shown = { notifications: 1 }; top.forEach(function (n) { shown[n[0]] = 1; }); subOf.account.forEach(function (k) { shown[k[0]] = 1; });
     ACCT.forEach(function (g) {
       if (g[0] === "You") return;
       var items = (PHASE2 ? g[1] : g[1].filter(function (l) { return !isPhase2Route(l[0]); })).filter(function (l) { return !skip[l[0]] && !shown[l[0]]; });
@@ -311,11 +312,11 @@
         settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
       };
       var ico = function (k) { return '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[k] || IC.home) + "</svg>"; };
-      var acct = [["notifications", "Notifications"], ["account", "My Profile"], ["subscription", "Plan and Billing"], ["settings", "Settings"]];
+      var acct = [["account", "My Profile"], ["subscription", "Plan and Billing"], ["settings", "Settings"]];
       var main = NAVS.filter(function (n) { return PHASE2 || (n[0] !== "recommendations" && n[0] !== "badges"); });
       var cur = r;
-      var ibN = 0; try { if (S.signedIn) ibN = ibCounts(ibItems()).act; } catch (e) {}
-      var lk = function (n, isOn) { return '<a href="#' + n[0] + '"' + (isOn ? ' class="on" aria-current="page"' : "") + ">" + ico(n[0]) + "<span>" + n[1] + "</span>" + (n[0] === "inbox" && ibN ? '<i class="nav-count">' + ibN + "</i>" : "") + "</a>"; };
+      var ibN = 0, ntN = 0; try { if (S.signedIn) { ibN = ibCounts(ibItems()).act; ntN = visibleNotifs().filter(function (n) { return !n.read; }).length; } } catch (e) {}
+      var lk = function (n, isOn) { return '<a href="#' + n[0] + '"' + (isOn ? ' class="on" aria-current="page"' : "") + ">" + ico(n[0]) + "<span>" + n[1] + "</span>" + (n[0] === "inbox" && ibN ? '<i class="nav-count">' + ibN + "</i>" : "") + (n[0] === "notifications" && ntN ? '<i class="nav-count">' + ntN + "</i>" : "") + "</a>"; };
       navEl.innerHTML = '<div class="nav-inner"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a>' +
         '<div class="side-grp">Menu</div><nav class="nav-links" aria-label="Primary">' + main.map(function (n) { return lk(n, on === n[0]); }).join("") + "</nav>" +
         acctNavHtml(cur, ico, lk) +
@@ -325,7 +326,7 @@
       if (cur !== "home" && tt === "Home") { var fl = ""; ACCT.forEach(function (g) { g[1].forEach(function (l) { if (l[0] === cur) fl = l[1]; }); }); tt = fl || (/^member/.test(cur) ? "Member" : /^report/.test(cur) ? "Report" : tt); }
       var ucat = 0; try { Object.keys(S.threads).forEach(function (k) { var t = S.threads[k], l = t[t.length - 1]; if (l && !l.me) ucat++; }); } catch (e) {}
       var bdg = function (n) { return n ? '<i class="ab">' + n + "</i>" : ""; };
-      navEl.insertAdjacentHTML("afterbegin", '<div class="app-top"><a class="app-logo" href="#home"><img src="logo-192.png" alt="Rate Buddies"></a><b class="app-title">' + esc(tt === "Find a Buddie" ? "Members" : tt === "Google Reviews" ? "Reviews" : tt) + '</b><a class="app-ic" href="#messages" aria-label="Messages">' + ico("messages") + bdg(ucat) + '</a><a class="app-ic" href="#notifications" aria-label="Notifications">' + ico("notifications") + bdg(unread) + "</a></div>");
+      navEl.insertAdjacentHTML("afterbegin", '<div class="app-top"><a class="app-logo" href="#home"><img src="logo-192.png" alt="Rate Buddies"></a><b class="app-title">' + esc(tt === "Find a Buddie" ? "Members" : tt === "Google Reviews" ? "Reviews" : tt) + '</b><a class="app-ic" href="#messages" data-pop="msg" aria-label="Messages">' + ico("messages") + bdg(ucat) + '</a><a class="app-ic" href="#notifications" data-pop="ntf" aria-label="Notifications">' + ico("notifications") + bdg(unread) + "</a></div>");
       var tabs = [["home", "Home", "home"], ["directory", "Members", "directory"], ["reviews", "Reviews", "reviews"], ["inbox", "Inbox", "messages"], ["account", "Me", "account"]];
       var tb = document.getElementById("apptabs");
       if (!tb) { tb = document.createElement("nav"); tb.id = "apptabs"; tb.setAttribute("aria-label", "App tabs"); document.body.appendChild(tb); }
@@ -979,6 +980,32 @@
       '<div class="ib-layout' + (IB.open ? " open" : "") + '" id="ibLayout"><div class="ib-list" id="ibList">' + ibListHtml() + '</div><div class="ib-detail" id="ibDetail">' + ibDetailHtml() + "</div></div></div>";
   }
   document.addEventListener("input", function (e) { if (e.target && e.target.id === "ibQ") { IB.q = e.target.value; var l = document.getElementById("ibList"); if (l) l.innerHTML = ibListHtml(); } });
+
+  /* ---------- Top bar popovers (desktop): compact notifications + messages ---------- */
+  function popHtml(kind) {
+    var h = "";
+    if (kind === "ntf") {
+      var ns = visibleNotifs().slice(0, 6);
+      h = '<div class="pp-h"><b>Notifications</b>' + (ns.some(function (n) { return !n.read; }) ? '<button type="button" data-act="notif-all">Mark all read</button>' : "") + "</div>" +
+        (ns.map(function (n) { return '<a class="pp-i' + (n.read ? "" : " unr") + '" href="#' + esc(n.go || "notifications") + '" data-act="notif" data-v="' + esc(n.id) + '"><span class="pp-t">' + esc(n.t) + '</span><small>' + esc(n.w || "") + "</small></a>"; }).join("") || '<div class="pp-e">Nothing new yet.</div>') + '<a class="pp-f" href="#notifications">See all notifications</a>';
+    } else {
+      var ks = Object.keys(S.threads || {}).filter(function (k) { var t = S.threads[k]; return t && t.length; }).slice(0, 6);
+      h = '<div class="pp-h"><b>Messages</b></div>' + (ks.map(function (k) { var t = S.threads[k], l = t[t.length - 1], m = byId(k), un = l && !l.me; return '<a class="pp-i' + (un ? " unr" : "") + '" href="#messages/' + esc(k) + '"><span class="pp-t"><b>' + esc(k === "group" ? "Hills tradies" : (m ? m.name : k)) + "</b> " + esc((l.me ? "You: " : "") + (l.t || "")) + "</span><small>" + esc(l.w || "") + "</small></a>"; }).join("") || '<div class="pp-e">No conversations yet.</div>') + '<a class="pp-f" href="#inbox">Open Inbox</a>';
+    }
+    return h;
+  }
+  function closePop() { var p = document.getElementById("topPop"); if (p) p.remove(); }
+  document.addEventListener("click", function (e) {
+    var ic = e.target.closest && e.target.closest(".app-ic[data-pop]");
+    if (ic && window.innerWidth >= 992) {
+      e.preventDefault(); var had = document.getElementById("topPop"), same = had && had.dataset.k === ic.dataset.pop; closePop(); if (same) return;
+      var p = document.createElement("div"); p.id = "topPop"; p.className = "top-pop"; p.dataset.k = ic.dataset.pop; p.innerHTML = popHtml(ic.dataset.pop); document.body.appendChild(p); return;
+    }
+    if (document.getElementById("topPop") && !(e.target.closest && e.target.closest("#topPop")) ) closePop();
+    else if (e.target.closest && e.target.closest("#topPop a")) setTimeout(closePop, 0);
+  }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePop(); });
+  window.addEventListener("hashchange", closePop);
   function pageMessages(id) {
     if (!S.signedIn) return pageHero("Messages", "Chat with members in your areas.", "img/illust-banner-directory.jpg") + signinPrompt("your messages");
     var prefill = "";
