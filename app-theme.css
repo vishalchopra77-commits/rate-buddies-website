@@ -770,3 +770,12 @@ html body .au-grp[open] > summary::after { content: "\2212"; }
 html body .au-grp .au-n { margin-left: auto; font-size: 13px; font-weight: 600; color: #5A6780; }
 html body .au-grp .au-n b { color: #1A5FD4; font-weight: 700; }
 html body .au-grp .chips { padding: 0 12px 12px; }
+/* area group cards: tinted so they stand out from the white form */
+html body .au-grp { background: #EEF4FF; border: 1px solid #C9DBF8; box-shadow: 0 1px 2px rgba(26,95,212,.08); }
+html body .au-grp > summary { background: #DCE9FD; border-radius: 8px; color: #12306B; }
+html body .au-grp[open] > summary { border-radius: 8px 8px 0 0; border-bottom: 1px solid #C9DBF8; }
+html body .au-grp > summary::after { color: #1A5FD4; font-size: 20px; line-height: 1; }
+html body .au-grp .chips { padding: 12px; }
+html body .au-grp .chip { background: #fff; border-color: #B7CDF3; }
+html body .au-grp .chip.on { background: #1A5FD4; border-color: #1A5FD4; color: #fff; }
+html body .au-grp .au-n b { color: #fff; background: #1A5FD4; border-radius: 99px; padding: 2px 8px; }
