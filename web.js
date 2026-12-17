@@ -1705,6 +1705,12 @@
     S.ai.push({ me: false, t: r }); save(); rerender();
   }
   function myBiz() { return ((S.profile && S.profile.business) || (S.me && S.me.biz) || ME.biz || "").trim(); }
+  var AR_PIC = "\n\nIt would be great if your review could include a picture of the job. Thanks!";
+  document.addEventListener("change", function (e) {
+    if (!e.target || e.target.id !== "arPic") return;
+    var t = document.getElementById("arTxt"); if (!t) return;
+    t.value = t.value.split(AR_PIC).join("").replace(/\s+$/, "") + (e.target.checked ? AR_PIC : "");
+  });
   function askMsg(m) { return "Hi " + first(m) + ", it\u2019s " + ME.first + (myBiz() ? " from " + myBiz() : "") + ". Would you like to swap Google Reviews with me?"; }
   function sendMine(txt) {
     if (!txt) return;
@@ -1746,7 +1752,7 @@
     var target = rm
       ? '<input type="hidden" id="arWho" value="' + rm.id + '"><div class="ar-to"><span class="ar-lbl">Asking</span><div class="ar-card">' + av(rm) + '<div><strong>' + esc(rm.name) + '</strong><small>' + esc(rm.trade) + " · " + esc(rm.biz) + "</small></div></div></div>"
       : '<label class="field"><span>Ask</span><select id="arWho">' + opts + "</select></label>";
-    modal("Swap request", target + '<label class="field"><span>Message</span><textarea id="arTxt" rows="4">' + esc(askMsg(rm || M[0])) + "</textarea></label>", [["Cancel", "ghost", "close"], ["Send swap request", "primary", "send"]], null);
+    modal("Swap request", target + '<label class="field"><span>Message</span><textarea id="arTxt" rows="6">' + esc(askMsg(rm || M[0])) + '</textarea></label><label class="ar-tick"><input type="checkbox" id="arPic"><span class="ar-box" aria-hidden="true"></span><span class="ar-tt"><b>Review with a picture</b><small>Ask them to attach a photo of their work when they send the review.</small></span></label>', [["Cancel", "ghost", "close"], ["Send swap request", "primary", "send"]], null);
     var sel = document.getElementById("arWho"), tx0 = document.getElementById("arTxt");
     if (sel && sel.tagName === "SELECT") sel.addEventListener("change", function () { var mm = byId(sel.value); if (mm) tx0.value = askMsg(mm); });
     var who = document.getElementById("arWho");
