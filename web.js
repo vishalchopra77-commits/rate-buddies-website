@@ -1442,7 +1442,12 @@
       if (areas && !st) h += '<p class="au-hint">Choose your country and ' + esc((L.country ? term(L.country, 0) : "state").toLowerCase()) + " above to see areas.</p>";
       if (areas && st) {
         if (window.RBLOC && RBLOC.ready()) h += '<div class="field auth-ac"><span>Find your '+(AUTH_LOC.country === "United States" ? "city or town" : AUTH_LOC.country === "India" ? "locality or city" : AUTH_LOC.country === "Canada" ? "city or neighbourhood" : AUTH_LOC.country === "United Kingdom" ? "town or borough" : "suburb, town, area or postcode")+'</span><input type="text" id="auTown" autocomplete="off" placeholder="'+esc(townEg(L.state))+'"><div class="ac" id="auTownList" hidden></div></div>';
-        h += '<div class="field"><span>Select at least one ' + (UNIT[L.country] || ['area'])[0] + (signupLimit() ? ' (up to ' + SIGNUP_MAX + ')' : '') + (L.state ? ' in ' + esc(L.state) : '') + '</span>';
+        if (signupLimit()) {
+          var nSel = L.regions.length, dots = "";
+          for (var di = 0; di < SIGNUP_MAX; di++) dots += '<i class="' + (di < nSel ? "on" : "") + '"></i>';
+          h += '<div class="pick-banner' + (nSel ? (nSel >= SIGNUP_MAX ? " full" : " some") : "") + '" role="status" aria-live="polite"><span class="pb-ico" aria-hidden="true">' + (nSel ? "\u2713" : "\u2193") + '</span><span class="pb-txt"><b>' + (nSel >= SIGNUP_MAX ? "All set. You picked " + nSel + " of " + SIGNUP_MAX + " areas" : "Choose 1 or " + SIGNUP_MAX + " areas where you work") + '</b><small>' + (nSel >= SIGNUP_MAX ? "Tap a blue area to swap it." : nSel ? "You can add " + (SIGNUP_MAX - nSel) + " more, or continue." : "Tap an area below. You can add more later.") + '</small></span><span class="pb-dots" aria-hidden="true">' + dots + '</span></div>';
+        }
+        h += '<div class="field"><span>' + (signupLimit() ? "Your areas" : "Select at least one " + (UNIT[L.country] || ['area'])[0]) + (L.state ? ' in ' + esc(L.state) : '') + '</span>';
         h += areaSections(st, L, false);
         h += "</div>";
       }

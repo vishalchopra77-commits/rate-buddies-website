@@ -817,3 +817,23 @@ html body .au-kind:first-of-type { margin-top: 10px; }
 html body .au-kind .au-kind-h { margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #E1E7F0; }
 html body .au-kind .au-kind-h strong { font-size: 16px; color: #1B2A4A; }
 html body .au-kind > .chips { gap: 8px; }
+
+/* "choose up to 2 areas" call-out: icon, live counter dots, gentle pulse until the first pick */
+html body .pick-banner { display: flex; align-items: center; gap: 12px; margin: 14px 0 10px; padding: 14px 16px; border-radius: 12px; background: #FFF6DB; border: 2px solid #F5B301; color: #5B4300; animation: pickPulse 1.8s ease-in-out infinite; }
+html body .pick-banner .pb-ico { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #F5B301; color: #fff; font-size: 22px; font-weight: 800; animation: pickBounce 1.4s ease-in-out infinite; }
+html body .pick-banner .pb-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+html body .pick-banner .pb-txt b { font-size: 17px; line-height: 1.25; color: #3F2E00; }
+html body .pick-banner .pb-txt small { font-size: 13px; color: #6B5200; }
+html body .pick-banner .pb-dots { flex: none; display: flex; gap: 6px; }
+html body .pick-banner .pb-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #F5B301; background: #fff; }
+html body .pick-banner .pb-dots i.on { background: #1A5FD4; border-color: #1A5FD4; }
+html body .pick-banner.some { background: #EAF1FD; border-color: #1A5FD4; color: #12306B; animation: none; }
+html body .pick-banner.some .pb-ico { background: #1A5FD4; animation: none; }
+html body .pick-banner.some .pb-txt b { color: #12306B; } html body .pick-banner.some .pb-txt small { color: #3B5B94; }
+html body .pick-banner.full { background: #E7F6EC; border-color: #1E9E57; color: #0F5B32; animation: none; }
+html body .pick-banner.full .pb-ico { background: #1E9E57; animation: none; }
+html body .pick-banner.full .pb-txt b { color: #0F5B32; } html body .pick-banner.full .pb-txt small { color: #2F7A52; }
+html body .pick-banner.some .pb-dots i, html body .pick-banner.full .pb-dots i { border-color: #1A5FD4; }
+@keyframes pickPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,179,1,.55); } 50% { box-shadow: 0 0 0 8px rgba(245,179,1,0); } }
+@keyframes pickBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { html body .pick-banner, html body .pick-banner .pb-ico { animation: none; } }
