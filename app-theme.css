@@ -798,3 +798,7 @@ html body .au-grp[open] > summary { border-bottom: 1px solid #E4E7EC; border-rad
 html body .au-grp > summary::after { color: #5A6780; }
 html body .au-grp .chip:not(.on):not([aria-pressed="true"]), html body .au-kind .chip:not(.on):not([aria-pressed="true"]) { background: #fff; border-color: #D0D5DD; }
 html body .au-kind { background: #F1F3F6; border: 1px solid #D0D5DD; }
+/* area cards: no orange focus box; grey chip borders */
+html body .au-grp > summary:focus { outline: none; }
+html body .au-grp > summary:focus-visible { outline: 2px solid #9DB8E8; outline-offset: -2px; }
+html body .au-grp .chips .chip:not(.on):not([aria-pressed="true"]), html body .au-kind .chips .chip:not(.on):not([aria-pressed="true"]) { border: 1px solid #C9CFD9; }
