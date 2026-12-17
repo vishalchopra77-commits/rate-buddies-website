@@ -837,3 +837,5 @@ html body .pick-banner.some .pb-dots i, html body .pick-banner.full .pb-dots i {
 @keyframes pickPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,179,1,.55); } 50% { box-shadow: 0 0 0 8px rgba(245,179,1,0); } }
 @keyframes pickBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { html body .pick-banner, html body .pick-banner .pb-ico { animation: none; } }
+html body .pick-banner .pb-ico { font-size: 22px; line-height: 1; font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
+html body .pick-banner:not(.some):not(.full) .pb-ico { background: #FFE08A; }
