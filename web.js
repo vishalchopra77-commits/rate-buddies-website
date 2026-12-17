@@ -1315,6 +1315,9 @@
   var COUNTRIES = ["Australia", "New Zealand", "Canada", "United Kingdom", "United States"];
   var AUTH_LOC = { country: "", state: "", regions: [] };
   var UNIT = { "Australia": ["area", "areas"], "New Zealand": ["city or district", "cities or districts"], "Canada": ["city or region", "cities or regions"], "United Kingdom": ["county or city", "counties or cities"], "United States": ["metro area or region", "metro areas or regions"] };
+  var SIGNUP_MAX = 2;
+  function signupLimit() { return parse().r === "join"; }
+  function limitToast() { toast("You can pick up to " + SIGNUP_MAX + " areas when you join. You can add more later from your account."); }
   function townsOf(st, rn) { var t = window.RB_TOWNS && window.RB_TOWNS[st] && window.RB_TOWNS[st][rn]; return t ? t.split(";") : []; }
   function townShow(inp) { var tb = document.getElementById("auTownList"); if (!tb) return; var tr = townSearch(inp.value); tb.innerHTML = (inp.value.trim() ? "" : '<div class="ac-group">All towns &amp; suburbs (A\u2013Z)</div>') + (tr.length ? tr.map(function (x) { return '<button type="button" class="ac-item" data-act="au-town" data-v="' + esc(x.region.id) + '">' + esc(x.town) + " <small>&rarr; " + esc(x.region.name) + "</small></button>"; }).join("") : '<div class="ac-empty">No match. Pick the closest region below.</div>'); tb.hidden = false; }
   function townSearch(q) {
@@ -1392,11 +1395,11 @@
       if (areas && !st) h += '<p class="au-hint">Choose your country and ' + esc((L.country ? term(L.country, 0) : "state").toLowerCase()) + " above to see areas.</p>";
       if (areas && st) {
         if (window.RB_TOWNS && window.RB_TOWNS[st.name]) h += '<div class="field auth-ac"><span>Find your town or suburb</span><input type="text" id="auTown" autocomplete="off" placeholder="e.g. Bunbury, Albany, Margaret River"><div class="ac" id="auTownList" hidden></div></div>';
-        h += '<div class="field"><span>Select at least one ' + (UNIT[L.country] || ['area'])[0] + (L.state ? ' in ' + esc(L.state) : '') + '</span>';
+        h += '<div class="field"><span>Select at least one ' + (UNIT[L.country] || ['area'])[0] + (signupLimit() ? ' (up to ' + SIGNUP_MAX + ')' : '') + (L.state ? ' in ' + esc(L.state) : '') + '</span>';
         [["metro", "Metro"], ["regional", "Regional"]].forEach(function (k) {
           var ls = st.regions.filter(function (r) { return r.type === k[0]; }); if (!ls.length) return;
           var all = ls.every(function (r) { return L.regions.indexOf(r.id) > -1; });
-          h += '<div class="au-kind"><div class="au-kind-h"><strong>' + k[1] + " (" + ls.length + ')</strong><button type="button" class="au-all' + (all ? " on" : "") + '" data-act="au-regall" data-v="' + k[0] + '">' + (all ? "Clear all" : "Select all") + '</button></div><div class="chips">' +
+          h += '<div class="au-kind"><div class="au-kind-h"><strong>' + k[1] + " (" + ls.length + ')</strong>' + (signupLimit() ? '' : '<button type="button" class="au-all' + (all ? " on" : "") + '" data-act="au-regall" data-v="' + k[0] + '">' + (all ? "Clear all" : "Select all") + '</button>') + '</div><div class="chips">' +
             ls.map(function (r) { var on = L.regions.indexOf(r.id) > -1; return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" title="' + esc(townsOf(st.name, r.name).slice(0, 12).join(", ")) + '" data-act="au-region" data-v="' + esc(r.id) + '">' + esc(r.name) + "</button>"; }).join("") + "</div></div>";
         });
         h += "</div>";
@@ -1767,9 +1770,9 @@
       case "jn-approve": newMember(); S.signedIn = true; save(); toast("Approved. Welcome to the circle."); go("complete-profile"); break;
       case "au-ac": acPick(el.getAttribute("data-f"), v); break;
       case "au-area-del": AUTH_LOC.regions = AUTH_LOC.regions.filter(function (n) { return n !== v; }); whereRefresh(); break;
-      case "au-town": if (AUTH_LOC.regions.indexOf(v) < 0) AUTH_LOC.regions.push(v); if (document.getElementById("auAreas")) syncStateFromRegions(); whereRefresh(); toast("Added to your areas."); break;
-      case "au-region": var ix = AUTH_LOC.regions.indexOf(v); if (ix > -1) AUTH_LOC.regions.splice(ix, 1); else AUTH_LOC.regions.push(v); if (document.getElementById("auAreas")) syncStateFromRegions(); whereRefresh(); break;
-      case "au-regall": var stn = el.getAttribute("data-st"), stx = stn ? (worldStates(AUTH_LOC.country) || []).filter(function (x) { return x.name === stn; })[0] : curState(); var ids = stx ? stx.regions.filter(function (r) { return v === "all" || r.type === v; }).map(function (r) { return r.id; }) : []; var allOn = ids.length && ids.every(function (id) { return AUTH_LOC.regions.indexOf(id) > -1; }); AUTH_LOC.regions = AUTH_LOC.regions.filter(function (id) { return ids.indexOf(id) < 0; }); if (!allOn) AUTH_LOC.regions = AUTH_LOC.regions.concat(ids); if (document.getElementById("auAreas")) syncStateFromRegions(); whereRefresh(); break;
+      case "au-town": if (AUTH_LOC.regions.indexOf(v) < 0) { if (signupLimit() && AUTH_LOC.regions.length >= SIGNUP_MAX) { limitToast(); break; } AUTH_LOC.regions.push(v); } if (document.getElementById("auAreas")) syncStateFromRegions(); whereRefresh(); toast("Added to your areas."); break;
+      case "au-region": var ix = AUTH_LOC.regions.indexOf(v); if (ix > -1) AUTH_LOC.regions.splice(ix, 1); else { if (signupLimit() && AUTH_LOC.regions.length >= SIGNUP_MAX) { limitToast(); break; } AUTH_LOC.regions.push(v); } if (document.getElementById("auAreas")) syncStateFromRegions(); whereRefresh(); break;
+      case "au-regall": if (signupLimit()) { limitToast(); break; } var stn = el.getAttribute("data-st"), stx = stn ? (worldStates(AUTH_LOC.country) || []).filter(function (x) { return x.name === stn; })[0] : curState(); var ids = stx ? stx.regions.filter(function (r) { return v === "all" || r.type === v; }).map(function (r) { return r.id; }) : []; var allOn = ids.length && ids.every(function (id) { return AUTH_LOC.regions.indexOf(id) > -1; }); AUTH_LOC.regions = AUTH_LOC.regions.filter(function (id) { return ids.indexOf(id) < 0; }); if (!allOn) AUTH_LOC.regions = AUTH_LOC.regions.concat(ids); if (document.getElementById("auAreas")) syncStateFromRegions(); whereRefresh(); break;
       case "demo-signin": demoSignIn(); break;
       case "google-signin": modal("Google sign-in isn’t live yet", "<p>This test site doesn’t connect to Google, so nothing is sent anywhere. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function (v) { if (v === "demo") demoSignIn(); }); break;
       case "fb-signin": modal("Facebook sign-in isn’t live yet", "<p>This test site doesn’t connect to Facebook, so nothing is sent to Facebook or the live app. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function () { demoSignIn(); }); break;
