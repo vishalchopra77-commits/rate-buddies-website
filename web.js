@@ -286,19 +286,17 @@
       : '<a class="btn btn-ghost" href="#signin">Sign in</a><a class="btn btn-primary" href="#join">Sign up</a>';
     var mid = "";
     var authR = !S.signedIn && (r === "join" || r === "signin");
-    if (authR) end = '<a class="btn btn-ghost" href="#home">Back to home</a>';
     if (!authR && (S.signedIn || r !== "home")) {
       var items = NAVS.filter(function (n) { return PHASE2 || (n[0] !== "recommendations" && n[0] !== "badges"); });
-      if (!S.signedIn) items = items.concat([["waitlist", "Waitlist"]]);
       mid = '<nav class="nav-links" aria-label="Primary">' +
         items.map(function (n) { return '<a href="#' + n[0] + '"' + (on === n[0] ? ' class="on" aria-current="page"' : "") + ">" + n[1] + "</a>"; }).join("") +
         "</nav>";
     }
-    if (!S.signedIn && r === "home") mid = '<nav class="home-links" aria-label="Page sections"><a href="#home" data-scroll="video">Video</a><a href="#home" data-scroll="how">How it works</a><a href="#home" data-scroll="why">Why join</a><a href="#waitlist">Join the waitlist</a></nav>';
+    if (!S.signedIn) mid = '<nav class="home-links" aria-label="Page sections"><a href="#home" data-scroll="video">Video</a><a href="#home" data-scroll="how">How it works</a><a href="#home" data-scroll="why">Why join</a><a href="#waitlist">Join the waitlist</a></nav>';
     var navEl = document.getElementById("nav");
     var side = S.signedIn && !authR;
     document.body.classList.toggle("has-side", !!side);
-    navEl.className = "nav" + (!S.signedIn && (r === "home" || authR) ? " nav-home" : "");
+    navEl.className = "nav" + (!S.signedIn ? " nav-home" : "");
     if (side) {
       var IC = {
         home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -1754,7 +1752,7 @@
 
   document.addEventListener("click", function (e) {
     var sc = e.target.closest && e.target.closest("[data-scroll]");
-    if (sc) { e.preventDefault(); var t = document.getElementById(sc.getAttribute("data-scroll")); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (sc) { e.preventDefault(); var sid = sc.getAttribute("data-scroll"), t = document.getElementById(sid); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); else { location.hash = "#home"; setTimeout(function () { var t2 = document.getElementById(sid); if (t2) t2.scrollIntoView({ behavior: "smooth", block: "start" }); }, 500); } return; }
     var el = e.target.closest("[data-act]"); if (!el) return;
     var a = el.getAttribute("data-act"), v = el.getAttribute("data-v");
     if (a === "modal-bg") { if (e.target === el) closeModal(); return; }
