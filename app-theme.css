@@ -452,3 +452,12 @@ body.has-side main#view .card.tr .actions.act2, .card.tr .actions.act2 { margin-
 .dv-intro { margin: 0 0 12px; }
 .status.bad { background: #FEE2E2; color: #B91C1C; }
 .dv-card, article.rv-card.dv-card { width: 100%; max-width: none; box-sizing: border-box; }
+
+/* Find a Buddie: collapsible filters (clean view) */
+aside.side[aria-label="Filters"] > h2 { margin: 0; }
+.side-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; background: none; border: 0; font: inherit; font-size: 16px; font-weight: 800; color: #101A33; cursor: pointer; text-align: left; }
+.side-n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #1A5FD4; color: #fff; font-size: 12px; font-weight: 700; }
+.side-chev { margin-left: auto; transition: transform .18s; }
+.side-toggle[aria-expanded="true"] .side-chev { transform: rotate(180deg); }
+aside.side.collapsed[aria-label="Filters"] { display: block !important; padding-top: 12px !important; padding-bottom: 12px !important; }
+aside.side.collapsed[aria-label="Filters"] > *:not(h2) { display: none !important; }

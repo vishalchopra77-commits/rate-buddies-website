@@ -523,13 +523,17 @@
   }
 
   var DIR = { q: "", trade: "", regions: null, sort: "reviews", need: false };
+  function dirActiveN() {
+    var n = (DIR.q.trim() ? 1 : 0) + (DIR.trade ? 1 : 0) + (DIR.need ? 1 : 0) + ((DIR.regions || []).length !== S.myRegions.length || !S.myRegions.every(function (r) { return (DIR.regions || []).indexOf(r) > -1; }) ? 1 : 0);
+    return n ? ' <span class="side-n">' + n + "</span>" : "";
+  }
   function pageDirectory(params) {
     if (DIR.regions === null) DIR.regions = S.myRegions.slice();
     if (params.trade !== undefined) DIR.trade = params.trade;
     if (params.area) DIR.regions = params.area === "all" ? S.myRegions.slice() : [params.area];
     return pageHero("Find a Buddie", (LIVE() ? "Search approved members by trade and area." : "Search members in your areas. Illustrations and members are fictional on this test site."), "img/illust-banner-directory.jpg") +
       crumb([["Home", "home"], ["Find a Buddie"]]) +
-      '<div class="split"><aside class="side" aria-label="Filters"><h2>Filters</h2>' +
+      '<div class="split"><aside class="side' + (DIR.fopen ? "" : " collapsed") + '" aria-label="Filters"><h2><button type="button" class="side-toggle" data-act="dir-filters" aria-expanded="' + (!!DIR.fopen) + '">Filters' + dirActiveN() + '<svg class="side-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>' +
       '<div class="seg" role="tablist"><button type="button" class="' + (DIR.regions.length === S.myRegions.length && S.myRegions.every(function (r) { return DIR.regions.indexOf(r) > -1; }) ? "on" : "") + '" data-act="dir-scope" data-v="mine">My areas</button><button type="button" class="' + (DIR.regions.length === REGIONS.length ? "on" : "") + '" data-act="dir-scope" data-v="all">All metro</button></div>' +
       '<div class="field auth-ac"><span>Search</span><input id="dirQ" autocomplete="off" value="' + esc(DIR.q) + '" placeholder="Name, business or trade"><div class="ac" id="dirQList" hidden></div></div>' +
       '<label class="field"><span>Trade</span><select id="dirTrade"><option value="">All trades</option>' + TRADES.map(function (t) { return "<option" + (t === DIR.trade ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>" +
@@ -557,7 +561,7 @@
     var tr = '<div class="dir-trades" role="group" aria-label="Trade"><button type="button" class="chip' + (!DIR.trade ? " on" : "") + '" data-act="dir-trade" data-v="">All</button>' + trades.map(function (t) { return '<button type="button" class="chip' + (DIR.trade === t ? " on" : "") + '" data-act="dir-trade" data-v="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div>";
     var st = '<div class="dir-status" role="group" aria-label="Review status"><button type="button" class="chip' + (!DIR.need ? " on" : "") + '" data-act="dir-need" data-v="0">All</button><button type="button" class="chip' + (DIR.need ? " on" : "") + '" data-act="dir-need" data-v="1">Need my review</button></div>';
     var lg = '<div class="dir-legend"><span><i class="lg lg-g">' + GI + '</i> They reviewed you</span><span><i class="lg lg-r">' + GI + '</i> Needs your review</span><span><i class="lg lg-ok">&#10003;</i> Reviewed</span></div>';
-    return st + tr + lg;
+    return st + lg;
   }
   function dirResults() {
     var q = DIR.q.trim().toLowerCase();
@@ -628,7 +632,7 @@
   function fillDirectory() {
     var g = document.getElementById("dirGrid"); if (!g) return;
     var list = dirResults();
-    var ch = document.getElementById("dirChips"); if (ch) ch.innerHTML = dirChips();
+    var ch = document.getElementById("dirChips"); if (ch) ch.innerHTML = dirChips(); var tg = document.querySelector(".side-toggle"); if (tg && tg.querySelector(".side-chev")) tg.innerHTML = "Filters" + dirActiveN() + tg.querySelector(".side-chev").outerHTML;
     var where = DIR.regions.length ? DIR.regions.join(", ") : "all regions";
     document.getElementById("dirCount").innerHTML = '<p style="margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em">' + list.length + " member" + (list.length === 1 ? "" : "s") + " in " + esc(where) + "</p><p>" + (DIR.trade ? esc(DIR.trade) + " · " : "") + "Showing your selected areas. " + mock() + "</p>"; if (LIVE()) liveClean(document.getElementById("dirCount"));
     if (dview() === "swipe") { g.className = "sw-wrap"; g.innerHTML = deckHtml(list); bindDeck(); decorate(g); return; }
@@ -1549,6 +1553,7 @@
       case "photo-remove": if (LIVE()) { RBL.removePhoto(v).then(function (ok) { if (ok) { toast("Picture removed."); rerender(); } }); } else { S.profile[v] = ""; save(); toast("Picture removed."); rerender(); } break;
       case "dir-view": try { localStorage.setItem("rb_dir_view", v); } catch (e) {} rerender(); break;
       case "swipe": swipeAct(v); break;
+      case "dir-filters": DIR.fopen = !DIR.fopen; var sd = el.closest("aside.side"); if (sd) { sd.classList.toggle("collapsed", !DIR.fopen); el.setAttribute("aria-expanded", String(!!DIR.fopen)); } break;
       case "dir-reset": DIR = { q: "", trade: "", regions: S.myRegions.slice(), sort: "reviews", need: false }; toast("Filters reset to your regions."); go("directory"); break;
       case "friend":
         S.friends[v] = S.friends[v] === "sent" ? undefined : "sent"; save();
