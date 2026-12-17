@@ -501,3 +501,4 @@ html body nav a, html body nav.nav a, html body .app-logo, html body .app-logo i
 .card.tr .actions.act2 { display: grid !important; grid-template-columns: 1fr !important; gap: 8px; margin-top: 8px; }
 .me-actions .rv-btn { width: auto; min-width: 240px; justify-content: flex-start; }
 @media (max-width: 991px) { .me-actions .rv-btn { width: 100%; } }
+.mem-page .me-head > .gr, .me-page .me-head > .gr { display: flex !important; justify-content: center; align-items: center; margin: 6px 0 4px !important; text-align: center; }

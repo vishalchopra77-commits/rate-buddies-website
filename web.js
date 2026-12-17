@@ -667,8 +667,8 @@
     var status = rq ? '<div class="rv-msg mem-status"><div class="rv-line"><b>' + esc(first(m)) + ' left you a Google review.</b></div><button type="button" class="rv-back" data-act="leave-review" data-v="' + rq.id + '">Review back</button></div>' : "";
     var frBtn = !PHASE2 ? "" : fr === "friends" ? '<span class="status ok">Facebook friends</span>' : '<button type="button" class="btn btn-ghost" data-act="friend" data-v="' + m.id + '">' + (fr === "sent" ? "Request sent \u00b7 Undo" : "Add friend") + "</button>";
     return '<div class="me-page mem-page"><div class="me-cover"' + (cv ? ' style="background-image:url(' + esc(cv) + ')"' : "") + '><a class="me-edit" href="#directory">&lsaquo; Members</a></div>' +
-      '<div class="me-head">' + av(m, "av me-av") + '<h1 class="me-name">' + esc(m.name) + '</h1><p class="me-biz">' + esc(m.biz) + '</p>' +
-      '<div class="me-pills me-center"><span class="pill pill-trade">' + esc(m.trade) + "</span>" + locPill(m) + pills(m.regions || []) + '<span class="pill pill-ok">Available now</span></div>' + gstars(m) +
+      '<div class="me-head">' + av(m, "av me-av") + '<h1 class="me-name">' + esc(m.name) + '</h1>' + gstars(m) + '<p class="me-biz">' + esc(m.biz) + '</p>' +
+      '<div class="me-pills me-center"><span class="pill pill-trade">' + esc(m.trade) + "</span>" + locPill(m) + pills(m.regions || []) + '<span class="pill pill-ok">Available now</span></div>' +
       '<div class="me-actions mem-actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a>' + rvBtn("leave", m.id, "Leave a Google Review") + rvBtn("ask", m.id, "Ask for a Google Review") + '' + frBtn + (PHASE2 ? '<button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button>' : "") + "</div></div>" +
       (status ? '<div class="me-card">' + status + "</div>" : "") + blocks + "</div>";
   }
