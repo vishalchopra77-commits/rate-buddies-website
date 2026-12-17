@@ -552,3 +552,19 @@ html body .card.tr .actions.act2 { grid-template-columns: 1fr 1fr !important; ga
 html body .me-actions.mem-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; }
 html body .me-actions.mem-actions > .btn-primary { grid-column: 1 / -1; }
 html body .me-actions .rv-btn { width: 100% !important; min-width: 0 !important; }
+
+/* Review buttons: darker, on top of View profile / Message */
+html body .rv-btn { border: 0 !important; color: #fff !important; }
+html body .rv-btn.rv-ask { background: #123F94 !important; color: #fff !important; }
+html body .rv-btn.rv-leave { background: #0A1328 !important; color: #fff !important; }
+html body .rv-btn .rv-tail, html body .rv-btn.rv-leave .rv-tail { color: #fff !important; fill: none !important; stroke: #fff; }
+html body .rv-btn:hover { filter: brightness(1.15); }
+html body .card.tr .actions.act2 { margin: 2px 0 8px !important; }
+html body .card.tr .actions.act2 + .actions { margin-top: 0; }
+
+/* View profile: simple white button, no blue */
+html body .card.tr .actions:not(.act2) .btn-primary { background: #fff !important; color: #0A1328 !important; border: 1px solid #CBD5E4 !important; box-shadow: none !important; background-image: none !important; }
+html body .card.tr .actions:not(.act2) .btn-primary:hover { border-color: #0A1328 !important; }
+html body main article.card.tr div.actions:not(.act2) > a.btn.btn-primary.btn-sm,
+html body article.card.tr div.actions:not(.act2) > a.btn.btn-primary.btn-sm { background: #fff none !important; background-image: none !important; color: #0A1328 !important; border: 1px solid #CBD5E4 !important; box-shadow: none !important; }
+html body main#view article.card.tr div.actions:not(.act2) > a.btn.btn-primary.btn-sm { background: #fff none !important; background-image: none !important; color: #0A1328 !important; border: 1px solid #CBD5E4 !important; box-shadow: none !important; }
