@@ -578,3 +578,15 @@ html body .rv-btn .rv-t { text-align: center; font-weight: 700; }
 html body .rv-btn { justify-content: center; }
 html body .card.tr .actions:not(.act2) .btn { display: inline-flex !important; align-items: center; justify-content: center; gap: 7px; }
 html body .card.tr .actions:not(.act2) .btn .btn-ico { display: inline-block !important; width: 15px; height: 15px; flex: none; margin: 0; }
+
+/* All four card buttons identical: blue text + icon, icon right next to the text */
+html body .rv-btn .rv-t { flex: 0 1 auto !important; text-align: left; }
+html body .rv-btn { justify-content: center !important; gap: 6px !important; padding: 4px 8px !important; }
+html body .rv-btn .rv-g { width: 16px !important; height: 16px !important; margin: 0; }
+html body .rv-btn .rv-g svg { width: 16px !important; height: 16px !important; }
+html body main#view .card.tr div.actions:not(.act2) > a.btn,
+html body main#view article.card.tr div.actions:not(.act2) > a.btn.btn-primary.btn-sm,
+html body main#view article.card.tr div.actions:not(.act2) > a.btn.btn-ghost.btn-sm { background: #fff none !important; color: #1A5FD4 !important; border: 1px solid #BFD5F2 !important; box-shadow: none !important; min-height: 34px !important; padding: 4px 8px !important; gap: 6px !important; font-size: 12.5px !important; font-weight: 700 !important; justify-content: center !important; }
+html body main#view article.card.tr div.actions:not(.act2) > a.btn:hover { border-color: #1A5FD4 !important; }
+html body .card.tr .actions:not(.act2) .btn .btn-ico { width: 16px !important; height: 16px !important; color: #1A5FD4 !important; stroke: #1A5FD4 !important; }
+html body .card.tr .actions.act2, html body .card.tr .actions:not(.act2) { gap: 6px !important; }
