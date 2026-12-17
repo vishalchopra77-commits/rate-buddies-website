@@ -461,3 +461,10 @@ aside.side[aria-label="Filters"] > h2 { margin: 0; }
 .side-toggle[aria-expanded="true"] .side-chev { transform: rotate(180deg); }
 aside.side.collapsed[aria-label="Filters"] { display: block !important; padding-top: 12px !important; padding-bottom: 12px !important; }
 aside.side.collapsed[aria-label="Filters"] > *:not(h2) { display: none !important; }
+
+/* Profile pictures: square with very slightly rounded corners (a circle cuts off too much of the photo) */
+.av, .av-lg, .av img, .card.tr .av, .profile .card .av, .card.tr .av img, .profile .card .av img, .me-av, .me-av img, .ph-row .ph-avatar, .ph-row .ph-avatar img, .rv-who .av, .rv-who .av img { border-radius: 4px !important; }
+.me-head .me-av, .me-head .me-av img { border-radius: 6px !important; }
+.sw-photo, .sw-photo img { border-radius: 8px !important; }
+.nav .side-user .av, .nav .side-user .av img { border-radius: 3px !important; }
+.av img, .me-av img, .sw-photo img, .ph-avatar img { object-fit: cover; }
