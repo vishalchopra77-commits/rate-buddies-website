@@ -697,13 +697,6 @@ html body .sw-card.card.tr .day-count { margin-top: 8px; padding-top: 8px !impor
 .top-pop .pp-i small{color:#8A95AA;font-weight:600}.top-pop .pp-e{padding:18px 14px;color:#5A6780;text-align:center}
 .top-pop .pp-f{display:block;padding:10px 14px;text-align:center;font-weight:700;color:#1A5FD4;text-decoration:none}
 
-/* One combined bell on desktop: notifications + messages in a single container */
-.app-ic .ab-all{display:none}
-@media (min-width: 992px) {
-  body.has-side .app-ic[data-pop="msg"] { display: none; }
-  body.has-side .app-ic[data-pop="ntf"] .ab:not(.ab-all) { display: none; }
-  body.has-side .app-ic[data-pop="ntf"] .ab-all { display: block; }
-}
 .top-pop .pp-tabs{display:flex;border-bottom:1px solid #E2E8F0;background:#F7FAFE}
 .top-pop .pp-tabs button{flex:1;padding:10px 8px;border:0;background:none;font:700 13px "Plus Jakarta Sans",sans-serif;color:#5A6780;cursor:pointer;border-bottom:2px solid transparent}
 .top-pop .pp-tabs button.on{color:#0A1328;border-bottom-color:#1A5FD4}
