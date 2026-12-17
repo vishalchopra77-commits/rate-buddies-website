@@ -737,3 +737,4 @@ html body main#view .dash-grid .dash-card:first-child .dash-tile .tile-ico svg{d
 .ib-banner.ai{background:#EEF3FF;border-color:#CCD6FA}
 code{background:#EEF1F7;border-radius:4px;padding:1px 5px;font-size:12.5px;word-break:break-all}
 .ai-card .card, .card.ai-new, .card.ai-how, .card.ai-conns, .card.ai-act, .card.ai-setup, .card.ai-token, .card.ai-gate{margin-bottom:14px}
+.au-count:empty{display:none!important}

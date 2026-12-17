@@ -1315,7 +1315,7 @@
   var COUNTRIES = ["Australia", "New Zealand", "Canada", "United Kingdom", "United States"];
   var AUTH_LOC = { country: "", state: "", regions: [] };
   var UNIT = { "Australia": ["area", "areas"], "New Zealand": ["city or district", "cities or districts"], "Canada": ["city or region", "cities or regions"], "United Kingdom": ["county or city", "counties or cities"], "United States": ["metro area or region", "metro areas or regions"] };
-  function countTxt(n) { var u = UNIT[AUTH_LOC.country] || ["region", "regions"]; return n ? n + " " + u[n > 1 ? 1 : 0] + " selected" : "Select at least one " + u[0] + (AUTH_LOC.state ? " in " + AUTH_LOC.state : ""); }
+  function countTxt(n) { var u = UNIT[AUTH_LOC.country] || ["region", "regions"]; return n ? n + " " + u[n > 1 ? 1 : 0] + " selected" : !curState() ? "" : "Select at least one " + u[0] + (AUTH_LOC.state ? " in " + AUTH_LOC.state : ""); }
   function auStates() { return (window.TC_LOCATIONS && window.TC_LOCATIONS.states) || []; }
   function worldStates(c) {
     if (c === "Australia") return auStates().map(function (x) { return { name: x.name, abbrev: x.abbrev, regions: x.regions }; });
