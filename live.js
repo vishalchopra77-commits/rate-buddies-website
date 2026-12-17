@@ -280,7 +280,7 @@
   RBL.leaveReview = async function (toId, swapId) {
     var row = { from_member_id: me.id, to_member_id: toId, status: "done" }; if (swapId) row.swap_id = swapId;
     var r = await db.from("google_reviews").insert(row);
-    if (r.error) { W().toast(/Daily limit/i.test(r.error.message) ? "Daily limit reached: this member has received 3 Google Reviews today." : r.error.message); return false; }
+    if (r.error) { W().toast(/already left/i.test(r.error.message) ? "You have already left 3 Google Reviews today. You can leave more tomorrow." : /Daily limit/i.test(r.error.message) ? "Daily limit reached: this member has received 3 Google Reviews today." : r.error.message); return false; }
     await RBL.sync(); return true;
   };
 
@@ -314,6 +314,7 @@
     var rv = await db.from("google_reviews").select("id,from_member_id,to_member_id,status,swap_id,done_at,created_at");
     var sw = await db.from("review_swaps").select("id,requester_id,recipient_id,mode,review_text,note,status,created_at").order("created_at", { ascending: false });
     rows.reviews = rv.data || []; rows.swaps = sw.data || [];
+    try { var dc = await db.rpc("review_day_counts"); if (!dc.error && dc.data) { var dcm = {}; dc.data.forEach(function (x) { dcm[x.member_id] = x; }); M.forEach(function (m) { var x = dcm[m.id]; if (x) { m.recToday = x.received; m.gaveToday = x.given; } }); var mx = dcm[me.id]; S.todayRec = mx ? mx.received : 0; S.todayGave = mx ? mx.given : 0; } } catch (e) {}
     var reviewedBack = {}; var given = 0; S.received = []; S.givenList = [];
     rows.reviews.forEach(function (r) {
       if (r.status !== "done") return;
