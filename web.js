@@ -594,7 +594,7 @@
   var DECK = { idx: 0, sig: "", hist: [] };
   function deckSig() { return JSON.stringify([DIR.q, DIR.trade, (DIR.regions || []).slice().sort(), DIR.sort]); }
   function swActions(m) {
-    return '<div class="sw-actions"><div class="sw-row">' + rvBtn("ask", m.id, "Ask for a review") + rvBtn("leave", m.id, "Leave a review") + '</div><div class="sw-row"><a class="btn btn-ghost btn-sm sw-x" href="#member/' + m.id + '">' + bico("user") + 'View profile</a><button type="button" class="btn btn-ghost btn-sm sw-x" data-act="swipe" data-v="hi">' + bico("msg") + 'Say hi</button></div><button type="button" class="sw-pass" data-act="swipe" data-v="pass">Not now \u00b7 Pass</button></div>';
+    return '<div class="sw-actions"><div class="sw-row">' + rvBtn("ask", m.id, "Ask for a swap") + rvBtn("leave", m.id, "Leave a review") + '</div><div class="sw-row"><a class="btn btn-ghost btn-sm sw-x" href="#member/' + m.id + '">' + bico("user") + 'View profile</a><button type="button" class="btn btn-ghost btn-sm sw-x" data-act="swipe" data-v="hi">' + bico("msg") + 'Say hi</button></div><button type="button" class="sw-pass" data-act="swipe" data-v="pass">Not now \u00b7 Pass</button></div>';
   }
   function deckHtml(list) {
     var sg = deckSig(); if (sg !== DECK.sig) { DECK.sig = sg; DECK.idx = 0; DECK.hist = []; }
@@ -640,7 +640,7 @@
     if (dview() === "swipe") { g.className = "sw-wrap"; g.innerHTML = deckHtml(list); bindDeck(); decorate(g); return; }
     g.className = "grid";
     g.innerHTML = list.length ? list.map(function (m) {
-      return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + '</div>' + rvBadge(m) + '<div class="actions act2">' + rvBtn("ask", m.id, "Ask for a review") + rvBtn("leave", m.id, "Leave a review") + '</div><div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">' + bico("user") + 'View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">' + bico("msg") + 'Message</a></div>' + dayCounts(m) + '</article>';
+      return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + '</div>' + rvBadge(m) + '<div class="actions act2">' + rvBtn("ask", m.id, "Ask for a swap") + rvBtn("leave", m.id, "Leave a review") + '</div><div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">' + bico("user") + 'View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">' + bico("msg") + 'Message</a></div>' + dayCounts(m) + '</article>';
     }).join("") : '<div class="card" style="grid-column:1/-1"><h3>No members match</h3><p>Try another trade or add a region.</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset">Reset filters</button></div></div>';
     noOrphans(g.parentNode);
   }
@@ -667,7 +667,7 @@
     return '<div class="me-page mem-page"><div class="me-cover"' + (cv ? ' style="background-image:url(' + esc(cv) + ')"' : "") + '><a class="me-edit" href="#directory">&lsaquo; Members</a></div>' +
       '<div class="me-head">' + av(m, "av me-av") + '<h1 class="me-name">' + esc(m.name) + '</h1><p class="me-biz">' + esc(m.biz) + '</p>' + gstars(m) +
       '<div class="me-pills me-center"><span class="pill pill-trade">' + esc(m.trade) + "</span>" + locPill(m) + pills(m.regions || []) + '<span class="pill pill-ok">Available now</span></div>' + dayCounts(m) +
-      '<div class="me-actions mem-actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a>' + rvBtn("ask", m.id, "Ask for a review") + rvBtn("leave", m.id, "Leave a review") + '' + frBtn + (PHASE2 ? '<button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button>' : "") + "</div></div>" +
+      '<div class="me-actions mem-actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a>' + rvBtn("ask", m.id, "Ask for a swap") + rvBtn("leave", m.id, "Leave a review") + '' + frBtn + (PHASE2 ? '<button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button>' : "") + "</div></div>" +
       (status ? '<div class="me-card">' + status + "</div>" : "") + blocks + "</div>";
   }
 
@@ -1746,7 +1746,7 @@
     var target = rm
       ? '<input type="hidden" id="arWho" value="' + rm.id + '"><div class="ar-to"><span class="ar-lbl">Asking</span><div class="ar-card">' + av(rm) + '<div><strong>' + esc(rm.name) + '</strong><small>' + esc(rm.trade) + " · " + esc(rm.biz) + "</small></div></div></div>"
       : '<label class="field"><span>Ask</span><select id="arWho">' + opts + "</select></label>";
-    modal("Ask for a Google Review", target + '<label class="field"><span>Message</span><textarea id="arTxt" rows="4">' + esc(askMsg(rm || M[0])) + "</textarea></label>", [["Cancel", "ghost", "close"], ["Send request", "primary", "send"]], null);
+    modal("Ask for a Google Review swap", target + '<label class="field"><span>Message</span><textarea id="arTxt" rows="4">' + esc(askMsg(rm || M[0])) + "</textarea></label>", [["Cancel", "ghost", "close"], ["Send swap request", "primary", "send"]], null);
     var sel = document.getElementById("arWho"), tx0 = document.getElementById("arTxt");
     if (sel && sel.tagName === "SELECT") sel.addEventListener("change", function () { var mm = byId(sel.value); if (mm) tx0.value = askMsg(mm); });
     var who = document.getElementById("arWho");
