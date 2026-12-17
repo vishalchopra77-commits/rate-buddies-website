@@ -246,13 +246,13 @@
   }
 
   /* ---------- nav + footer ---------- */
-  var NAVS = [["home", "Home"], ["directory", "Find a Buddie"], ["reviews", "Google Reviews"], ["recommendations", "Recommendations"], ["badges", "Badges"], ["messages", "Messages"]];
+  var NAVS = [["home", "Home"], ["directory", "Find a Buddie"], ["reviews", "Google Reviews"], ["recommendations", "Recommendations"], ["badges", "Badges"], ["inbox", "Inbox"]];
   function navSection(r) {
     if (r === "member" || r === "directory") return "directory";
     if (r === "reviews" || r === "incoming-swap" || r === "pending" || r === "deliver" || r === "report") return "reviews";
     if (r === "recommendations" || r === "rec-compose" || r === "fb-recommend" || r === "promo-queue") return "recommendations";
     if (r === "badges") return "badges";
-    if (r === "messages") return "messages";
+    if (r === "messages" || r === "inbox") return "inbox";
     if (r === "home") return "home";
     return "";
   }
@@ -325,7 +325,7 @@
       var ucat = 0; try { Object.keys(S.threads).forEach(function (k) { var t = S.threads[k], l = t[t.length - 1]; if (l && !l.me) ucat++; }); } catch (e) {}
       var bdg = function (n) { return n ? '<i class="ab">' + n + "</i>" : ""; };
       navEl.insertAdjacentHTML("afterbegin", '<div class="app-top"><a class="app-logo" href="#home"><img src="logo-192.png" alt="Rate Buddies"></a><b class="app-title">' + esc(tt === "Find a Buddie" ? "Members" : tt === "Google Reviews" ? "Reviews" : tt) + '</b><a class="app-ic" href="#messages" aria-label="Messages">' + ico("messages") + bdg(ucat) + '</a><a class="app-ic" href="#notifications" aria-label="Notifications">' + ico("notifications") + bdg(unread) + "</a></div>");
-      var tabs = [["home", "Home", "home"], ["directory", "Members", "directory"], ["reviews", "Reviews", "reviews"], ["messages", "Chats", "messages"], ["account", "Me", "account"]];
+      var tabs = [["home", "Home", "home"], ["directory", "Members", "directory"], ["reviews", "Reviews", "reviews"], ["inbox", "Inbox", "messages"], ["account", "Me", "account"]];
       var tb = document.getElementById("apptabs");
       if (!tb) { tb = document.createElement("nav"); tb.id = "apptabs"; tb.setAttribute("aria-label", "App tabs"); document.body.appendChild(tb); }
       tb.innerHTML = tabs.map(function (t) { var a = (t[0] === on) || (t[0] === cur); return '<a href="#' + t[0] + '"' + (a ? ' class="on" aria-current="page"' : "") + ">" + ico(t[2]) + "<span>" + t[1] + "</span></a>"; }).join("");
@@ -879,6 +879,105 @@
 
   var THREAD = null;
   function threadName(k) { return k === "group" ? "Hills tradies (group)" : byId(k).name; }
+
+  /* ---------- Inbox: requests, approvals and messages in one place ---------- */
+  var IB = { tab: "all", sel: null, q: "", open: false };
+  var IBCAT = { new: "act", todo: "act", check: "act", msg: "act", sent: "wait", changes: "wait", out: "wait", done: "done" };
+  var IBLAB = { new: ["Needs your answer", "act"], todo: ["Your turn", "act"], check: ["Check their review", "act"], msg: ["Message", "msg"], sent: ["Waiting for them", "wait"], changes: ["Changes requested", "wait"], out: ["Waiting for their answer", "wait"], done: ["Done", "ok"] };
+  function ibWho(it) { var m = byId(it.who); if (m) return { m: m, n: m.name, f: first(m) }; return { m: null, n: it.who === "group" ? "Hills tradies" : String(it.who), f: it.who === "group" ? "The group" : String(it.who) }; }
+  function ibItems() {
+    var out = [];
+    (S.requests || []).forEach(function (q) {
+      if (q.status !== "open") return; var m = byId(q.from); if (!m) return;
+      var sw = /swap/i.test(q.text || ""), pic = /picture|photo/i.test(q.text || "");
+      out.push({ k: "rq:" + q.id, st: "new", who: q.from, w: q.when || "Recently", kind: sw ? "swap" : "one", pic: pic, line: sw ? "Wants to swap Google reviews" : "Asked for a Google review", text: q.text || "", rq: q.id, tl: [[first(m) + " asked you for a " + (sw ? "review swap" : "Google review"), q.when || ""]] });
+    });
+    (S.deliv || []).forEach(function (d) {
+      var m = byId(d.who); if (!m) return; var f = first(m), st, line;
+      if (d.dir === "in" && d.status === "submitted") { st = "check"; line = f + " submitted a review"; }
+      else if (d.dir === "out" && d.status === "revision") { st = "todo"; line = f + " asked you for changes"; }
+      else if (d.dir === "out" && d.status === "submitted") { st = "sent"; line = "Review sent. Waiting for " + f; }
+      else if (d.dir === "in" && d.status === "revision") { st = "changes"; line = "You asked " + f + " for changes"; }
+      else if (d.status === "done") { st = "done"; line = d.dir === "in" ? "You accepted " + f + "’s review" : f + " accepted your review"; }
+      else return;
+      var th = d.thread || [], last = th[th.length - 1];
+      out.push({ k: "dv:" + d.id, st: st, who: d.who, w: (last && last.w) || "Recently", kind: "review", line: line, dv: d.id, text: d.text || "", link: d.url || "",
+        tl: th.map(function (e) { var by = e.by === "me" ? "You" : f, what = { submitted: "submitted the review", resubmitted: "sent an update", changes: "asked for changes", accepted: "accepted the review" }[e.kind] || e.kind; return [by + " " + what + (e.note ? ": " + e.note : ""), e.w || ""]; }) });
+    });
+    (S.pending || []).forEach(function (pd) {
+      var m = byId(pd.to); if (!m || pd.status !== "waiting") return;
+      out.push({ k: "pd:" + pd.id, st: "out", who: pd.to, w: pd.when || "Recently", kind: /swap/i.test(pd.text || "") ? "swap" : "one", line: "You asked " + first(m) + " for a review", text: pd.text || "", tl: [["You asked " + first(m) + " for a review", pd.when || ""]] });
+    });
+    Object.keys(S.threads || {}).forEach(function (k) {
+      var t = S.threads[k]; if (!t || !t.length) return; if (k !== "group" && !byId(k)) return;
+      var l = t[t.length - 1];
+      out.push({ k: "ch:" + k, st: "msg", who: k, w: l.w || "", unread: !l.me, kind: "msg", line: (l.me ? "You: " : "") + (l.t || ""), chat: t.slice(-5), tl: [] });
+    });
+    return out;
+  }
+  function ibPass(it, t) { var c = IBCAT[it.st]; if (t === "all") return true; if (t === "act") return c === "act"; if (t === "wait") return c === "wait"; if (t === "msg") return it.kind === "msg"; if (t === "done") return c === "done"; return true; }
+  function ibCounts(list) { var c = { all: list.length, act: 0, wait: 0, msg: 0, done: 0 }; list.forEach(function (it) { var k = IBCAT[it.st]; if (it.st === "msg" && !it.unread) { c.msg++; return; } if (k === "act") c.act++; if (k === "wait") c.wait++; if (k === "done") c.done++; if (it.kind === "msg") c.msg++; }); return c; }
+  function ibChips(it) {
+    var h = ""; if (it.kind === "swap") h += '<span class="ib-chip swap">Review swap</span>'; if (it.kind === "one") h += '<span class="ib-chip one">One-way review</span>'; if (it.pic) h += '<span class="ib-chip pic">Picture requested</span>';
+    var l = IBLAB[it.st]; if (it.st === "msg" && !it.unread) l = ["Chat", "msg"]; return h + '<span class="ib-chip ' + l[1] + '">' + l[0] + "</span>";
+  }
+  function ibRows() {
+    var list = ibItems(), q = (IB.q || "").toLowerCase();
+    var rows = list.filter(function (it) { if (!ibPass(it, IB.tab)) return false; if (it.st === "msg" && IB.tab === "act" && !it.unread) return false; return !q || (ibWho(it).n + " " + it.line).toLowerCase().indexOf(q) > -1; });
+    var ord = { act: 0, wait: 1, done: 2 }; rows.forEach(function (it, i) { it._i = i; });
+    rows.sort(function (a, b) { var ca = (a.st === "msg" && !a.unread) ? "wait" : IBCAT[a.st], cb = (b.st === "msg" && !b.unread) ? "wait" : IBCAT[b.st]; return (ord[ca] - ord[cb]) || (a._i - b._i); });
+    return rows;
+  }
+  function ibListHtml() {
+    var rows = ibRows(), h = "", last = "";
+    rows.forEach(function (it) {
+      var k = (it.st === "msg" && !it.unread) ? "wait" : IBCAT[it.st];
+      if (k !== last) { last = k; h += '<div class="ib-grp">' + ({ act: "Needs your action", wait: "Waiting on others", done: "Done" })[k] + "</div>"; }
+      var p = ibWho(it);
+      h += '<div class="ib-it' + (it.k === IB.sel ? " sel" : "") + (it.unread ? " unr" : "") + '" role="button" tabindex="0" data-act="ib-sel" data-v="' + esc(it.k) + '">' + (p.m ? av(p.m) : '<span class="av">HT</span>') + '<div class="ib-im"><div class="ib-l1"><span class="ib-nm">' + esc(p.n) + '</span><span class="ib-wh">' + esc(it.w) + '</span></div><div class="ib-l2">' + esc(it.line) + '</div><div class="ib-chips">' + ibChips(it) + "</div></div></div>";
+    });
+    return h || '<div class="ib-empty"><b>Nothing here</b>Requests, approvals and messages will show up in this list.</div>';
+  }
+  function ibActions(it) {
+    var p = ibWho(it), f = p.f;
+    if (it.st === "new") return '<div class="ib-acts"><button type="button" class="btn btn-primary btn-sm" data-act="leave-review" data-v="' + it.rq + '">' + gG(16) + ' Leave my review</button>' + (LIVE() ? "" : '<button type="button" class="btn btn-ghost btn-sm" data-act="ib-skip" data-v="' + it.rq + '">Not now</button>') + '<a class="btn btn-ghost btn-sm" href="#messages/' + it.who + '">Message ' + esc(f) + '</a></div><p class="ib-hint">' + (it.kind === "swap" ? esc(f) + " is notified when you submit. Then " + esc(f) + " leaves one for you." : "You leave a review for " + esc(f) + ". You will not get one back.") + "</p>";
+    if (it.st === "check") return '<div class="ib-acts"><button type="button" class="btn btn-primary btn-sm" data-act="dv-accept" data-v="' + it.dv + '">Accept review</button><button type="button" class="btn btn-ghost btn-sm" data-act="dv-changes" data-v="' + it.dv + '">Request changes</button></div><p class="ib-hint">You can ask for changes up to 3 times.</p>';
+    if (it.st === "todo") return '<div class="ib-acts"><button type="button" class="btn btn-primary btn-sm" data-act="dv-resubmit" data-v="' + it.dv + '">Update my review</button></div>';
+    if (it.st === "msg") return '<div class="ib-acts"><a class="btn btn-primary btn-sm" href="#messages/' + it.who + '">Open chat</a></div>';
+    if (it.st === "done") return "";
+    return '<div class="ib-banner"><b>Nothing to do right now</b>You will be notified as soon as ' + esc(f) + " replies.</div>";
+  }
+  function ibDetailHtml() {
+    var it = ibItems().filter(function (x) { return x.k === IB.sel; })[0];
+    if (!it) return '<div class="ib-empty" style="padding-top:90px"><b>Select an item</b>Pick a request or message on the left to see the details.</div>';
+    var p = ibWho(it), m = p.m, f = p.f;
+    var head = '<button type="button" class="ib-back" data-act="ib-back">&lsaquo; Inbox</button><div class="ib-dh">' + (m ? av(m, "av ib-big") : '<span class="av ib-big">HT</span>') + '<div class="ib-dt"><h2>' + esc(p.n) + "</h2>" + (m ? '<div class="ib-m">' + esc(m.trade) + " · " + esc(m.biz) + "</div>" + gstars(m) + '<div class="ib-links"><a href="#member/' + m.id + '">View profile</a></div>' : "") + "</div></div>" + (m ? dayCounts(m) : "");
+    var ban = it.kind === "swap" ? '<div class="ib-banner swap"><b>Review swap</b>You review ' + esc(f) + " and " + esc(f) + " reviews you." + (it.pic ? " " + esc(f) + " asked for a picture with the review." : "") + "</div>" : it.kind === "one" ? '<div class="ib-banner one"><b>One-way review</b>' + esc(f) + " is asking for a review only. You will not get one back." + (it.pic ? " A picture was requested." : "") + "</div>" : "";
+    var tl = it.tl && it.tl.length ? '<ul class="ib-tl">' + it.tl.map(function (e, i) { return '<li' + (i === it.tl.length - 1 ? ' class="now"' : "") + ">" + esc(e[0]) + (e[1] ? "<small>" + esc(e[1]) + "</small>" : "") + "</li>"; }).join("") + "</ul>" : "";
+    var body = "";
+    if (it.chat) body = '<div class="ib-chat">' + it.chat.map(function (c) { return '<div class="ib-bub' + (c.me ? " me" : "") + '">' + esc(c.t || "") + "</div>"; }).join("") + "</div>";
+    else if (it.text) body = '<div class="ib-msg">' + esc(it.text) + (it.link ? '<br><small>' + esc(it.link) + "</small>" : "") + "</div>";
+    return head + '<div class="ib-db">' + ban + tl + body + ibActions(it) + "</div>";
+  }
+  function ibTabsHtml() {
+    var c = ibCounts(ibItems()), T = [["all", "All"], ["act", "Needs action"], ["wait", "Waiting"], ["msg", "Messages"], ["done", "Done"]];
+    return T.map(function (t) { var n = c[t[0]]; return '<button type="button" class="ib-tab' + (IB.tab === t[0] ? " on" : "") + '" data-act="ib-tab" data-v="' + t[0] + '">' + t[1] + "<i" + (n ? "" : ' class="z"') + ">" + n + "</i></button>"; }).join("");
+  }
+  function ibFill() {
+    var l = document.getElementById("ibList"); if (!l) return;
+    l.innerHTML = ibListHtml(); var t = document.getElementById("ibTabs"); if (t) t.innerHTML = ibTabsHtml(); var d = document.getElementById("ibDetail"); if (d) d.innerHTML = ibDetailHtml();
+    var lay = document.getElementById("ibLayout"); if (lay) lay.classList.toggle("open", !!IB.open);
+  }
+  function pageInbox() {
+    if (!S.signedIn) return pageHero("Inbox", "Your requests, approvals and messages in one place.", "img/illust-banner-directory.jpg") + signinPrompt("your inbox");
+    var list = ibItems(), c = ibCounts(list);
+    if (!IB.sel || !list.some(function (x) { return x.k === IB.sel; })) { var first_ = ibRows()[0]; IB.sel = first_ ? first_.k : null; }
+    var sub = c.act ? c.act + " thing" + (c.act === 1 ? " needs" : "s need") + " your attention." : "You are all caught up.";
+    return '<div class="view-wrap ib-wrap"><div class="ib-head"><div><h1 class="ib-h1">Inbox</h1><p class="ib-sub">' + sub + '</p></div></div>' + myDayCounts() +
+      '<div class="ib-bar"><div class="ib-tabs" id="ibTabs">' + ibTabsHtml() + '</div><input class="ib-search" id="ibQ" placeholder="Search people or messages" aria-label="Search inbox" value="' + esc(IB.q) + '"></div>' +
+      '<div class="ib-layout' + (IB.open ? " open" : "") + '" id="ibLayout"><div class="ib-list" id="ibList">' + ibListHtml() + '</div><div class="ib-detail" id="ibDetail">' + ibDetailHtml() + "</div></div></div>";
+  }
+  document.addEventListener("input", function (e) { if (e.target && e.target.id === "ibQ") { IB.q = e.target.value; var l = document.getElementById("ibList"); if (l) l.innerHTML = ibListHtml(); } });
   function pageMessages(id) {
     if (!S.signedIn) return pageHero("Messages", "Chat with members in your areas.", "img/illust-banner-directory.jpg") + signinPrompt("your messages");
     var prefill = "";
@@ -1387,6 +1486,7 @@
     "fb-recommend": function (p) { return pageFbRecommend(p.id); },
     badges: function () { return pageBadges(); },
     messages: function (p) { return pageMessages(p.id); },
+    inbox: function () { return pageInbox(); },
     account: function () { return pageMe(); },
     me: function () { return pageMe(); },
     "edit-profile": function () { return pageEditProfile(); },
@@ -1555,6 +1655,10 @@
       case "photo-pick": var pi = document.getElementById("ph_" + v); if (pi) pi.click(); break;
       case "photo-remove": if (LIVE()) { RBL.removePhoto(v).then(function (ok) { if (ok) { toast("Picture removed."); rerender(); } }); } else { S.profile[v] = ""; save(); toast("Picture removed."); rerender(); } break;
       case "dir-view": try { localStorage.setItem("rb_dir_view", v); } catch (e) {} rerender(); break;
+      case "ib-tab": IB.tab = v; ibFill(); break;
+      case "ib-sel": IB.sel = v; IB.open = true; ibFill(); try { window.scrollTo(0, 0); } catch (er) {} break;
+      case "ib-back": IB.open = false; ibFill(); break;
+      case "ib-skip": (S.requests || []).forEach(function (q) { if (q.id === v) q.status = "skipped"; }); save(); toast("Request skipped."); rerender(); break;
       case "swipe": swipeAct(v); break;
       case "dir-filters": DIR.fopen = !DIR.fopen; var sd = el.closest("aside.side"); if (sd) { sd.classList.toggle("collapsed", !DIR.fopen); el.setAttribute("aria-expanded", String(!!DIR.fopen)); } break;
       case "dir-reset": DIR = { q: "", trade: "", regions: S.myRegions.slice(), sort: "reviews", need: false }; toast("Filters reset to your regions."); go("directory"); break;
