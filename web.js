@@ -1380,7 +1380,7 @@
       var st = curState();
       if (areas && !st) h += '<p class="au-hint">Choose your country and ' + esc((L.country ? term(L.country, 0) : "state").toLowerCase()) + " above to see areas.</p>";
       if (areas && st) {
-        h += '<div class="field"><span>Where do you work' + (L.state ? ' in ' + esc(L.state) : '') + '? (pick at least one ' + (UNIT[L.country] || ['area'])[0] + ')</span>';
+        h += '<div class="field"><span>Select at least one ' + (UNIT[L.country] || ['area'])[0] + (L.state ? ' in ' + esc(L.state) : '') + '</span>';
         [["metro", "Metro"], ["regional", "Regional"]].forEach(function (k) {
           var ls = st.regions.filter(function (r) { return r.type === k[0]; }); if (!ls.length) return;
           var all = ls.every(function (r) { return L.regions.indexOf(r.id) > -1; });
