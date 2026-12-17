@@ -48,6 +48,7 @@
   RBL.afterAuth = async function (quiet) {
     var w = W(), u = (await db.auth.getUser()).data.user; if (!u) return false;
     var p = await db.from("profiles").select(COLS).eq("id", u.id).maybeSingle();
+    if (p.error) p = await db.from("profiles").select(COLS.replace(",google_rating,google_review_count", "")).eq("id", u.id).maybeSingle();
     if (p.error || !p.data) { await db.auth.signOut({ scope: "local" }); return false; }
     me = p.data;
     try { var c = await db.rpc("member_contact", { target: u.id }); if (c.data && c.data[0]) me.phone = c.data[0].phone; } catch (e) {}
@@ -302,6 +303,7 @@
     var w = W(), S = w.S, M = w.M; if (!me) return;
     var nm = idName();
     var pr = await db.from("profiles").select(COLS).eq("status", "approved").is("archived_at", null);
+    if (pr.error) pr = await db.from("profiles").select(COLS.replace(",google_rating,google_review_count", "")).eq("status", "approved").is("archived_at", null);
     var list = pr.data || [], byId = {};
     M.length = 0;
     list.forEach(function (p) {
