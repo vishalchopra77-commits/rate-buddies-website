@@ -277,12 +277,26 @@
     if (r.error) { w.toast(r.error.code === "23505" ? "You already have an open swap request with this member." : (r.error.message || "Could not send.")); return false; }
     await RBL.sync(); return true;
   };
-  RBL.leaveReview = async function (toId, swapId) {
-    var row = { from_member_id: me.id, to_member_id: toId, status: "done" }; if (swapId) row.swap_id = swapId;
-    var r = await db.from("google_reviews").insert(row);
-    if (r.error) { W().toast(/already left/i.test(r.error.message) ? "You have already left 3 Google Reviews today. You can leave more tomorrow." : /Daily limit/i.test(r.error.message) ? "Daily limit reached: this member has received 3 Google Reviews today." : r.error.message); return false; }
-    await RBL.sync(); return true;
-  };
+  async function dvUpload(blobs) {
+    var out = [];
+    for (var i = 0; i < (blobs || []).length; i++) {
+      var path = me.id + "/" + Date.now() + "-" + i + ".jpg";
+      var up = await db.storage.from("review-attachments").upload(path, blobs[i], { contentType: "image/jpeg" });
+      if (up.error) throw up.error; out.push(path);
+    }
+    return out;
+  }
+  async function dvCall(fn, args, blobs) {
+    try {
+      if (fn !== "accept_review") args.p_attach = await dvUpload(blobs);
+      var r = await db.rpc(fn, args); if (r.error) throw r.error;
+      await RBL.sync(); return true;
+    } catch (e) { W().toast((e && e.message) || "Something went wrong. Please try again."); return false; }
+  }
+  RBL.submitReview = function (toId, swapId, url, text, blobs) { return dvCall("submit_review", { p_to: toId, p_swap: swapId || null, p_url: url || null, p_text: text || null }, blobs); };
+  RBL.acceptReview = function (id) { return dvCall("accept_review", { p_review: id }, []).then(function (ok) { return ok; }); };
+  RBL.requestChanges = function (id, note, blobs) { return dvCall("request_revision", { p_review: id, p_note: note }, blobs); };
+  RBL.resubmitReview = function (id, url, text, note, blobs) { return dvCall("resubmit_review", { p_review: id, p_url: url || null, p_text: text || null, p_note: note || null }, blobs); };
 
   RBL.ensureDm = async function (otherId) {
     var key = [me.id, otherId].sort().join(":");
@@ -311,10 +325,26 @@
       var n = ((p.first_name || "") + " " + (p.last_name || "")).trim() || "Member";
       M.push({ id: p.id, name: n, trade: p.trade || "", biz: p.business || "", rating: Number(p.google_rating) || 0, reviews: (p.google_review_count != null ? p.google_review_count : (p.reviews_received_count || 0)), swaps: p.reviews_received_count || 0, fb: 0, regions: (p.regions || []).map(nm), state: p.state || "", img: "", joined: Math.max(1, Math.round((Date.now() - new Date(p.created_at)) / 6048e5)), bio: p.bio || "" });
     });
-    var rv = await db.from("google_reviews").select("id,from_member_id,to_member_id,status,swap_id,done_at,created_at");
+    var rv = await db.from("google_reviews").select("id,from_member_id,to_member_id,status,swap_id,done_at,created_at,review_url,review_text,revision_count,submitted_at"); if (rv.error) rv = await db.from("google_reviews").select("id,from_member_id,to_member_id,status,swap_id,done_at,created_at");
     var sw = await db.from("review_swaps").select("id,requester_id,recipient_id,mode,review_text,note,status,created_at").order("created_at", { ascending: false });
     rows.reviews = rv.data || []; rows.swaps = sw.data || [];
     try { var dc = await db.rpc("review_day_counts"); if (!dc.error && dc.data) { var dcm = {}; dc.data.forEach(function (x) { dcm[x.member_id] = x; }); M.forEach(function (m) { var x = dcm[m.id]; if (x) { m.recToday = x.received; m.gaveToday = x.given; } }); var mx = dcm[me.id]; S.todayRec = mx ? mx.received : 0; S.todayGave = mx ? mx.given : 0; } } catch (e) {}
+    S.deliv = [];
+    try {
+      var ev = await db.from("review_events").select("review_id,actor_id,kind,note,review_url,review_text,attachments,created_at").order("created_at");
+      var evs = ev.data || [], paths = [];
+      evs.forEach(function (e) { (e.attachments || []).forEach(function (p) { paths.push(p); }); });
+      var urlMap = {};
+      if (paths.length) { var su = await db.storage.from("review-attachments").createSignedUrls(paths, 3600); (su.data || []).forEach(function (x) { if (x.signedUrl) urlMap[x.path] = x.signedUrl; }); }
+      var byRev = {}; evs.forEach(function (e) { (byRev[e.review_id] = byRev[e.review_id] || []).push(e); });
+      var kinds = { submitted: "submitted", resubmitted: "resubmitted", revision_requested: "changes", accepted: "accepted" };
+      rows.reviews.slice().sort(function (a, b) { return String(b.submitted_at || b.created_at).localeCompare(String(a.submitted_at || a.created_at)); }).forEach(function (r) {
+        if (["submitted", "revision", "done"].indexOf(r.status) < 0 || !r.submitted_at) return;
+        var mine = r.from_member_id === me.id, other = mine ? r.to_member_id : r.from_member_id; if (!byId[other]) return;
+        S.deliv.push({ id: r.id, dir: mine ? "out" : "in", who: other, status: r.status, url: r.review_url || "", text: r.review_text || "", rev: r.revision_count || 0,
+          thread: (byRev[r.id] || []).map(function (e) { return { by: e.actor_id === me.id ? "me" : "them", kind: kinds[e.kind] || e.kind, note: e.note || "", att: (e.attachments || []).map(function (p) { return urlMap[p]; }).filter(Boolean), w: when(e.created_at) }; }) });
+      });
+    } catch (e) {}
     var reviewedBack = {}; var given = 0; S.received = []; S.givenList = [];
     rows.reviews.forEach(function (r) {
       if (r.status !== "done") return;

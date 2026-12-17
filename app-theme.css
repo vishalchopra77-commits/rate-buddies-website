@@ -423,3 +423,32 @@ body.has-side main#view .dir-status { padding-top: 0; }
 .day-count .dc-out .dc-d i.on { background: #0F9F6E; }
 .day-count .dc b { min-width: 44px; text-align: right; font-weight: 800; color: #101A33; font-size: 13px; }
 .day-count .dc.full b { color: #B45309; }
+
+/* Card + swipe extra buttons */
+body.has-side main#view .card.tr .actions.act2, .card.tr .actions.act2 { margin-top: 8px; }
+.sw-b.lv { color: #1A8F5A; border-color: #BFE6D0; } .sw-b.lv:hover { background: #ECF8F1; }
+@media (max-width: 520px) { .sw-btns { gap: 8px; } .sw-b { width: 64px; font-size: 11px; } }
+
+/* Review delivery: approvals */
+.dv-banner { display: flex; flex-direction: column; gap: 2px; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: #FFF7E6; border: 1px solid #F6D58E; color: #7A4B00; text-decoration: none; }
+.dv-banner b { font-size: 15px; } .dv-banner span { font-size: 13px; }
+.dv-card { display: block; margin-bottom: 14px; }
+.dv-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.dv-q { margin: 12px 0 6px; padding: 10px 14px; border-left: 4px solid #1A5FD4; background: #F3F5FA; border-radius: 0 10px 10px 0; font-size: 14.5px; color: #101A33; }
+.dv-link { margin: 6px 0; font-size: 13.5px; }
+.dv-thread { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.dv-ev { padding: 8px 12px; border-radius: 10px; background: #fff; border: 1px solid #E2E8F0; font-size: 13.5px; }
+.dv-ev.dv-changes { background: #FEF2F2; border-color: #FECACA; }
+.dv-ev.dv-accepted { background: #ECF8F1; border-color: #BFE6D0; }
+.dv-evh small { color: #5A6780; margin-left: 6px; }
+.dv-note { margin: 4px 0 0; color: #101A33; }
+.dv-atts, .dv-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.dv-atts img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid #E2E8F0; display: block; }
+.dv-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.dv-th { position: relative; display: inline-block; }
+.dv-th img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid #E2E8F0; display: block; }
+.dv-th button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: #0A1328; color: #fff; font-size: 14px; line-height: 1; cursor: pointer; }
+.dv-pics { display: grid; gap: 8px; margin-top: 10px; } .dv-add { justify-self: start; cursor: pointer; }
+.dv-intro { margin: 0 0 12px; }
+.status.bad { background: #FEE2E2; color: #B91C1C; }
+.dv-card, article.rv-card.dv-card { width: 100%; max-width: none; box-sizing: border-box; }

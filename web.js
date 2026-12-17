@@ -71,6 +71,10 @@
       { from: "amelia", stars: 5, text: "Vishal sorted a termite inspection quickly and explained everything clearly.", when: "2 days ago" },
       { from: "mei", stars: 5, text: "On time, tidy and fair price for a general pest treatment.", when: "Last week" }
     ],
+    deliv: [
+      { id: "dv1", dir: "in", who: "luca", status: "submitted", url: "", text: "Vishal did a great job on our termite inspection. Turned up on time, explained everything and left the place spotless.", rev: 0, thread: [{ by: "them", kind: "submitted", note: "", att: [], w: "Today" }] },
+      { id: "dv2", dir: "out", who: "tom", status: "revision", url: "", text: "Tom did a fine job on the side gate.", rev: 1, thread: [{ by: "me", kind: "submitted", note: "", att: [], w: "Yesterday" }, { by: "them", kind: "changes", note: "Could you mention what work was done (the side gate) and add a photo of the finished gate?", att: [], w: "Today" }] }
+    ],
     requests: [
       { id: "rq1", from: "luca", text: "Luca would like a Google Business Review for the bathroom tiling he did for you.", status: "open" },
       { id: "rq2", from: "grace", text: "Grace asked for a Google Business Review after her end-of-lease clean.", status: "open" }
@@ -116,8 +120,9 @@
 
   var S = load();
   function LIVE() { return !!(window.RBL && RBL.live); }
-  if (LIVE()) { S = clone(DEFAULT); S.signedIn = false; S.me = null; M.length = 0; S.received = []; S.requests = []; S.pending = []; S.vouchesGot = []; S.vouchesGave = []; S.promo = []; S.recs = []; S.notifs = []; S.threads = {}; S.friends = {}; S.myRegions = []; S.given = 0; S.pins = []; }
+  if (LIVE()) { S = clone(DEFAULT); S.signedIn = false; S.me = null; M.length = 0; S.received = []; S.requests = []; S.pending = []; S.deliv = []; S.vouchesGot = []; S.vouchesGave = []; S.promo = []; S.recs = []; S.notifs = []; S.threads = {}; S.friends = {}; S.myRegions = []; S.given = 0; S.pins = []; }
   if (S.me) Object.assign(ME, S.me);
+  if (!S.deliv) S.deliv = LIVE() ? [] : clone(DEFAULT.deliv);
   function load() {
     try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); return merge(clone(DEFAULT), o); } } catch (e) {}
     return clone(DEFAULT);
@@ -244,7 +249,7 @@
   var NAVS = [["home", "Home"], ["directory", "Find a Buddie"], ["reviews", "Google Reviews"], ["recommendations", "Recommendations"], ["badges", "Badges"], ["messages", "Messages"]];
   function navSection(r) {
     if (r === "member" || r === "directory") return "directory";
-    if (r === "reviews" || r === "incoming-swap" || r === "pending" || r === "report") return "reviews";
+    if (r === "reviews" || r === "incoming-swap" || r === "pending" || r === "deliver" || r === "report") return "reviews";
     if (r === "recommendations" || r === "rec-compose" || r === "fb-recommend" || r === "promo-queue") return "recommendations";
     if (r === "badges") return "badges";
     if (r === "messages") return "messages";
@@ -593,7 +598,8 @@
     var m = list[i], nx = list[i + 1];
     return '<div class="sw-count">' + (i + 1) + " of " + n + ' · swipe right to say hi, left to pass</div><div class="sw-stack">' + (nx ? card(nx, false) : "") + card(m, true) + '</div>' +
       '<div class="sw-btns"><button type="button" class="sw-b no" data-act="swipe" data-v="pass" aria-label="Pass">' + bico("plus", "sw-ico x") + '<span>Pass</span></button>' +
-      '<button type="button" class="sw-b rv" data-act="ask-review" data-v="' + m.id + '" aria-label="Request a Google Review">' + bico("star", "sw-ico") + '<span>Review</span></button>' +
+      '<button type="button" class="sw-b rv" data-act="ask-review" data-v="' + m.id + '" aria-label="Ask for a Google Review">' + bico("send", "sw-ico") + '<span>Ask</span></button>' +
+      '<button type="button" class="sw-b lv" data-act="give-review" data-v="' + m.id + '" aria-label="Leave a Google Review">' + bico("star", "sw-ico") + '<span>Leave</span></button>' +
       '<a class="sw-b pf" href="#member/' + m.id + '" aria-label="View profile">' + bico("user", "sw-ico") + '<span>Profile</span></a>' +
       '<button type="button" class="sw-b yes" data-act="swipe" data-v="hi" aria-label="Say hi">' + bico("msg", "sw-ico") + '<span>Say hi</span></button></div>' + undo;
   }
@@ -628,7 +634,7 @@
     if (dview() === "swipe") { g.className = "sw-wrap"; g.innerHTML = deckHtml(list); bindDeck(); decorate(g); return; }
     g.className = "grid";
     g.innerHTML = list.length ? list.map(function (m) {
-      return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + '</div>' + rvBadge(m) + '<div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Message</a></div>' + dayCounts(m) + '</article>';
+      return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + '</div>' + rvBadge(m) + '<div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Message</a></div><div class="actions act2"><button type="button" class="btn btn-ghost btn-sm" data-act="ask-review" data-v="' + m.id + '">Ask for a review</button><button type="button" class="btn btn-ghost btn-sm" data-act="give-review" data-v="' + m.id + '">Leave a review</button></div>' + dayCounts(m) + '</article>';
     }).join("") : '<div class="card" style="grid-column:1/-1"><h3>No members match</h3><p>Try another trade or add a region.</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset">Reset filters</button></div></div>';
     noOrphans(g.parentNode);
   }
@@ -655,7 +661,7 @@
     return '<div class="me-page mem-page"><div class="me-cover"' + (cv ? ' style="background-image:url(' + esc(cv) + ')"' : "") + '><a class="me-edit" href="#directory">&lsaquo; Members</a></div>' +
       '<div class="me-head">' + av(m, "av me-av") + '<h1 class="me-name">' + esc(m.name) + '</h1><p class="me-biz">' + esc(m.biz) + '</p>' +
       '<div class="me-pills me-center"><span class="pill pill-trade">' + esc(m.trade) + "</span>" + locPill(m) + pills(m.regions || []) + '<span class="pill pill-ok">Available now</span></div>' + gstars(m) +
-      '<div class="me-actions mem-actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a><button type="button" class="btn btn-ghost" data-act="ask-review" data-v="' + m.id + '">Request a Google Review</button>' + frBtn + (PHASE2 ? '<button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button>' : "") + "</div></div>" +
+      '<div class="me-actions mem-actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a><button type="button" class="btn btn-primary" data-act="give-review" data-v="' + m.id + '">Leave a Google Review</button><button type="button" class="btn btn-ghost" data-act="ask-review" data-v="' + m.id + '">Ask for a Google Review</button>' + frBtn + (PHASE2 ? '<button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button>' : "") + "</div></div>" +
       (status ? '<div class="me-card">' + status + "</div>" : "") + blocks + "</div>";
   }
 
@@ -666,11 +672,131 @@
   function dayCounts(m) { var r = revToday(m), g = gaveToday(m); if (r == null || g == null) return ""; return '<div class="day-count" aria-label="Today: ' + r + ' of 3 received, ' + g + ' of 3 left">' + dayRow("dc-in", "Received today", r) + dayRow("dc-out", "Left today", g) + "</div>"; }
   function revLockBox(n) { return '<div class="rv-lim"><span class="rv-lock"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span><b>Daily limit reached: ' + n + ' of 3 Google reviews today</b><small>Opens tomorrow</small></span></div><div class="rv-locked"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Locked today</div>'; }
   function revTodayLine(n) { return n == null ? "" : '<span class="rv-today' + (n >= 3 ? " full" : "") + '">Reviews today: ' + n + " of 3</span>"; }
+  /* ---------- review delivery: submit -> accept / request changes -> resubmit ---------- */
+  var DV_PICS = [];
+  function shrinkImage(file, max, cb) {
+    if (!file || !/^image\//.test(file.type)) { toast("Please choose a picture (JPG or PNG)."); return; }
+    if (file.size > 15 * 1024 * 1024) { toast("That picture is too large. Choose one under 15 MB."); return; }
+    var fr = new FileReader();
+    fr.onerror = function () { toast("Could not read that picture."); };
+    fr.onload = function () {
+      var im = new Image();
+      im.onerror = function () { toast("Could not open that picture."); };
+      im.onload = function () {
+        var sc = Math.min(1, max / Math.max(im.width, im.height)), w = Math.round(im.width * sc), h = Math.round(im.height * sc);
+        var c = document.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d");
+        x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+        c.toBlob(function (blob) { cb(blob, c.toDataURL("image/jpeg", 0.82)); }, "image/jpeg", 0.82);
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+  function dvDraw() {
+    var t = document.getElementById("dvThumbs"); if (!t) return;
+    t.innerHTML = DV_PICS.map(function (p, i) { return '<span class="dv-th"><img src="' + p.u + '" alt="Picture ' + (i + 1) + '"><button type="button" data-act="dv-rm" data-v="' + i + '" aria-label="Remove picture ' + (i + 1) + '">&times;</button></span>'; }).join("");
+  }
+  function dvBind() {
+    var f = document.getElementById("dvFile"); if (!f) return;
+    f.addEventListener("change", function () {
+      [].slice.call(f.files).forEach(function (file) {
+        if (DV_PICS.length >= 3) { toast("Up to 3 pictures."); return; }
+        shrinkImage(file, 1280, function (blob, u) { if (DV_PICS.length < 3) { DV_PICS.push({ blob: blob, u: u }); dvDraw(); } });
+      });
+      f.value = "";
+    });
+  }
+  function dvModal(cfg) {
+    if (cfg.fresh) DV_PICS = [];
+    var v = cfg.init || {};
+    var body = (cfg.intro ? '<p class="muted dv-intro">' + cfg.intro + "</p>" : "") +
+      (cfg.showReview ? '<label class="field"><span>Link to your Google Review <i>(optional)</i></span><input id="dvUrl" type="url" inputmode="url" placeholder="https://" value="' + esc(v.url || "") + '"></label><label class="field"><span>What you wrote on Google</span><textarea id="dvText" rows="4" maxlength="2000">' + esc(v.text || "") + "</textarea></label>" : "") +
+      (cfg.showNote ? '<label class="field"><span>' + esc(cfg.noteLabel) + '</span><textarea id="dvNote" rows="3" maxlength="1000">' + esc(v.note || "") + "</textarea></label>" : "") +
+      '<div class="dv-pics"><label class="btn btn-ghost btn-sm dv-add"><input type="file" id="dvFile" accept="image/*" multiple hidden>Add pictures</label><div id="dvThumbs" class="dv-thumbs"></div><small class="muted">Up to 3 pictures. Screenshots help.</small></div>';
+    modal(cfg.title, body, [["Cancel", "ghost", "close"], [cfg.ok, "primary", "go"]], null);
+    var eUrl = document.getElementById("dvUrl"), eText = document.getElementById("dvText"), eNote = document.getElementById("dvNote");
+    dvBind(); dvDraw();
+    modalCb = function () {
+      var vals = { url: eUrl ? eUrl.value.trim() : "", text: eText ? eText.value.trim() : "", note: eNote ? eNote.value.trim() : "" };
+      if (vals.url && !/^https?:\/\//i.test(vals.url)) { toast("The link should start with https://"); dvModal({ title: cfg.title, intro: cfg.intro, showReview: cfg.showReview, showNote: cfg.showNote, noteLabel: cfg.noteLabel, ok: cfg.ok, onOk: cfg.onOk, check: cfg.check, init: vals }); return; }
+      var bad = cfg.check ? cfg.check(vals) : "";
+      if (bad) { toast(bad); dvModal({ title: cfg.title, intro: cfg.intro, showReview: cfg.showReview, showNote: cfg.showNote, noteLabel: cfg.noteLabel, ok: cfg.ok, onOk: cfg.onOk, check: cfg.check, init: vals }); return; }
+      cfg.onOk(vals);
+    };
+  }
+  function dvPicUrls() { return DV_PICS.map(function (p) { return p.u; }); }
+  function dvBlobs() { return DV_PICS.map(function (p) { return p.blob; }); }
+  function dvFind(id) { return (S.deliv || []).filter(function (d) { return d.id === id; })[0]; }
+  function giveReview(toId, swapId) {
+    var rm = byId(toId); if (!rm) { toast("Choose a member first."); return; }
+    var dup = (S.deliv || []).filter(function (d) { return d.dir === "out" && d.who === toId && ["submitted", "revision", "done"].indexOf(d.status) >= 0; })[0];
+    if (dup) { toast("You have already reviewed " + first(rm) + ". Each member can only be reviewed once."); go("deliver"); return; }
+    var gv = LIVE() ? S.todayGave : null; if (gv != null && gv >= 3) { toast("You have already left 3 Google Reviews today. You can leave more tomorrow."); return; }
+    dvModal({ fresh: true, title: "Leave a Google Review for " + first(rm), intro: "Post your genuine review on " + esc(rm.name) + "’s Google Business profile first, then submit it here. " + esc(first(rm)) + " checks it and can accept it or ask for changes.", showReview: true, showNote: false, ok: "Submit for approval",
+      check: function (v) { return (!v.url && !v.text && !DV_PICS.length) ? "Add your review link, the text you wrote, or a screenshot." : ""; },
+      onOk: function (v) {
+        if (LIVE()) { RBL.submitReview(toId, swapId, v.url, v.text, dvBlobs()).then(function (ok) { if (ok) { toast("Submitted. " + first(rm) + " will check your review."); REVTAB = "deliver"; go("deliver"); } }); return; }
+        S.deliv.unshift({ id: "dv" + Date.now(), dir: "out", who: toId, status: "submitted", url: v.url, text: v.text, rev: 0, thread: [{ by: "me", kind: "submitted", note: "", att: dvPicUrls(), w: "Just now" }] });
+        save(); toast("Submitted. " + first(rm) + " will check your review (demo)."); REVTAB = "deliver"; go("deliver");
+      } });
+  }
+  function dvAccept(id) {
+    var d = dvFind(id); if (!d) return; var m = byId(d.who);
+    if (LIVE()) { RBL.acceptReview(id).then(function (ok) { if (ok) { toast("Accepted. Thanks for checking " + (m ? first(m) : "it") + "’s review."); rerender(); } }); return; }
+    d.status = "done"; d.thread.push({ by: "me", kind: "accepted", note: "", att: [], w: "Just now" });
+    S.received.unshift({ from: d.who, stars: 5, text: d.text || "Left you a Google Review.", when: "Just now" });
+    S.requests.forEach(function (q) { if (q.from === d.who && q.status === "open") q.status = "done"; });
+    save(); toast("Accepted (demo)."); rerender();
+  }
+  function dvChanges(id) {
+    var d = dvFind(id); if (!d) return; var m = byId(d.who);
+    dvModal({ fresh: true, title: "Ask " + (m ? first(m) : "them") + " for changes", intro: "Say what needs to change. You can attach pictures. They fix it and send it back for you to check.", showReview: false, showNote: true, noteLabel: "What should they change?", ok: "Send request",
+      check: function (v) { return v.note.length < 3 ? "Please say what to change." : ""; },
+      onOk: function (v) {
+        if (LIVE()) { RBL.requestChanges(id, v.note, dvBlobs()).then(function (ok) { if (ok) { toast("Sent. " + (m ? first(m) : "They") + " can update the review."); rerender(); } }); return; }
+        d.status = "revision"; d.rev = (d.rev || 0) + 1; d.thread.push({ by: "me", kind: "changes", note: v.note, att: dvPicUrls(), w: "Just now" });
+        save(); toast("Change request sent (demo)."); rerender();
+      } });
+  }
+  function dvResubmit(id) {
+    var d = dvFind(id); if (!d) return; var m = byId(d.who);
+    var last = d.thread.filter(function (e) { return e.kind === "changes"; }).slice(-1)[0];
+    dvModal({ fresh: true, title: "Update your review for " + (m ? first(m) : "them"), intro: last && last.note ? "They asked: “" + esc(last.note) + "”" : "Update your review and send it back.", showReview: true, showNote: true, noteLabel: "Note to " + (m ? first(m) : "them") + " (optional)", ok: "Resubmit", init: { url: d.url, text: d.text },
+      onOk: function (v) {
+        if (LIVE()) { RBL.resubmitReview(id, v.url, v.text, v.note, dvBlobs()).then(function (ok) { if (ok) { toast("Sent back for approval."); rerender(); } }); return; }
+        d.status = "submitted"; d.url = v.url || d.url; d.text = v.text || d.text; d.thread.push({ by: "me", kind: "resubmitted", note: v.note, att: dvPicUrls(), w: "Just now" });
+        save(); toast("Sent back for approval (demo)."); rerender();
+      } });
+  }
+  function dvNeeds() { return (S.deliv || []).filter(function (d) { return (d.dir === "in" && d.status === "submitted") || (d.dir === "out" && d.status === "revision"); }); }
+  function dvEvent(d, e) {
+    var who = e.by === "me" ? "You" : (byId(d.who) ? first(byId(d.who)) : "They");
+    var what = { submitted: "submitted the review", resubmitted: "sent an update", changes: "asked for changes", accepted: "accepted the review" }[e.kind] || e.kind;
+    return '<li class="dv-ev dv-' + e.kind + '"><span class="dv-evh"><b>' + esc(who) + "</b> " + what + ' <small>' + esc(e.w || "") + "</small></span>" + (e.note ? '<p class="dv-note">' + esc(e.note) + "</p>" : "") +
+      (e.att && e.att.length ? '<span class="dv-atts">' + e.att.map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(u) + '" alt="Attached picture"></a>'; }).join("") + "</span>" : "") + "</li>";
+  }
+  function dvCard(d) {
+    var m = byId(d.who); if (!m) return "";
+    var inb = d.dir === "in";
+    var pill = { submitted: inb ? ["wait", "Waiting for you"] : ["wait", "Waiting for approval"], revision: inb ? ["wait", "Waiting for their update"] : ["bad", "Changes requested"], done: ["ok", "Accepted"] }[d.status] || ["wait", d.status];
+    var acts = "";
+    if (inb && d.status === "submitted") acts = '<button type="button" class="btn btn-primary btn-sm" data-act="dv-accept" data-v="' + d.id + '">Accept review</button><button type="button" class="btn btn-ghost btn-sm" data-act="dv-changes" data-v="' + d.id + '"' + ((d.rev || 0) >= 3 ? ' disabled title="Up to 3 change requests"' : "") + '>Request changes</button>';
+    if (!inb && d.status === "revision") acts = '<button type="button" class="btn btn-primary btn-sm" data-act="dv-resubmit" data-v="' + d.id + '">Update and resubmit</button>';
+    return '<article class="rv-card dv-card"><div class="dv-top"><a class="rv-who" href="#member/' + m.id + '">' + av(m) + "<span><strong>" + esc(m.name) + "</strong><small>" + (inb ? "Reviewed you" : "You reviewed them") + " · " + esc((m.biz ? m.biz + " · " : "") + m.trade) + '</small></span></a><span class="status ' + pill[0] + '">' + pill[1] + "</span></div>" +
+      (d.text ? '<blockquote class="dv-q">' + esc(d.text) + "</blockquote>" : "") + (d.url && /^https?:\/\//i.test(d.url) ? '<p class="dv-link"><a href="' + esc(d.url) + '" target="_blank" rel="noopener noreferrer">Open the Google review</a></p>' : "") +
+      '<ul class="dv-thread">' + d.thread.map(function (e) { return dvEvent(d, e); }).join("") + "</ul>" + (acts ? '<div class="dv-acts">' + acts + "</div>" : "") + "</article>";
+  }
+  function dvBody() {
+    var L = S.deliv || [], need = dvNeeds(), needIds = need.map(function (d) { return d.id; });
+    var wait = L.filter(function (d) { return needIds.indexOf(d.id) < 0 && d.status !== "done"; }), done = L.filter(function (d) { return d.status === "done"; });
+    var sec = function (lbl, arr) { return arr.length ? '<p class="rv-lbl">' + lbl + "</p>" + arr.map(dvCard).join("") : ""; };
+    return sec("Needs your attention (" + need.length + ")", need) + sec("Waiting on them", wait) + sec("Accepted", done) || '<p class="muted">Nothing here yet. When a buddy submits a Google Review for you, or you submit one, it shows up here to accept or update.</p>';
+  }
   function pageReviews(tab) {
     if (tab) REVTAB = tab;
     if (!S.signedIn) return pageHero("Google Reviews", "Genuine Google Reviews and Google Business Review swaps with your buddies.", "img/illust-panel-google-reviews.jpg") + signinPrompt("your Google Reviews");
     var open = S.requests.filter(function (r) { return r.status === "open"; }).length;
-    var tabs = [["received", "Received (" + S.received.length + ")"], ["swaps", "Swap requests (" + open + ")"], ["pending", "You asked (" + S.pending.length + ")"]];
+    var needN = dvNeeds().length; var tabs = [["received", "Received (" + S.received.length + ")"], ["deliver", "Approvals (" + needN + ")"], ["swaps", "Swap requests (" + open + ")"], ["pending", "You asked (" + S.pending.length + ")"]];
     var body = "";
     if (REVTAB === "received") {
       body = '<p class="rv-lbl">They left you a Google review</p>' + (S.received.map(function (r) { var m = byId(r.from); if (!m) return ""; var rq = openReqFor(r.from);
@@ -680,6 +806,8 @@
       var rr = S.requests.filter(function (r) { return r.status === "open" && byId(r.from); });
       if (rr.length) body += '<p class="rv-lbl" style="margin-top:18px">Requests received</p>' + rr.map(function (r) { var m = byId(r.from), n = revToday(m), lk = n >= 3;
         return '<article class="rv-card"><a class="rv-who" href="#member/' + m.id + '">' + av(m) + "<span><strong>" + esc(m.name) + "</strong><small>" + esc((m.biz ? m.biz + " \u00b7 " : "") + (r.when || "Today")) + "</small></span></a>" + revTodayLine(n) + (lk ? revLockBox(n) : '<button type="button" class="rv-write" data-act="leave-review" data-v="' + r.id + '">Write review</button>') + "</article>"; }).join("");
+    } else if (REVTAB === "deliver") {
+      body = dvBody();
     } else if (REVTAB === "swaps") {
       body = S.requests.map(function (r) { var m = byId(r.from); return '<div class="review">' + av(m) + '<div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><a href="#member/' + m.id + '" style="font-weight:800;color:var(--ink);text-decoration:none">' + esc(m.name) + "</a>" + (r.status === "open" ? '<span class="status wait">Waiting for you</span>' : '<span class="status ok">Google Review left</span>') + '</div><p style="margin:4px 0 0">' + esc(r.text) + "</p>" + (r.status === "open" ? '<div class="actions"><button type="button" class="btn btn-navy btn-sm" data-act="leave-review" data-v="' + r.id + '">Leave Google Review</button><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Message</a></div>' : "") + "</div></div>"; }).join("");
     } else {
@@ -692,7 +820,7 @@
       '<div class="row"><div><strong>Google Business Profile</strong><p class="muted">' + (gc ? "Connected (demo)" : "Connect so members can link straight to your Google reviews.") + '</p></div><a class="btn ' + (gc ? "btn-ghost" : "btn-primary") + ' btn-sm" href="#google-connect">' + (gc ? "Manage" : "Connect") + "</a></div></div></div>";
     return pageHero("Google Reviews", "Genuine Google Reviews and Google Business Review swaps with your buddies.", "") + crumb([["Home", "home"], ["Google Reviews"]]) + head +
       '<div class="view-wrap"><div class="sec-title"><div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (REVTAB === t[0]) + '" class="chip' + (REVTAB === t[0] ? " on" : "") + '" data-act="rev-tab" data-v="' + t[0] + '">' + t[1] + "</button>"; }).join("") + '</div><button type="button" class="btn btn-primary" data-act="ask-review" data-v="">Ask for a Google Review</button></div>' +
-      '<div class="card">' + body + '</div><p class="note">Only ask buddies you’ve actually worked with. Google Reviews should describe real work.</p></div>';
+      (needN && REVTAB !== "deliver" ? '<a class="dv-banner" href="#deliver"><b>' + needN + (needN === 1 ? " review needs" : " reviews need") + ' your attention</b><span>Accept it, ask for changes, or send an update &rarr;</span></a>' : "") + '<div class="card">' + body + '</div><p class="note">Only ask buddies you’ve actually worked with. Google Reviews should describe real work.</p></div>';
   }
 
   var RECF = { show: "open", area: "all" };
@@ -1245,6 +1373,7 @@
     report: function (p) { return pageReport(p.id); },
     "incoming-swap": function () { return pageReviews("swaps"); },
     pending: function () { return pageReviews("pending"); },
+    deliver: function () { return pageReviews("deliver"); },
     recommendations: function () { if (RECF.show === "promo") RECF.show = "open"; return pageRecs(); },
     "promo-queue": function () { return pageRecs("promo"); },
     "rec-compose": function () { return pageRecCompose(); },
@@ -1383,7 +1512,7 @@
     S.profile = { bio: "", phone: JN.bizPhone || "", trade: JN.trade, first: JN.first, last: JN.last, business: JN.business };
     S.myRegions = names.length ? names : [];
     S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() };
-    S.received = []; S.requests = []; S.pending = []; S.vouchesGot = []; S.given = 0; S.friends = {}; S.pins = ["group"]; S.notifs = [];
+    S.received = []; S.requests = []; S.pending = []; S.deliv = []; S.vouchesGot = []; S.given = 0; S.friends = {}; S.pins = ["group"]; S.notifs = [];
     S.threads = { group: [{ me: false, who: "Hills tradies", t: "Welcome " + ME.first + "! Say hi and tell us what you do.", w: "Today" }] };
     S.settings = { swapOn: true, newMembers: true, recAlerts: true, available: true, emailDigest: false, bigText: false };
     jnReset();
@@ -1427,11 +1556,13 @@
         rerender(); break;
       case "ask-review": askReview(v); break;
       case "vouch": leaveVouch(v); break;
-      case "rev-tab": if (REVTAB === v) { toast("Already showing " + el.textContent.replace(/ \(\d+\)$/, "") + "."); break; } go({ received: "reviews", swaps: "incoming-swap", pending: "pending" }[v]); break;
-      case "leave-review":
-        var rq = S.requests.filter(function (r) { return r.id === v; })[0]; if (!rq) { go("review-ideas"); break; } var rm = byId(rq.from);
-        modal("Leave a Google Review for " + first(rm), "<p>On the live site this opens " + esc(rm.name) + "’s Google Business profile so you can write a genuine review about the real job. This test site doesn’t open Google.</p>", [["Cancel", "ghost", "close"], ["Mark as done", "primary", "done"]], function () { if (LIVE()) { RBL.leaveReview(rq.from, rq.id).then(function (ok) { if (ok) toast("Marked as done — thanks for reviewing " + first(rm) + "."); }); return; } rq.status = "done"; S.given = (S.given == null ? 2 : S.given) + 1; save(); toast("Marked as done — thanks for reviewing " + first(rm) + "."); rerender(); });
-        break;
+      case "rev-tab": if (REVTAB === v) { toast("Already showing " + el.textContent.replace(/ \(\d+\)$/, "") + "."); break; } go({ received: "reviews", deliver: "deliver", swaps: "incoming-swap", pending: "pending" }[v]); break;
+      case "leave-review": var rq = S.requests.filter(function (r) { return r.id === v; })[0]; if (!rq) { go("review-ideas"); break; } giveReview(rq.from, rq.id); break;
+      case "give-review": giveReview(v); break;
+      case "dv-accept": dvAccept(v); break;
+      case "dv-changes": dvChanges(v); break;
+      case "dv-resubmit": dvResubmit(v); break;
+      case "dv-rm": DV_PICS.splice(+v, 1); dvDraw(); break;
       case "demo-reply": var dp = S.pending.filter(function (r) { return r.id === v; })[0], dm = byId(dp.to); dp.status = "replied"; dp.when = "Just now"; S.received.unshift({ from: dm.id, stars: 5, text: ME.first + " did a great job and was easy to deal with. Highly recommend.", when: "Just now" }); S.requests.unshift({ id: "rq" + Date.now(), from: dm.id, text: first(dm) + " left you a Google Review and would like one back.", status: "open" }); save(); toast(first(dm) + " left you a Google Review (demo)."); rerender(); break;
       case "report-csv": var rt = document.getElementById("reportTable"); if (!rt) break; var csvRows = [].slice.call(rt.querySelectorAll("tr")).map(function (tr) { return [].slice.call(tr.children).map(function (c) { return '"' + c.textContent.replace(/\s+/g, " ").trim().replace(/"/g, '""') + '"'; }).join(","); }).join("\n"); var ca = document.createElement("a"); ca.href = URL.createObjectURL(new Blob([csvRows], { type: "text/csv" })); ca.download = "rate-buddies-" + (rt.getAttribute("data-name") || "report") + ".csv"; document.body.appendChild(ca); ca.click(); ca.remove(); break;
       case "remind": var pd = S.pending.filter(function (r) { return r.id === v; })[0]; pd.status = "reminded"; pd.when = "Just now"; save(); toast("Reminder noted (demo) — nothing is sent from this test site."); rerender(); break;
