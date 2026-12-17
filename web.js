@@ -1980,7 +1980,7 @@
     var sel = document.getElementById("arWho"), tx0 = document.getElementById("arTxt");
     if (sel && sel.tagName === "SELECT") sel.addEventListener("change", function () { var mm = byId(sel.value); if (mm) tx0.value = askMsg(mm); });
     var who = document.getElementById("arWho");
-    modalCb = function () { var m = byId(who.value); if (LIVE()) { RBL.sendSwap(m.id, document.getElementById("arTxt").value).then(function (ok) { if (ok) { toast("Request sent to " + first(m) + "."); REVTAB = "pending"; go("pending"); } }); return; } S.pending.unshift({ id: "pd" + Date.now(), to: m.id, text: "Asked " + first(m) + " for a Google Business Review.", status: "waiting", when: "Just now" }); save(); toast("Request saved (demo) — " + first(m) + " would get it in the live app."); if (parse().r === "reviews" || parse().r === "pending" || parse().r === "incoming-swap") { REVTAB = "pending"; rerender(); } };
+    modalCb = function () { var m = byId(who.value); if (LIVE()) { RBL.sendSwap(m.id, tx0.value).then(function (ok) { if (ok) { toast("Request sent to " + first(m) + "."); REVTAB = "pending"; go("pending"); } }); return; } S.pending.unshift({ id: "pd" + Date.now(), to: m.id, text: "Asked " + first(m) + " for a Google Business Review.", status: "waiting", when: "Just now" }); save(); toast("Request saved (demo) — " + first(m) + " would get it in the live app."); if (parse().r === "reviews" || parse().r === "pending" || parse().r === "incoming-swap") { REVTAB = "pending"; rerender(); } };
   }
   function leaveVouch(id) {
     var opts = M.map(function (m) { return '<option value="' + m.id + '"' + (m.id === id ? " selected" : "") + ">" + esc(m.name) + "</option>"; }).join("");
