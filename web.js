@@ -1209,7 +1209,7 @@
     AUTH_LOC = { country: S.loc.country, state: S.loc.state, regions: S.loc.regions.slice() };
     var n = AUTH_LOC.regions.length;
     return acctShell("my-regions", "My regions", "Pick the country, state and areas you work in. 2 areas are free on your plan.",
-      '<div class="card"><div id="auWhere">' + whereHTML() + '</div><p class="au-count" id="auCount">' + (n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region") + '</p><p class="note" id="regNote">' + regNote(n) + '</p><div class="actions"><a class="btn btn-primary" href="#directory">See members in my areas</a></div></div>');
+      '<div class="card"><div id="auWhere">' + whereHTML() + '</div><p class="au-count" id="auCount">' + countTxt(n) + '</p><p class="note" id="regNote">' + regNote(n) + '</p><div class="actions"><a class="btn btn-primary" href="#directory">See members in my areas</a></div></div>');
   }
   function regNote(n) { return n > 2 ? (n - 2) + " extra area" + (n - 2 === 1 ? "" : "s") + " would follow your plan rates. Payments aren’t live on this test site." : "You’re using " + n + " of 2 free areas."; }
   function pageNotifs() {
@@ -1314,6 +1314,8 @@
   }
   var COUNTRIES = ["Australia", "New Zealand", "Canada", "United Kingdom", "United States"];
   var AUTH_LOC = { country: "", state: "", regions: [] };
+  var UNIT = { "Australia": ["area", "areas"], "New Zealand": ["city or district", "cities or districts"], "Canada": ["city or region", "cities or regions"], "United Kingdom": ["county or city", "counties or cities"], "United States": ["metro area or region", "metro areas or regions"] };
+  function countTxt(n) { var u = UNIT[AUTH_LOC.country] || ["region", "regions"]; return n ? n + " " + u[n > 1 ? 1 : 0] + " selected" : "Select at least one " + u[0] + (AUTH_LOC.state ? " in " + AUTH_LOC.state : ""); }
   function auStates() { return (window.TC_LOCATIONS && window.TC_LOCATIONS.states) || []; }
   function worldStates(c) {
     if (c === "Australia") return auStates().map(function (x) { return { name: x.name, abbrev: x.abbrev, regions: x.regions }; });
@@ -1393,7 +1395,7 @@
     return h;
   }
   document.addEventListener("toggle", function (e) { var d = e.target; if (d && d.classList && d.classList.contains("au-state")) AREA_OPEN[d.getAttribute("data-st")] = d.open; }, true);
-  function whereRefresh(focusId) { var w = document.getElementById("auWhere"), wa = document.getElementById("auAreas"); if (!w && !wa) return; if (w) w.innerHTML = whereHTML(w.getAttribute("data-mode") || undefined); if (wa) wa.innerHTML = whereHTML(wa.getAttribute("data-mode") || "areas"); if (parse().r === "my-regions") { S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() }; if (LIVE() && window.RBL && RBL.saveWhere) RBL.saveWhere(); if (AUTH_LOC.regions.length) S.myRegions = regionNames(); save(); var rn = document.getElementById("regNote"); if (rn) rn.textContent = regNote(AUTH_LOC.regions.length); } var cn = document.getElementById("auCount"); if (cn) { var n = AUTH_LOC.regions.length; cn.textContent = n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region"; } if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e0) {} } } }
+  function whereRefresh(focusId) { var w = document.getElementById("auWhere"), wa = document.getElementById("auAreas"); if (!w && !wa) return; if (w) w.innerHTML = whereHTML(w.getAttribute("data-mode") || undefined); if (wa) wa.innerHTML = whereHTML(wa.getAttribute("data-mode") || "areas"); if (parse().r === "my-regions") { S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() }; if (LIVE() && window.RBL && RBL.saveWhere) RBL.saveWhere(); if (AUTH_LOC.regions.length) S.myRegions = regionNames(); save(); var rn = document.getElementById("regNote"); if (rn) rn.textContent = regNote(AUTH_LOC.regions.length); } var cn = document.getElementById("auCount"); if (cn) { var n = AUTH_LOC.regions.length; cn.textContent = countTxt(n); } if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e0) {} } } }
   function acItems(id, q) {
     q = (q || "").toLowerCase().trim(); var src = [], out = [];
     if (id === "auCountry") src = COUNTRIES;
@@ -1455,7 +1457,7 @@
         jnField("Email", "jnEmail", "you@example.com", JN.email, { type: "email", attrs: ' autocomplete="email"' }) +
         jnField("Password", "jnPass", "At least 8 characters", "", { type: "password", attrs: ' autocomplete="new-password"' }) +
         '<p class="au-group">About you</p><div class="au-two">' + jnField("First name", "jnFirst", "First name", JN.first, { attrs: ' autocomplete="given-name"' }) + jnField("Last name", "jnLast", "Last name", JN.last, { attrs: ' autocomplete="family-name"' }) + '</div>' +
-        '<p class="au-group">Where you are</p><div id="auWhere" data-mode="top">' + whereHTML("top") + '</div><div id="auAreas" data-mode="areas">' + whereHTML("areas") + '</div><p class="au-count" id="auCount">' + (nReg ? nReg + " region" + (nReg > 1 ? "s" : "") + " selected" : "Select at least one region") + '</p>' +
+        '<p class="au-group">Where you are</p><div id="auWhere" data-mode="top">' + whereHTML("top") + '</div><div id="auAreas" data-mode="areas">' + whereHTML("areas") + '</div><p class="au-count" id="auCount">' + countTxt(nReg) + '</p>' +
         '<p class="au-group">Your business</p>' +
         jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
         acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", JN.trade) +
@@ -1487,7 +1489,7 @@
     } else if (JN.step === 3) {
       title = "Choose your regions"; sub = "Pick the areas you really work in, then send your profile for approval.";
       var n = AUTH_LOC.regions.length;
-      body = '<div id="auWhere" data-mode="areas">' + whereHTML("areas") + '</div><p class="au-count" id="auCount">' + (n ? n + " region" + (n > 1 ? "s" : "") + " selected" : "Select at least one region") + '</p><button type="button" class="btn btn-primary auth-submit" data-act="jn-send">Send for approval</button><p class="au-hint2">New members wait for a super admin to approve their profile before they appear in the circle. You can add a bio, links and more after you are approved.</p><button type="button" class="btn btn-ghost auth-google" data-act="jn-back">Back</button>';
+      body = '<div id="auWhere" data-mode="areas">' + whereHTML("areas") + '</div><p class="au-count" id="auCount">' + countTxt(n) + '</p><button type="button" class="btn btn-primary auth-submit" data-act="jn-send">Send for approval</button><p class="au-hint2">New members wait for a super admin to approve their profile before they appear in the circle. You can add a bio, links and more after you are approved.</p><button type="button" class="btn btn-ghost auth-google" data-act="jn-back">Back</button>';
     } else {
       title = "Thanks" + (JN.first ? ", " + esc(JN.first) : "") + ". We are reviewing your profile."; sub = "We will send you a confirmation by email shortly, and you will receive a text message as well.";
       body = (LIVE() ? '<p class="au-hint2">' + (JN.needsConfirm ? "Open the confirmation link we emailed to " + esc(JN.email) + " first. " : "") + 'Once a Rate Buddies admin approves your profile, sign in with your email and password.</p><a class="btn btn-primary auth-submit" href="#signin">Go to sign in</a>' : '<button type="button" class="btn btn-primary auth-submit" data-act="jn-approve">Demo: simulate approval</button><p class="au-hint2">In the real app a super admin approves new members from the admin dashboard. This button is only here so you can try the next step.</p>');
@@ -1747,7 +1749,7 @@
       case "jn-google": if (LIVE()) { RBL.google(); break; } modal("Google sign-up isn’t live yet", "<p>This is the demo version, so nothing is sent to Google. Use email to try the demo, or open the live site.</p>", [["OK", "primary", "close"]]); break;
       case "jn-fb": if (LIVE()) { modal("Email sign-up for now", "<p>Facebook sign-in isn’t switched on for this website yet. Please join with your email address.</p>", [["OK", "primary", "close"]]); break; } modal("Facebook sign-in isn’t live yet", "<p>This test site doesn’t connect to Facebook, so nothing is sent to Facebook or the live app. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function (x) { if (x === "demo") { JN.fb = true; JN.first = JN.first || "Vishal"; JN.last = JN.last || "Chopra"; JN.step = 2; rerender(); } }); break;
       case "jn-sendotp": var ph = document.getElementById("jnPhone").value.trim(); if (ph.replace(/\D/g, "").length < 8) { toast("Enter a valid phone number."); break; } JN.phone = ph; JN.otpSent = true; rerender(); break;
-      case "jn-send": if (COUNTRIES.indexOf(AUTH_LOC.country) < 0) { toast("Choose your country from the list."); break; } if (!curState()) { toast("Choose your " + term(AUTH_LOC.country, 0).toLowerCase() + "."); break; } if (!AUTH_LOC.regions.length) { toast("Select at least one region."); break; } if (LIVE()) { RBL.signup(); break; } JN.step = "pending"; rerender(); window.scrollTo(0, 0); toast("Thanks. Your profile is waiting for approval."); break;
+      case "jn-send": if (COUNTRIES.indexOf(AUTH_LOC.country) < 0) { toast("Choose your country from the list."); break; } if (!curState()) { toast("Choose your " + term(AUTH_LOC.country, 0).toLowerCase() + "."); break; } if (!AUTH_LOC.regions.length) { toast(countTxt(0) + "."); break; } if (LIVE()) { RBL.signup(); break; } JN.step = "pending"; rerender(); window.scrollTo(0, 0); toast("Thanks. Your profile is waiting for approval."); break;
       case "jn-approve": newMember(); S.signedIn = true; save(); toast("Approved. Welcome to the circle."); go("complete-profile"); break;
       case "au-ac": acPick(el.getAttribute("data-f"), v); break;
       case "au-area-del": AUTH_LOC.regions = AUTH_LOC.regions.filter(function (n) { return n !== v; }); whereRefresh(); break;
@@ -1897,7 +1899,7 @@
       if (ap.length < 8) { toast("Use a password of 8 characters or more."); return; }
       if (!JN.first || !JN.last) { toast("Please add your first and last name."); return; }
       if (COUNTRIES.indexOf(AUTH_LOC.country) < 0) { toast("Choose your country."); return; }
-      if (worldStates(AUTH_LOC.country)) { if (!curState()) { toast("Choose your " + term(AUTH_LOC.country, 0).toLowerCase() + "."); return; } if (!AUTH_LOC.regions.length) { toast("Pick at least one area where you work."); return; } }
+      if (worldStates(AUTH_LOC.country)) { if (!curState()) { toast("Choose your " + term(AUTH_LOC.country, 0).toLowerCase() + "."); return; } if (!AUTH_LOC.regions.length) { toast(countTxt(0) + "."); return; } }
       if (!JN.business) { toast("Please add your business name."); return; }
       if (!JN.trade) { toast("Please choose your trade or business type."); return; }
       var tl = tradeList().filter(function (t) { return t.toLowerCase() === JN.trade.toLowerCase(); })[0];
