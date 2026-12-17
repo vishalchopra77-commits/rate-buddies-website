@@ -760,3 +760,13 @@ html body #view .auth-submit, html body #view .auth .btn-primary, html body #vie
 /* Location headings: sub-group titles inside a metro or regional block */
 html body .au-sub { margin: 12px 0 6px; font-size: 13px; font-weight: 700; color: #5A6780; letter-spacing: 0; }
 html body .au-kind .au-sub:first-of-type { margin-top: 6px; }
+
+/* collapsible area groups */
+html body .au-grp { border: 1px solid #E1E7F0; border-radius: 8px; margin: 8px 0; background: #fff; }
+html body .au-grp > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; min-height: 44px; font-weight: 700; font-size: 15px; color: #1B2A4A; }
+html body .au-grp > summary::-webkit-details-marker { display: none; }
+html body .au-grp > summary::after { content: "+"; font-weight: 700; color: #5A6780; margin-left: 4px; }
+html body .au-grp[open] > summary::after { content: "\2212"; }
+html body .au-grp .au-n { margin-left: auto; font-size: 13px; font-weight: 600; color: #5A6780; }
+html body .au-grp .au-n b { color: #1A5FD4; font-weight: 700; }
+html body .au-grp .chips { padding: 0 12px 12px; }

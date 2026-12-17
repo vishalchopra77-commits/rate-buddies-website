@@ -1399,10 +1399,11 @@
     var reg = st.regions, h = "";
     function chip(r) { var on = L.regions.indexOf(r.id) > -1, tip = (r.aliases || []).slice(0, 12).join(", "); return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '"' + (tip ? ' title="' + esc(tip) + '"' : "") + ' data-act="au-region" data-v="' + esc(r.id) + '">' + esc(r.name) + "</button>"; }
     function selAll(ls, kind, hd) { if (signupLimit()) return ""; var on = ls.every(function (r) { return L.regions.indexOf(r.id) > -1; }); return '<button type="button" class="au-all' + (on ? " on" : "") + '" data-act="au-regall" data-v="' + kind + '" data-h="' + esc(hd || "") + '"' + (all ? ' data-st="' + esc(st.name) + '"' : "") + ">" + (on ? "Clear all" : "Select all") + "</button>"; }
+    function fold(key, title, ls, inner) { var sel = ls.filter(function (r) { return L.regions.indexOf(r.id) > -1; }).length, open = AREA_OPEN["g:" + st.name + key] || sel > 0; return '<details class="au-grp" data-gk="' + esc("g:" + st.name + key) + '"' + (open ? " open" : "") + "><summary><span>" + esc(title) + '</span><span class="au-n">' + (sel ? '<b>' + sel + " selected</b> " : "") + ls.length + "</span></summary>" + inner + "</details>"; }
     function group(ls) { var out = {}, ord = []; ls.forEach(function (r) { var g = r.group && r.group !== "Regional" ? r.group : ""; if (!out[g]) { out[g] = []; ord.push(g); } out[g].push(r); }); return srt(ord).map(function (g) { return [g, srt(out[g], "name")]; }); }
     function section(title, ls, kind, hd) {
       var o = '<div class="au-kind"><div class="au-kind-h"><strong>' + esc(title) + " (" + ls.length + ")</strong>" + selAll(ls, kind, hd) + "</div>";
-      group(ls).forEach(function (g) { if (g[0]) o += '<div class="au-sub">' + esc(g[0]) + "</div>"; o += '<div class="chips">' + g[1].map(chip).join("") + "</div>"; });
+      var gs = group(ls); gs.forEach(function (g) { var ch = '<div class="chips">' + g[1].map(chip).join("") + "</div>"; o += g[0] && gs.length > 1 ? fold(title + "/" + g[0], g[0], g[1], ch) : ch; });
       return o + "</div>";
     }
     ["metro", "mixed", "regional"].forEach(function (t) {
@@ -1410,7 +1411,7 @@
       var heads = {}, ord = []; ls.forEach(function (r) { var k = r.heading || ""; if (!heads[k]) { heads[k] = []; ord.push(k); } heads[k].push(r); });
       if (t === "regional" && ord.some(function (k) { return k; })) {
         h += '<div class="au-kind"><div class="au-kind-h"><strong>Regional areas (' + ls.length + ")</strong>" + selAll(ls, "regional", "") + "</div>";
-        srt(ord).forEach(function (k) { var rs = heads[k]; h += (k ? '<div class="au-sub">' + esc(k) + " (" + rs.length + ")</div>" : "") + '<div class="chips">' + srt(rs, "name").map(chip).join("") + "</div>"; });
+        srt(ord).forEach(function (k) { var rs = srt(heads[k], "name"), ch = '<div class="chips">' + rs.map(chip).join("") + "</div>"; h += k ? fold("reg/" + k, k, rs, ch) : ch; });
         h += "</div>";
       } else if (ord.some(function (k) { return k; })) {
         srt(ord).forEach(function (k) { h += section(k || "Other areas", heads[k], t, k); });
@@ -1446,7 +1447,7 @@
     }
     return h;
   }
-  document.addEventListener("toggle", function (e) { var d = e.target; if (d && d.classList && d.classList.contains("au-state")) AREA_OPEN[d.getAttribute("data-st")] = d.open; }, true);
+  document.addEventListener("toggle", function (e) { var d = e.target; if (d && d.classList && d.classList.contains("au-state")) AREA_OPEN[d.getAttribute("data-st")] = d.open; else if (d && d.classList && d.classList.contains("au-grp")) AREA_OPEN[d.getAttribute("data-gk")] = d.open; }, true);
   function whereRefresh(focusId) { var w = document.getElementById("auWhere"), wa = document.getElementById("auAreas"); if (!w && !wa) return; if (w) w.innerHTML = whereHTML(w.getAttribute("data-mode") || undefined); if (wa) wa.innerHTML = whereHTML(wa.getAttribute("data-mode") || "areas"); if (parse().r === "my-regions") { S.loc = { country: AUTH_LOC.country, state: AUTH_LOC.state, regions: AUTH_LOC.regions.slice() }; if (LIVE() && window.RBL && RBL.saveWhere) RBL.saveWhere(); if (AUTH_LOC.regions.length) S.myRegions = regionNames(); save(); var rn = document.getElementById("regNote"); if (rn) rn.textContent = regNote(AUTH_LOC.regions.length); } var cn = document.getElementById("auCount"); if (cn) { var n = AUTH_LOC.regions.length; cn.textContent = countTxt(n); } if (focusId) { var f = document.getElementById(focusId); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e0) {} } } }
   function acItems(id, q) {
     q = (q || "").toLowerCase().trim(); var src = [], out = [];
