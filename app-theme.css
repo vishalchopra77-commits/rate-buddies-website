@@ -783,3 +783,5 @@ html body .au-grp .au-n b { color: #fff; background: #1A5FD4; border-radius: 99p
 html body main#view .chip.on, html body main#view .chip[aria-pressed="true"], html body .auth .chip.on, html body .au-grp .chip.on, html body .au-grp .chip[aria-pressed="true"] { background: #1A5FD4; border-color: #1A5FD4; color: #fff; }
 /* area names: dark grey text (unselected) */
 html body .au-grp .chip:not(.on):not([aria-pressed="true"]) { color: #2B3445; font-weight: 600; }
+/* all area chips (flat lists too, e.g. UK Metro areas): dark grey text, clearer border */
+html body .au-kind .chip:not(.on):not([aria-pressed="true"]), html body #auAreas .chip:not(.on):not([aria-pressed="true"]) { color: #2B3445; font-weight: 600; border-color: #B7CDF3; }
