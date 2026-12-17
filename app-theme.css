@@ -706,3 +706,6 @@ html body .sw-card.card.tr .day-count { margin-top: 8px; padding-top: 8px !impor
 
 /* Sharper Google logo tiles on the home dashboard (tile size unchanged) */
 html body main#view .dash-grid .dash-card:first-child .dash-tile .tile-ico{background:#fff !important}
+/* Stat-card G matches the heading G (18px, same soft shadow); tile box size unchanged */
+html body main#view .dash-grid .dash-card:first-child .dash-tile .tile-ico{box-shadow:0 1px 3px rgba(11,31,51,.08)}
+html body main#view .dash-grid .dash-card:first-child .dash-tile .tile-ico svg{width:18px !important;height:18px !important;display:block}
