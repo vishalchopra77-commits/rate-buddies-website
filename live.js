@@ -74,7 +74,7 @@
 
   RBL.signup = async function () {
     var w = W(), JN = w.getJN(), L = w.getLoc();
-    var r = await db.auth.signUp({ email: JN.email, password: JN.password, options: { data: { first_name: JN.first, last_name: JN.last, business: JN.business, trade: JN.trade, phone: JN.bizPhone || JN.phone || "", country: (w.getLoc && w.getLoc().country) || "" } } });
+    var r = await db.auth.signUp({ email: JN.email, password: JN.password, options: { data: { first_name: JN.first, last_name: JN.last, business: JN.business, trade: JN.trade, phone: JN.bizPhone || JN.phone || "", country: (w.getLoc && w.getLoc().country) || "", regions: (L && L.regions) || [], state: (w.stateAbbrev && w.stateAbbrev()) || "" } } });
     if (r.error) { w.toast(/registered|already/i.test(r.error.message) ? "That email already has an account. Try signing in." : r.error.message); return; }
     var needsConfirm = !r.data.session;
     if (r.data.session) {
