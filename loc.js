@@ -99,7 +99,25 @@
       return out.slice(0, limit || (nq ? 60 : 3000));
     },
     /* data refresh from the database; returns true when the live data replaced the offline copy */
+    /* suburbs and postcodes (loc_places) from the database: by postcode or suburb name; resolves to [{text, postcode, area}] */
+    places: async function (stateName, q) {
+      var db = window.RBLOC_DB; q = String(q || "").trim();
+      if (!db || q.length < 2 || !stateName) return [];
+      var st = null, sl = String(stateName).toLowerCase();
+      Object.keys(STATE.stId).forEach(function (k) { if (STATE.stId[k].name.toLowerCase() === sl) st = k; });
+      if (!st) return [];
+      var clean = q.replace(/[%,()*\\]/g, " ").trim(), r;
+      try {
+        if (/^\d{3,4}$/.test(clean)) r = await db.from("loc_places").select("suburb,postcode,area_id").eq("state_id", st).like("postcode", clean + "%").not("area_id", "is", null).order("postcode").order("suburb").limit(40);
+        else r = await db.from("loc_places").select("suburb,postcode,area_id").eq("state_id", st).ilike("suburb", clean + "%").not("area_id", "is", null).order("suburb").limit(40);
+      } catch (e) { return []; }
+      if (!r || r.error) return [];
+      var out = [];
+      (r.data || []).forEach(function (p) { var a = STATE.byId[p.area_id]; if (a) out.push({ text: p.suburb, postcode: p.postcode, area: a }); });
+      return out;
+    },
     refresh: async function (db) {
+      window.RBLOC_DB = db;
       try {
         var page = async function (tbl, cols, filter) {
           var all = [], from = 0, step = 1000;

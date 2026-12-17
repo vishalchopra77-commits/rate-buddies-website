@@ -1335,6 +1335,17 @@
     tb.innerHTML = (q.trim() ? (amb ? '<div class="ac-group">More than one area matches. Pick yours.</div>' : "") : '<div class="ac-group">All suburbs, towns &amp; areas (A\u2013Z)</div>') +
       (tr.length ? tr.map(function (x) { var a = x.area; return '<button type="button" class="ac-item" data-act="au-town" data-v="' + esc(a.id) + '">' + esc(x.text) + (x.alias ? " <small>&rarr; " + esc(a.name) + (a.heading && a.heading !== a.name ? " \u00b7 " + esc(a.heading) : "") + "</small>" : (a.heading && a.heading !== a.name ? " <small>&middot; " + esc(a.heading) + "</small>" : "")) + "</button>"; }).join("") : '<div class="ac-empty">No match yet. Pick the closest area from the list below. Your suburb may sit inside a bigger area.</div>');
     tb.hidden = false;
+    /* postcodes and suburbs not in the built-in list come from the database */
+    var qq = q.trim(), pc = /^\d{3,4}$/.test(qq);
+    if (qq.length >= 2 && (pc || !tr.length) && window.RBLOC && RBLOC.places && st) {
+      var seq = (townShow.seq = (townShow.seq || 0) + 1);
+      RBLOC.places(st.name, qq).then(function (pl) {
+        if (seq !== townShow.seq || inp.value !== q || !pl.length) return;
+        var cur = document.getElementById("auTownList"); if (!cur) return;
+        cur.innerHTML = '<div class="ac-group">Suburbs and postcodes. Check the area is right for you.</div>' + pl.map(function (x) { var a = x.area; return '<button type="button" class="ac-item" data-act="au-town" data-v="' + esc(a.id) + '">' + esc(x.text) + (x.postcode ? " " + esc(x.postcode) : "") + " <small>&rarr; " + esc(a.name) + (a.heading && a.heading !== a.name ? " \u00b7 " + esc(a.heading) : "") + "</small></button>"; }).join("");
+        cur.hidden = false;
+      });
+    }
   }
   function townSearch(q) { var st = curState(); if (!st || !window.RBLOC) return []; return RBLOC.search(AUTH_LOC.country, st.name, q, q && q.trim() ? 60 : 3000); }
   function countTxt(n) { var u = UNIT[AUTH_LOC.country] || ["region", "regions"]; return n ? n + " " + u[n > 1 ? 1 : 0] + " selected" : ""; }
@@ -1425,7 +1436,7 @@
       var st = curState();
       if (areas && !st) h += '<p class="au-hint">Choose your country and ' + esc((L.country ? term(L.country, 0) : "state").toLowerCase()) + " above to see areas.</p>";
       if (areas && st) {
-        if (window.RBLOC && RBLOC.ready()) h += '<div class="field auth-ac"><span>Find your suburb, town or area</span><input type="text" id="auTown" autocomplete="off" placeholder="e.g. Caversham, Nedlands, Bunbury"><div class="ac" id="auTownList" hidden></div></div>';
+        if (window.RBLOC && RBLOC.ready()) h += '<div class="field auth-ac"><span>Find your suburb, town, area or postcode</span><input type="text" id="auTown" autocomplete="off" placeholder="e.g. Caversham, Nedlands, Bunbury"><div class="ac" id="auTownList" hidden></div></div>';
         h += '<div class="field"><span>Select at least one ' + (UNIT[L.country] || ['area'])[0] + (signupLimit() ? ' (up to ' + SIGNUP_MAX + ')' : '') + (L.state ? ' in ' + esc(L.state) : '') + '</span>';
         h += areaSections(st, L, false);
         h += "</div>";
