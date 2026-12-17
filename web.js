@@ -1316,11 +1316,12 @@
   var AUTH_LOC = { country: "", state: "", regions: [] };
   var UNIT = { "Australia": ["area", "areas"], "New Zealand": ["city or district", "cities or districts"], "Canada": ["city or region", "cities or regions"], "United Kingdom": ["county or city", "counties or cities"], "United States": ["metro area or region", "metro areas or regions"] };
   function townsOf(st, rn) { var t = window.RB_TOWNS && window.RB_TOWNS[st] && window.RB_TOWNS[st][rn]; return t ? t.split(";") : []; }
+  function townShow(inp) { var tb = document.getElementById("auTownList"); if (!tb) return; var tr = townSearch(inp.value); tb.innerHTML = (inp.value.trim() ? "" : '<div class="ac-group">All towns &amp; suburbs (A\u2013Z)</div>') + (tr.length ? tr.map(function (x) { return '<button type="button" class="ac-item" data-act="au-town" data-v="' + esc(x.region.id) + '">' + esc(x.town) + " <small>&rarr; " + esc(x.region.name) + "</small></button>"; }).join("") : '<div class="ac-empty">No match. Pick the closest region below.</div>'); tb.hidden = false; }
   function townSearch(q) {
-    q = (q || "").toLowerCase().trim(); var st = curState(); if (!q || !st) return [];
+    q = (q || "").toLowerCase().trim(); var st = curState(); if (!st) return [];
     var pre = [], mid = [], seen = {};
     st.regions.forEach(function (r) { townsOf(st.name, r.name).concat([r.name]).forEach(function (t) { var tl = t.toLowerCase(), k = tl + "|" + r.id; if (seen[k]) return; var i = tl.indexOf(q); if (i < 0) return; seen[k] = 1; (i === 0 ? pre : mid).push({ town: t, region: r }); }); });
-    var by = function (x, y) { return x.town.localeCompare(y.town); }; return pre.sort(by).concat(mid.sort(by)).slice(0, 14);
+    var by = function (x, y) { return x.town.localeCompare(y.town); }; return pre.sort(by).concat(mid.sort(by)).slice(0, q ? 80 : 2000);
   }
   function countTxt(n) { var u = UNIT[AUTH_LOC.country] || ["region", "regions"]; return n ? n + " " + u[n > 1 ? 1 : 0] + " selected" : ""; }
   function auStates() { return (window.TC_LOCATIONS && window.TC_LOCATIONS.states) || []; }
@@ -1886,8 +1887,8 @@
     if (id === "auCountry") { var m = COUNTRIES.filter(function (c) { return c.toLowerCase() === v.toLowerCase(); })[0]; var nc = m || v; if (nc !== AUTH_LOC.country) { AUTH_LOC.country = nc; AUTH_LOC.state = ""; AUTH_LOC.regions = []; var dl = document.getElementById("jnDial"); if (dl && DIAL_BY[nc]) dl.value = DIAL_BY[nc]; setTimeout(function () { whereRefresh(worldStates(AUTH_LOC.country) ? "auState" : null); }, 250); } }
     else if (id === "auState") { var sl = (worldStates(AUTH_LOC.country) || []).filter(function (x) { return x.name.toLowerCase() === v.toLowerCase() || (x.abbrev && x.abbrev.toLowerCase() === v.toLowerCase()); })[0]; if (sl && sl.name !== AUTH_LOC.state) { AUTH_LOC.state = sl.name; AUTH_LOC.regions = []; setTimeout(whereRefresh, 250); } }
   });
-  document.addEventListener("input", function (e) { if (e.target && e.target.id === "auTown") { var tb = document.getElementById("auTownList"), tr = townSearch(e.target.value); tb.innerHTML = tr.length ? tr.map(function (x) { return '<button type="button" class="ac-item" data-act="au-town" data-v="' + esc(x.region.id) + '">' + esc(x.town) + " <small>&rarr; " + esc(x.region.name) + "</small></button>"; }).join("") : '<div class="ac-empty">No match. Pick the closest region below.</div>'; tb.hidden = !e.target.value.trim(); return; } if (e.target && e.target.id === "auTrade") tradeListShow(); else if (e.target && e.target.getAttribute && e.target.getAttribute("data-ac")) acShow(e.target.id); });
-  document.addEventListener("focusin", function (e) { if (e.target && e.target.id === "auTrade") tradeListShow(); else if (e.target && e.target.getAttribute && e.target.getAttribute("data-ac")) acShow(e.target.id); });
+  document.addEventListener("input", function (e) { if (e.target && e.target.id === "auTown") { townShow(e.target); return; } if (e.target && e.target.id === "auTrade") tradeListShow(); else if (e.target && e.target.getAttribute && e.target.getAttribute("data-ac")) acShow(e.target.id); });
+  document.addEventListener("focusin", function (e) { if (e.target && e.target.id === "auTown") { townShow(e.target); return; } if (e.target && e.target.id === "auTrade") tradeListShow(); else if (e.target && e.target.getAttribute && e.target.getAttribute("data-ac")) acShow(e.target.id); });
   document.addEventListener("click", function (e) { var b = document.getElementById("auTradeList"); if (b && !b.hidden && !(e.target.closest && e.target.closest(".auth-ac, .auth-trade"))) b.hidden = true; if (!(e.target.closest && e.target.closest(".auth-ac"))) document.querySelectorAll(".auth-ac .ac").forEach(function (x) { x.hidden = true; }); });
   document.addEventListener("submit", function (e) {
     var f = e.target; e.preventDefault();
