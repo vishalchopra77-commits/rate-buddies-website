@@ -674,3 +674,5 @@ html body .sw-card.card.tr .day-count { margin-top: 8px; padding-top: 8px !impor
  .ib-layout{grid-template-columns:1fr}.ib-detail{position:static;display:none}.ib-layout.open .ib-list{display:none}.ib-layout.open .ib-detail{display:block}
  .ib-back{display:block}.ib-search{flex:1 1 100%}
 }
+.nav-count{font-style:normal;margin-left:auto;background:#1A5FD4;color:#fff;border-radius:99px;min-width:20px;height:20px;padding:0 6px;font-size:11.5px;font-weight:800;display:inline-grid;place-items:center}
+#apptabs a{position:relative}#apptabs a .nav-count{position:absolute;top:2px;left:50%;margin:0 0 0 6px;min-width:17px;height:17px;font-size:10.5px;padding:0 4px}

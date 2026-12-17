@@ -314,7 +314,8 @@
       var acct = [["notifications", "Notifications"], ["account", "My Profile"], ["subscription", "Plan and Billing"], ["settings", "Settings"]];
       var main = NAVS.filter(function (n) { return PHASE2 || (n[0] !== "recommendations" && n[0] !== "badges"); });
       var cur = r;
-      var lk = function (n, isOn) { return '<a href="#' + n[0] + '"' + (isOn ? ' class="on" aria-current="page"' : "") + ">" + ico(n[0]) + "<span>" + n[1] + "</span></a>"; };
+      var ibN = 0; try { if (S.signedIn) ibN = ibCounts(ibItems()).act; } catch (e) {}
+      var lk = function (n, isOn) { return '<a href="#' + n[0] + '"' + (isOn ? ' class="on" aria-current="page"' : "") + ">" + ico(n[0]) + "<span>" + n[1] + "</span>" + (n[0] === "inbox" && ibN ? '<i class="nav-count">' + ibN + "</i>" : "") + "</a>"; };
       navEl.innerHTML = '<div class="nav-inner"><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a>' +
         '<div class="side-grp">Menu</div><nav class="nav-links" aria-label="Primary">' + main.map(function (n) { return lk(n, on === n[0]); }).join("") + "</nav>" +
         acctNavHtml(cur, ico, lk) +
@@ -328,7 +329,7 @@
       var tabs = [["home", "Home", "home"], ["directory", "Members", "directory"], ["reviews", "Reviews", "reviews"], ["inbox", "Inbox", "messages"], ["account", "Me", "account"]];
       var tb = document.getElementById("apptabs");
       if (!tb) { tb = document.createElement("nav"); tb.id = "apptabs"; tb.setAttribute("aria-label", "App tabs"); document.body.appendChild(tb); }
-      tb.innerHTML = tabs.map(function (t) { var a = (t[0] === on) || (t[0] === cur); return '<a href="#' + t[0] + '"' + (a ? ' class="on" aria-current="page"' : "") + ">" + ico(t[2]) + "<span>" + t[1] + "</span></a>"; }).join("");
+      tb.innerHTML = tabs.map(function (t) { var a = (t[0] === on) || (t[0] === cur); return '<a href="#' + t[0] + '"' + (a ? ' class="on" aria-current="page"' : "") + ">" + ico(t[2]) + "<span>" + t[1] + "</span>" + (t[0] === "inbox" && ibN ? '<i class="nav-count">' + ibN + "</i>" : "") + "</a>"; }).join("");
       return;
     }
     var tb0 = document.getElementById("apptabs"); if (tb0) tb0.remove();
