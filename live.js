@@ -35,7 +35,7 @@
     w.S.me = { id: me.id, name: n, first: me.first_name || n, trade: me.trade, biz: me.business, initials: ini };
     Object.assign(w.ME, w.S.me);
     var pv = w.S.profile || {};
-    w.S.profile = { first: me.first_name, last: me.last_name, business: me.business, trade: me.trade, bio: me.bio || "", phone: (me.phone || ""), avatar: pv.avatar || "", cover: pv.cover || "", extras: pv.extras || {} };
+    w.S.profile = { first: me.first_name, last: me.last_name, business: me.business, trade: me.trade, bio: me.bio || "", phone: (me.phone || ""), google: me.google_business_url || "", avatar: pv.avatar || "", cover: pv.cover || "", extras: pv.extras || {} };
     var nm = idName();
     w.S.myRegions = (me.regions || []).map(nm);
     w.S.signedIn = true;
