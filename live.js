@@ -14,7 +14,7 @@
   var W = function () { return window.RBW; };
   var me = null;          // my profiles row
   var rows = { reviews: [], swaps: [] };
-  var COLS = "id,first_name,last_name,business,trade,state,city,regions,status,bio,created_at,available_for_swap,reviews_received_count,reviews_given_count,google_business_url,archived_at";
+  var COLS = "id,first_name,last_name,business,trade,state,city,regions,status,bio,created_at,available_for_swap,reviews_received_count,reviews_given_count,google_business_url,google_rating,google_review_count,archived_at";
 
   function idName() {
     var map = {};
@@ -215,7 +215,16 @@
     if (patch.google != null) dbp.google_business_url = patch.google;
     var r = await db.from("profiles").update(dbp).eq("id", me.id);
     if (r.error) { err(r.error, "Could not save."); return false; }
-    Object.assign(me, dbp); applyMe(); w.save(); return true;
+    Object.assign(me, dbp); applyMe(); w.save();
+    if (patch.google) RBL.syncGoogle(true);
+    return true;
+  };
+  /* Real Google rating + review count. Does nothing (and says nothing) until the google-rating function and its key exist. */
+  RBL.syncGoogle = async function (relink) {
+    var r = await callFn("google-rating", relink ? { relink: true } : {});
+    var d = r && r.body; if (r.status !== 200 || !d || !d.ok) return;
+    await RBL.sync(); try { W().rerender && W().rerender(); } catch (e) {}
+    W().toast("Google rating found: " + (d.rating != null ? Number(d.rating).toFixed(1) + " stars, " : "") + d.count + " reviews" + (d.name ? " (" + d.name + ")" : "") + ".");
   };
 
   /* Extra profile details (headline, goal, expertise, links...) live in one jsonb column. Errors are ignored so the site keeps working until the column exists. */
@@ -298,7 +307,7 @@
     list.forEach(function (p) {
       byId[p.id] = p; if (p.id === me.id) { Object.assign(me, p); return; }
       var n = ((p.first_name || "") + " " + (p.last_name || "")).trim() || "Member";
-      M.push({ id: p.id, name: n, trade: p.trade || "", biz: p.business || "", rating: 0, reviews: p.reviews_received_count || 0, fb: 0, regions: (p.regions || []).map(nm), state: p.state || "", img: "", joined: Math.max(1, Math.round((Date.now() - new Date(p.created_at)) / 6048e5)), bio: p.bio || "" });
+      M.push({ id: p.id, name: n, trade: p.trade || "", biz: p.business || "", rating: Number(p.google_rating) || 0, reviews: (p.google_review_count != null ? p.google_review_count : (p.reviews_received_count || 0)), swaps: p.reviews_received_count || 0, fb: 0, regions: (p.regions || []).map(nm), state: p.state || "", img: "", joined: Math.max(1, Math.round((Date.now() - new Date(p.created_at)) / 6048e5)), bio: p.bio || "" });
     });
     var rv = await db.from("google_reviews").select("id,from_member_id,to_member_id,status,swap_id,done_at,created_at");
     var sw = await db.from("review_swaps").select("id,requester_id,recipient_id,mode,review_text,note,status,created_at").order("created_at", { ascending: false });
