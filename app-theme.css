@@ -811,3 +811,9 @@ html body .au-grp[open] > summary { border-radius: 8px 8px 0 0; border-bottom: 1
 html body .au-grp > summary::after { color: #1A5FD4; }
 html body .au-grp .chips .chip:not(.on):not([aria-pressed="true"]), html body .au-kind .au-grp .chips .chip:not(.on):not([aria-pressed="true"]) { background: #fff; border: 1px solid #B7CDF3; color: #2B3445; font-weight: 600; }
 html body .au-kind > .chips .chip:not(.on):not([aria-pressed="true"]) { background: #fff; border: 1px solid #B7CDF3; color: #2B3445; font-weight: 600; }
+/* clearer rhythm between area sections */
+html body .au-kind { margin: 22px 0 0; }
+html body .au-kind:first-of-type { margin-top: 10px; }
+html body .au-kind .au-kind-h { margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #E1E7F0; }
+html body .au-kind .au-kind-h strong { font-size: 16px; color: #1B2A4A; }
+html body .au-kind > .chips { gap: 8px; }

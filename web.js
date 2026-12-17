@@ -1414,7 +1414,7 @@
         srt(ord).forEach(function (k) { var rs = srt(heads[k], "name"), ch = '<div class="chips">' + rs.map(chip).join("") + "</div>"; h += k ? fold("reg/" + k, k, rs, ch) : ch; });
         h += "</div>";
       } else if (ord.some(function (k) { return k; })) {
-        srt(ord).forEach(function (k) { h += section(k || "Other areas", heads[k], t, k); });
+        srt(ord).sort(function (a, b) { return heads[b].length - heads[a].length; }).forEach(function (k) { h += section(k || "Other areas", heads[k], t, k); });
       } else h += section(t === "metro" ? "Metro areas" : t === "mixed" ? "Cities & regions" : "Regional areas", ls, t, "");
     });
     return h;
