@@ -669,7 +669,7 @@
     return '<div class="me-page mem-page"><div class="me-cover"' + (cv ? ' style="background-image:url(' + esc(cv) + ')"' : "") + '><a class="me-edit" href="#directory">&lsaquo; Members</a></div>' +
       '<div class="me-head">' + av(m, "av me-av") + '<h1 class="me-name">' + esc(m.name) + '</h1><p class="me-biz">' + esc(m.biz) + '</p>' + gstars(m) +
       '<div class="me-pills me-center"><span class="pill pill-trade">' + esc(m.trade) + "</span>" + locPill(m) + pills(m.regions || []) + '<span class="pill pill-ok">Available now</span></div>' +
-      '<div class="me-actions mem-actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a>' + rvBtn("leave", m.id, "Leave a Google Review") + rvBtn("ask", m.id, "Ask for a Google Review") + '' + frBtn + (PHASE2 ? '<button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button>' : "") + "</div></div>" +
+      '<div class="me-actions mem-actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a>' + rvBtn("ask", m.id, "Ask for a Google Review") + rvBtn("leave", m.id, "Leave a Google Review") + '' + frBtn + (PHASE2 ? '<button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button>' : "") + "</div></div>" +
       (status ? '<div class="me-card">' + status + "</div>" : "") + blocks + "</div>";
   }
 
