@@ -468,3 +468,22 @@ aside.side.collapsed[aria-label="Filters"] > *:not(h2) { display: none !importan
 .sw-photo, .sw-photo img { border-radius: 8px !important; }
 .nav .side-user .av, .nav .side-user .av img { border-radius: 3px !important; }
 .av img, .me-av img, .sw-photo img, .ph-avatar img { object-fit: cover; }
+/* Cover photo: very slightly rounded corners too */
+.me-cover, .me-page .me-cover { border-radius: 0 0 6px 6px !important; }
+@media (max-width: 991px) { .me-cover, .me-page .me-cover { border-radius: 6px !important; } }
+.ph-card .ph-cover, .ph-card .ph-cover img, .ph-row .ph-cover, .ph-row .ph-cover img { border-radius: 6px !important; }
+
+/* One corner style everywhere: match the buttons (6px) */
+html body .btn, html body button.btn, html body a.btn,
+html body .card, html body .card.tr, html body article.card, html body .rv-card, html body .dv-card, html body .me-card, html body .rid-note, html body .prompt-card, html body .set-group, html body .set-how, html body .rv-swap, html body .rv-msg, html body .dv-ev, html body .dv-q, html body .dv-banner, html body .day-count, html body p.note,
+html body .dash-hello, html body .dash-card, html body .dash-tile, html body a.dash-tile, html body .dash-cta, html body a.dash-cta, html body .dash-action, html body a.dash-action, html body .dash-feedbox, html body .dash-ico, html body .act-ico, html body .set-ic,
+html body aside.side, html body aside.side.collapsed, html body .seg, html body .seg button, html body .vt, html body .vt button, html body .toolbar select, html body .dir-legend,
+html body .chip, html body button.chip, html body .pill, html body span.pill, html body .status, html body .me-edit, html body a.me-edit, html body .set-out, html body .rid-idea,
+html body input, html body select, html body textarea, html body .field input, html body .field select, html body .field textarea, html body .th-search, html body .ac, html body .thread, html body a.thread,
+html body .modal, html body .toast, html body .sw-card, html body .sw-b, html body .sw-empty, html body .sw-undo, html body .tabs .chip, html body .rv-who, html body .rv-back, html body .rv-write, html body .rv-lim, html body .rv-lock,
+html body .plan-card, html body .step, html body .how-card, html body .rec-card, html body .promo-card, html body .ph-card, html body .ph-row, html body .ar-card, html body .review, html body .dv-th img, html body .dv-atts img, html body .dv-th,
+html body .nav a, html body .side-user, html body .nav .nav-link, html body .tile, html body .tile-go, html body .home-card, html body .prog, html body .banner, html body .callout, html body .alert, html body .notice { border-radius: 6px !important; }
+html body .dv-q { border-radius: 0 6px 6px 0 !important; }
+html body .toggle, html body .toggle i, html body .dot, html body .online, html body .bd, html body .lg, html body .side-n, html body .dc-d i, html body .dv-th button { border-radius: 99px !important; }
+html body .toggle i { border-radius: 50% !important; }
+html body nav a, html body nav.nav a, html body .app-logo, html body .app-logo img { border-radius: 6px !important; }
