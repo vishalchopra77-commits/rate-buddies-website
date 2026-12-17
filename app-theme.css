@@ -608,3 +608,10 @@ html body .sw-actions .btn.sw-x:hover { border-color: #1A5FD4 !important; }
 html body .sw-pass { justify-self: center; margin-top: 4px; background: none; border: 0; color: #5A6780; font: 600 12.5px "Plus Jakarta Sans", sans-serif; cursor: pointer; padding: 6px 10px; }
 html body .sw-pass:hover { color: #0A1328; text-decoration: underline; }
 html body .sw-btns { display: none !important; }
+
+/* Swipe card = same elements as the Find a Buddie card */
+html body .sw-card.card.tr { padding: 14px 14px 12px !important; display: block !important; }
+html body .sw-card.card.tr .who { margin-bottom: 8px; }
+html body .sw-card.top .sw-actions { border-top: 0; padding-top: 0; margin-top: 10px; }
+html body .sw-card .sw-stamp { top: 14px; z-index: 3; }
+html body .sw-card.card.tr .day-count { margin-top: 8px; padding-top: 8px !important; border-top: 1px solid #E8EDF5 !important; }
