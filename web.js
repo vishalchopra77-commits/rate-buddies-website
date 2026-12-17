@@ -903,8 +903,39 @@
     var live = AI.tokens.filter(function (t) { return !t.revoked_at; });
     var list = '<div class="card ai-conns"><h3>Connected assistants</h3>' + (live.length ? live.map(function (t) { return '<div class="ai-row"><div><b>' + esc(t.name) + '</b><small>' + (t.scope === "act" ? "Read and propose" : "Read only") + " · created " + esc(aiDate(t.created_at)) + (t.last_used_at ? " · last used " + esc(aiDate(t.last_used_at)) : " · not used yet") + '</small></div><button type="button" class="btn btn-ghost btn-sm" data-act="ai-revoke" data-v="' + esc(t.id) + '">Disconnect</button></div>'; }).join("") : '<p class="muted">Nothing connected yet.</p>') + "</div>";
     var act = '<div class="card ai-act"><h3>Recent assistant activity</h3>' + (AI.audit.length ? AI.audit.slice(0, 8).map(function (a) { return '<div class="ai-row"><div><b>' + esc(a.tool.replace(/_/g, " ")) + (a.ok ? "" : " (failed)") + "</b><small>" + esc(aiDate(a.created_at)) + (a.detail ? " · " + esc(a.detail) : "") + "</small></div></div>"; }).join("") : '<p class="muted">Nothing yet. Every request your assistant makes is listed here.</p>') + "</div>";
-    var setup = '<div class="card ai-setup"><h3>How to connect</h3><ol class="ai-list"><li>Create a connection above and copy the token and server address.</li><li><b>Claude Code:</b> run <code>claude mcp add --transport http rate-buddies ' + esc(url) + ' --header "Authorization: Bearer YOUR_TOKEN"</code></li><li><b>Other assistants</b> that let you add a custom MCP server with a header (Claude, ChatGPT and Grok all support custom servers): add the address and the Authorization header.</li></ol><p class="muted">Sign-in-with-approval (no token to paste) for the Claude, ChatGPT and Grok apps is the next step. ChatGPT currently allows custom servers on Business and Enterprise workspaces only.</p></div>';
+    var setup = '<div class="card ai-setup"><h3>How to connect</h3><ol class="ai-list"><li>Create a connection above and copy the token and server address.</li><li><b>Claude Code:</b> run <code>claude mcp add --transport http rate-buddies ' + esc(url) + ' --header "Authorization: Bearer YOUR_TOKEN"</code></li><li><b>Other assistants</b> that let you add a custom MCP server with a header (Claude, ChatGPT and Grok all support custom servers): add the address and the Authorization header.</li></ol><p class="muted">Apps that support sign-in-with-approval (no token to paste) will send you to a page here to approve the connection. ChatGPT currently allows custom servers on Business and Enterprise workspaces only.</p></div>';
     return acctShell("ai-connect", "Connect your AI", "Let your own AI assistant find buddies and draft requests. You stay in control.", gate + how + form + tok + list + act + setup);
+  }
+
+  /* ---------- Approve an AI app (OAuth consent) ---------- */
+  var AZ = { name: "", busy: false, err: "", demoDone: false };
+  function azParams(p) {
+    var q = p.q || {};
+    if (q.client_id) { try { sessionStorage.setItem("rb_ai_auth", JSON.stringify(q)); } catch (e) {} return q; }
+    try { return JSON.parse(sessionStorage.getItem("rb_ai_auth") || "null") || {}; } catch (e) { return {}; }
+  }
+  function azBack(q, extra) {
+    try { sessionStorage.removeItem("rb_ai_auth"); } catch (e) {}
+    var u = q.redirect_uri + (q.redirect_uri.indexOf("?") > -1 ? "&" : "?") + extra + (q.state ? "&state=" + encodeURIComponent(q.state) : "");
+    location.href = u;
+  }
+  function pageAiAuthorize(p) {
+    var q = azParams(p);
+    if (!q.client_id || !q.redirect_uri || !q.code_challenge) return pageHero("Approve an AI app", "Connect an AI assistant to your account.", "img/illust-banner-account.jpg") + '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Nothing to approve</h2><p class="muted">Start the connection from your AI app, then come back here to approve it.</p><div class="actions"><a class="btn btn-ghost" href="#ai-connect">Connect your AI</a></div></div></div>';
+    if (!S.signedIn) return pageHero("Approve an AI app", "Sign in first, then approve the connection.", "img/illust-banner-account.jpg") + signinPrompt("this request");
+    if (!AZ.name && LIVE() && RBL.aiOauthInfo) { RBL.aiOauthInfo(q.client_id, q.redirect_uri).then(function (n) { AZ.name = n || "Unknown app"; rerender(); }); }
+    var nm = AZ.name || (LIVE() ? "this app" : "Claude");
+    if (!LIVE() && !AZ.name) AZ.name = "Claude";
+    var paid = aiPaid(), wantAct = (q.scope || "") === "act";
+    if (AZ.demoDone) return '<div class="view-wrap"><div class="card prompt-card"><h2 style="margin:0 0 8px">Connected (demo)</h2><p class="muted">In the live site this sends you back to ' + esc(nm) + '.</p><div class="actions"><a class="btn btn-ghost" href="#ai-connect">Back to Connect your AI</a></div></div></div>';
+    var body = '<div class="card ai-new"><h3>' + esc(nm) + ' wants to connect to your Rate Buddies account</h3>' +
+      '<p class="muted">Only approve if you started this from your own AI app.</p>' +
+      '<ul class="ai-list"><li>Find buddies and see your daily counts.</li><li>Draft swap requests. <b>Nothing is sent until you approve it in your Inbox.</b></li><li>It never sees your password, messages or private details.</li></ul>' +
+      (paid ? '<div class="ai-perm"><label class="ai-opt"><input type="radio" name="azScope" value="read"' + (wantAct ? "" : " checked") + '><span class="ai-box"></span><span><b>Read only</b><small>Find buddies and see your counts.</small></span></label><label class="ai-opt"><input type="radio" name="azScope" value="act"' + (wantAct ? " checked" : "") + '><span class="ai-box"></span><span><b>Read and propose requests</b><small>You still approve each one.</small></span></label></div>' +
+      (AZ.err ? '<p class="muted" style="color:#B91C1C">' + esc(AZ.err) + "</p>" : "") +
+      '<div class="actions"><button type="button" class="btn btn-primary btn-sm" data-act="az-approve"' + (AZ.busy ? " disabled" : "") + '>Approve</button><button type="button" class="btn btn-ghost btn-sm" data-act="az-deny">Cancel</button></div>'
+        : '<div class="ai-gate"><p>Connecting an AI assistant is part of the paid plan.</p><div class="actions"><a class="btn btn-primary btn-sm" href="#subscription">See plans</a><button type="button" class="btn btn-ghost btn-sm" data-act="az-deny">Cancel</button></div></div>') + "</div>";
+    return acctShell("ai-connect", "Approve an AI app", "Check the app name, choose what it can do, then approve.", body);
   }
   function aiPendingItems() {
     return (AI.pending || []).filter(function (p) { return p.status === "pending"; }).map(function (p) {
@@ -1561,6 +1592,7 @@
     messages: function (p) { return pageMessages(p.id); },
     inbox: function () { return pageInbox(); },
     "ai-connect": function () { return pageAiConnect(); },
+    "ai-authorize": function (p) { return pageAiAuthorize(p); },
     account: function () { return pageMe(); },
     me: function () { return pageMe(); },
     "edit-profile": function () { return pageEditProfile(); },
@@ -1735,6 +1767,11 @@
         break;
       case "ai-copy": var ce = document.getElementById(v); if (ce) { try { ce.select(); navigator.clipboard.writeText(ce.value); toast("Copied."); } catch (er) { toast("Press Ctrl+C to copy."); } } break;
       case "ai-done": AI.newToken = null; rerender(); break;
+      case "az-approve": var azq = azParams(parse()), azs = (document.querySelector('input[name="azScope"]:checked') || {}).value || "read";
+        if (!LIVE()) { AZ.demoDone = true; try { sessionStorage.removeItem("rb_ai_auth"); } catch (e) {} rerender(); break; }
+        AZ.busy = true; AZ.err = ""; rerender();
+        RBL.aiOauthApprove(azq.client_id, azq.redirect_uri, azq.code_challenge, azs).then(function (r) { AZ.busy = false; if (r.error) { AZ.err = r.error; rerender(); } else azBack(azq, "code=" + encodeURIComponent(r.code)); }); break;
+      case "az-deny": var azd = azParams(parse()); if (azd.redirect_uri && LIVE()) azBack(azd, "error=access_denied"); else { try { sessionStorage.removeItem("rb_ai_auth"); } catch (e) {} go("ai-connect"); } break;
       case "ai-revoke": if (LIVE()) { RBL.aiRevoke(v).then(function () { rerender(); toast("Disconnected."); }); } else { AI.tokens = AI.tokens.filter(function (t) { return t.id !== v; }); toast("Disconnected."); rerender(); } break;
       case "ai-approve": aiDecide(v, true); break;
       case "ai-decline": aiDecide(v, false); break;
@@ -1954,5 +1991,5 @@
 
   renderFoot();
   render(false);
-  if (LIVE()) RBL.boot().then(function (ok) { if (ok && /^#?(join|signin)?$/.test(location.hash)) go("home"); else rerender(); });
+  if (LIVE()) RBL.boot().then(function (ok) { var pend = null; try { pend = sessionStorage.getItem("rb_ai_auth"); } catch (e) {} if (ok && pend && /^#?(join|signin|home)?$/.test(location.hash)) go("ai-authorize"); else if (ok && /^#?(join|signin)?$/.test(location.hash)) go("home"); else rerender(); });
 })();

@@ -329,6 +329,12 @@
     if (r.error) { W().toast(/paid plan/i.test(r.error.message || "") ? "Connecting an AI assistant is part of the paid plan." : (r.error.message || "Could not create the connection.")); return null; }
     await RBL.aiLoad(); return r.data;
   };
+  RBL.aiOauthInfo = async function (cid, ru) { var r = await db.rpc("ai_oauth_client_info", { p_client: cid, p_redirect: ru }); return r.error ? null : r.data; };
+  RBL.aiOauthApprove = async function (cid, ru, ch, scope) {
+    var r = await db.rpc("ai_oauth_approve", { p_client: cid, p_redirect: ru, p_challenge: ch, p_scope: scope });
+    if (r.error) return { error: /paid plan/i.test(r.error.message || "") ? "Connecting an AI assistant is part of the paid plan." : (r.error.message || "Could not approve.") };
+    return { code: r.data };
+  };
   RBL.aiRevoke = async function (id) { await db.rpc("revoke_ai_token", { p_id: id }); await RBL.aiLoad(); };
   RBL.aiDecide = async function (id, ok) {
     var r = await db.rpc("decide_ai_action", { p_id: id, p_approve: ok });
