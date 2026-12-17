@@ -642,7 +642,7 @@
     if (dview() === "swipe") { g.className = "sw-wrap"; g.innerHTML = deckHtml(list); bindDeck(); decorate(g); return; }
     g.className = "grid";
     g.innerHTML = list.length ? list.map(function (m) {
-      return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + '</div>' + rvBadge(m) + '<div class="actions act2">' + rvBtn("ask", m.id, "Ask for a review") + rvBtn("leave", m.id, "Leave a review") + '</div><div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Message</a></div>' + dayCounts(m) + '</article>';
+      return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + '</div>' + rvBadge(m) + '<div class="actions act2">' + rvBtn("ask", m.id, "Ask for a review") + rvBtn("leave", m.id, "Leave a review") + '</div><div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">' + bico("user") + 'View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">' + bico("msg") + 'Message</a></div>' + dayCounts(m) + '</article>';
     }).join("") : '<div class="card" style="grid-column:1/-1"><h3>No members match</h3><p>Try another trade or add a region.</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset">Reset filters</button></div></div>';
     noOrphans(g.parentNode);
   }

@@ -568,3 +568,13 @@ html body .card.tr .actions:not(.act2) .btn-primary:hover { border-color: #0A132
 html body main article.card.tr div.actions:not(.act2) > a.btn.btn-primary.btn-sm,
 html body article.card.tr div.actions:not(.act2) > a.btn.btn-primary.btn-sm { background: #fff none !important; background-image: none !important; color: #0A1328 !important; border: 1px solid #CBD5E4 !important; box-shadow: none !important; }
 html body main#view article.card.tr div.actions:not(.act2) > a.btn.btn-primary.btn-sm { background: #fff none !important; background-image: none !important; color: #0A1328 !important; border: 1px solid #CBD5E4 !important; box-shadow: none !important; }
+
+/* Review buttons: back to white, calmer (Google G only, no side icon) */
+html body .rv-btn, html body .rv-btn.rv-ask, html body .rv-btn.rv-leave { background: #fff !important; color: #1A5FD4 !important; border: 1px solid #BFD5F2 !important; filter: none !important; }
+html body .rv-btn:hover { border-color: #1A5FD4 !important; filter: none !important; }
+html body .rv-btn .rv-tail { display: none !important; }
+html body .rv-btn .rv-g { border: 0 !important; background: transparent !important; width: 18px; height: 18px; }
+html body .rv-btn .rv-t { text-align: center; font-weight: 700; }
+html body .rv-btn { justify-content: center; }
+html body .card.tr .actions:not(.act2) .btn { display: inline-flex !important; align-items: center; justify-content: center; gap: 7px; }
+html body .card.tr .actions:not(.act2) .btn .btn-ico { display: inline-block !important; width: 15px; height: 15px; flex: none; margin: 0; }
