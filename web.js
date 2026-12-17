@@ -1455,7 +1455,7 @@
         jnField("Email", "jnEmail", "you@example.com", JN.email, { type: "email", attrs: ' autocomplete="email"' }) +
         jnField("Password", "jnPass", "At least 8 characters", "", { type: "password", attrs: ' autocomplete="new-password"' }) +
         '<p class="au-group">About you</p><div class="au-two">' + jnField("First name", "jnFirst", "First name", JN.first, { attrs: ' autocomplete="given-name"' }) + jnField("Last name", "jnLast", "Last name", JN.last, { attrs: ' autocomplete="family-name"' }) + '</div>' +
-        '<p class="au-group">Where you are</p><div id="auWhere" data-mode="country">' + whereHTML("country") + '</div>' +
+        '<p class="au-group">Where you are</p><div id="auWhere" data-mode="top">' + whereHTML("top") + '</div><div id="auAreas" data-mode="areas">' + whereHTML("areas") + '</div><p class="au-count" id="auCount">' + (nReg ? nReg + " region" + (nReg > 1 ? "s" : "") + " selected" : "Select at least one region") + '</p>' +
         '<p class="au-group">Your business</p>' +
         jnField("Business name", "jnBiz", "Your business name", JN.business, { attrs: ' autocomplete="organization"' }) +
         acField("Trade or business type", "auTrade", "Start typing, e.g. Plumber", JN.trade) +
@@ -1897,6 +1897,7 @@
       if (ap.length < 8) { toast("Use a password of 8 characters or more."); return; }
       if (!JN.first || !JN.last) { toast("Please add your first and last name."); return; }
       if (COUNTRIES.indexOf(AUTH_LOC.country) < 0) { toast("Choose your country."); return; }
+      if (worldStates(AUTH_LOC.country)) { if (!curState()) { toast("Choose your " + term(AUTH_LOC.country, 0).toLowerCase() + "."); return; } if (!AUTH_LOC.regions.length) { toast("Pick at least one area where you work."); return; } }
       if (!JN.business) { toast("Please add your business name."); return; }
       if (!JN.trade) { toast("Please choose your trade or business type."); return; }
       var tl = tradeList().filter(function (t) { return t.toLowerCase() === JN.trade.toLowerCase(); })[0];
