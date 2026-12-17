@@ -313,6 +313,29 @@
     catch (e) { err(e, "Message not sent."); return false; }
   };
 
+
+  RBL.mcpUrl = cfg.url.replace(/\/$/, "") + "/functions/v1/mcp";
+  RBL.aiLoad = async function () {
+    if (!me) return; var A = window.RB_AI; if (!A) return;
+    try {
+      var t = await db.from("ai_tokens").select("id,name,scope,created_at,expires_at,last_used_at,revoked_at").order("created_at", { ascending: false });
+      var p = await db.from("ai_pending_actions").select("id,status,summary,payload,created_at").order("created_at", { ascending: false }).limit(30);
+      var a = await db.from("ai_audit").select("tool,ok,detail,created_at").order("created_at", { ascending: false }).limit(12);
+      if (!t.error) A.tokens = t.data || []; if (!p.error) A.pending = p.data || []; if (!a.error) A.audit = a.data || []; A.loaded = true;
+    } catch (e) { /* tables not created yet: the page just shows nothing connected */ }
+  };
+  RBL.aiCreate = async function (name, scope) {
+    var r = await db.rpc("create_ai_token", { p_name: name, p_scope: scope });
+    if (r.error) { W().toast(/paid plan/i.test(r.error.message || "") ? "Connecting an AI assistant is part of the paid plan." : (r.error.message || "Could not create the connection.")); return null; }
+    await RBL.aiLoad(); return r.data;
+  };
+  RBL.aiRevoke = async function (id) { await db.rpc("revoke_ai_token", { p_id: id }); await RBL.aiLoad(); };
+  RBL.aiDecide = async function (id, ok) {
+    var r = await db.rpc("decide_ai_action", { p_id: id, p_approve: ok });
+    if (r.error) { W().toast(r.error.message || "Could not do that."); return null; }
+    await RBL.sync(); await RBL.aiLoad(); return r.data || "ok";
+  };
+
   RBL.sync = async function () {
     var w = W(), S = w.S, M = w.M; if (!me) return;
     var nm = idName();
@@ -329,6 +352,7 @@
     var sw = await db.from("review_swaps").select("id,requester_id,recipient_id,mode,review_text,note,status,created_at").order("created_at", { ascending: false });
     rows.reviews = rv.data || []; rows.swaps = sw.data || [];
     try { var dc = await db.rpc("review_day_counts"); if (!dc.error && dc.data) { var dcm = {}; dc.data.forEach(function (x) { dcm[x.member_id] = x; }); M.forEach(function (m) { var x = dcm[m.id]; if (x) { m.recToday = x.received; m.gaveToday = x.given; } }); var mx = dcm[me.id]; S.todayRec = mx ? mx.received : 0; S.todayGave = mx ? mx.given : 0; } } catch (e) {}
+    RBL.aiLoad();
     S.deliv = [];
     try {
       var ev = await db.from("review_events").select("review_id,actor_id,kind,note,review_url,review_text,attachments,created_at").order("created_at");

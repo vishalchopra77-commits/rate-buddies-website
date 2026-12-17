@@ -260,7 +260,7 @@
   /* one left menu: every account page is nested in the sidebar (no second menu inside the page) */
   function acctNavHtml(cur, ico, lk) {
     var skip = { reviews: 1, messages: 1 };
-    var top = [["account", "My Profile"], ["subscription", "Plan and Billing"], ["settings", "Settings"]];
+    var top = [["account", "My Profile"], ["ai-connect", "Connect your AI"], ["subscription", "Plan and Billing"], ["settings", "Settings"]];
     var subOf = { account: [["edit-profile", "Edit profile"], ["my-regions", "My regions"]] };
     var html = '<div class="side-grp">Account</div><nav class="nav-links nav-acct" aria-label="Account">';
     top.forEach(function (n) {
@@ -306,6 +306,7 @@
         recommendations: '<path d="M3 11v2a2 2 0 0 0 2 2h2l5 4V5L7 9H5a2 2 0 0 0-2 2zM16 8a5 5 0 0 1 0 8"/>',
         badges: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-3 5 3-1.5-7.5"/>',
         messages: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+        "ai-connect": '<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/>',
         notifications: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
         account: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
         subscription: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
@@ -882,6 +883,44 @@
   var THREAD = null;
   function threadName(k) { return k === "group" ? "Hills tradies (group)" : byId(k).name; }
 
+
+  /* ---------- Connect an AI assistant (paid plans) ---------- */
+  var AI = { tokens: [], pending: [], audit: [], newToken: null, loaded: false, busy: false };
+  window.RB_AI = AI;
+  if (!LIVE()) { AI.pending = [{ id: "ai-demo-1", status: "pending", summary: "Review swap request to Luca Moretti (asks for a picture)", to: "luca", note: "Hi Luca, would you like to swap Google reviews?", kind: "swap", picture: true, created: "Just now" }]; AI.loaded = true; }
+  function aiPaid() { if (!LIVE()) return true; var b = (RBL.billing || {}).row; return !!(b && (b.status === "active" || b.status === "trialing")) || !!(S.me && S.me.role === "admin"); }
+  function aiUrl() { return (LIVE() && RBL.mcpUrl) ? RBL.mcpUrl : "https://gbkammdluulczowcergu.supabase.co/functions/v1/mcp"; }
+  function aiDate(iso) { try { return new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "Australia/Perth" }); } catch (e) { return ""; } }
+  function pageAiConnect() {
+    if (!S.signedIn) return pageHero("Connect your AI", "Let your own AI assistant help you find buddies.", "img/illust-banner-account.jpg") + signinPrompt("Connect your AI");
+    var url = aiUrl(), paid = aiPaid();
+    var gate = paid ? "" : '<div class="card ai-gate"><h3>Part of the paid plan</h3><p>Connecting an AI assistant is included with a Rate Buddies plan. Start your plan to turn it on.</p><div class="actions"><a class="btn btn-primary btn-sm" href="#subscription">See plans</a></div></div>';
+    var how = '<div class="card ai-how"><h3>What your assistant can do</h3><ul class="ai-list"><li><b>Find buddies.</b> "Who nearby has not left a review today?"</li><li><b>Check your day.</b> Your counts, waiting requests and reviews to check.</li><li><b>Propose a request.</b> It never sends on its own. You approve every request in your Inbox.</li></ul><p class="muted">Pictures for reviews are always added by you in the app. Assistants only see public profile details. Limits still apply: 3 received and 3 left per day.</p></div>';
+    var form = paid ? '<div class="card ai-new"><h3>Connect an assistant</h3><label class="field"><span>Name (so you can tell them apart)</span><input id="aiName" maxlength="60" placeholder="e.g. Claude on my laptop"></label>' +
+      '<div class="ai-perm"><label class="ai-opt"><input type="radio" name="aiScope" value="read" checked><span class="ai-box"></span><span><b>Read only</b><small>Find buddies and see your counts.</small></span></label><label class="ai-opt"><input type="radio" name="aiScope" value="act"><span class="ai-box"></span><span><b>Read and propose requests</b><small>It can draft swap requests. You still approve each one.</small></span></label></div>' +
+      '<div class="actions"><button type="button" class="btn btn-primary btn-sm" data-act="ai-create"' + (AI.busy ? " disabled" : "") + ">Create connection</button></div></div>" : "";
+    var tok = AI.newToken ? '<div class="card ai-token"><h3>Your access token</h3><p><b>Copy it now.</b> It is shown only once. Paste it into your assistant as the Authorization header: <code>Bearer</code> then the token.</p><div class="ai-copy"><input readonly id="aiTok" value="' + esc(AI.newToken) + '"><button type="button" class="btn btn-ghost btn-sm" data-act="ai-copy" data-v="aiTok">Copy</button></div><p class="muted">Server address</p><div class="ai-copy"><input readonly id="aiUrl" value="' + esc(url) + '"><button type="button" class="btn btn-ghost btn-sm" data-act="ai-copy" data-v="aiUrl">Copy</button></div><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="ai-done">I have saved it</button></div></div>' : "";
+    var live = AI.tokens.filter(function (t) { return !t.revoked_at; });
+    var list = '<div class="card ai-conns"><h3>Connected assistants</h3>' + (live.length ? live.map(function (t) { return '<div class="ai-row"><div><b>' + esc(t.name) + '</b><small>' + (t.scope === "act" ? "Read and propose" : "Read only") + " · created " + esc(aiDate(t.created_at)) + (t.last_used_at ? " · last used " + esc(aiDate(t.last_used_at)) : " · not used yet") + '</small></div><button type="button" class="btn btn-ghost btn-sm" data-act="ai-revoke" data-v="' + esc(t.id) + '">Disconnect</button></div>'; }).join("") : '<p class="muted">Nothing connected yet.</p>') + "</div>";
+    var act = '<div class="card ai-act"><h3>Recent assistant activity</h3>' + (AI.audit.length ? AI.audit.slice(0, 8).map(function (a) { return '<div class="ai-row"><div><b>' + esc(a.tool.replace(/_/g, " ")) + (a.ok ? "" : " (failed)") + "</b><small>" + esc(aiDate(a.created_at)) + (a.detail ? " · " + esc(a.detail) : "") + "</small></div></div>"; }).join("") : '<p class="muted">Nothing yet. Every request your assistant makes is listed here.</p>') + "</div>";
+    var setup = '<div class="card ai-setup"><h3>How to connect</h3><ol class="ai-list"><li>Create a connection above and copy the token and server address.</li><li><b>Claude Code:</b> run <code>claude mcp add --transport http rate-buddies ' + esc(url) + ' --header "Authorization: Bearer YOUR_TOKEN"</code></li><li><b>Other assistants</b> that let you add a custom MCP server with a header (Claude, ChatGPT and Grok all support custom servers): add the address and the Authorization header.</li></ol><p class="muted">Sign-in-with-approval (no token to paste) for the Claude, ChatGPT and Grok apps is the next step. ChatGPT currently allows custom servers on Business and Enterprise workspaces only.</p></div>';
+    return acctShell("ai-connect", "Connect your AI", "Let your own AI assistant find buddies and draft requests. You stay in control.", gate + how + form + tok + list + act + setup);
+  }
+  function aiPendingItems() {
+    return (AI.pending || []).filter(function (p) { return p.status === "pending"; }).map(function (p) {
+      var m = byId(p.to || (p.payload && p.payload.to)); if (!m) return null;
+      var pl = p.payload || p, kind = pl.kind === "one_way" ? "one" : "swap";
+      return { k: "ai:" + p.id, st: "new", ai: p.id, who: m.id, w: p.created && /\d{4}/.test(p.created) ? aiDate(p.created) : (p.created || "Recently"), kind: kind, pic: !!pl.picture, line: "Your assistant drafted a request for " + first(m), text: pl.note || "", tl: [["Your assistant drafted: " + (p.summary || ""), ""]] };
+    }).filter(function (x) { return x; });
+  }
+  function aiDecide(id, ok) {
+    var p = AI.pending.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    if (LIVE()) { RBL.aiDecide(id, ok).then(function (res) { if (res) { toast(ok ? (/^failed/.test(res) ? res : "Approved. Your request was sent.") : "Declined. Nothing was sent."); rerender(); } }); return; }
+    p.status = ok ? "approved" : "declined";
+    if (ok) S.pending.unshift({ id: "pd" + Date.now(), to: p.to, text: "Asked " + first(byId(p.to)) + (p.kind === "one_way" ? " for a Google Business Review." : " for a Google review swap."), status: "waiting", when: "Just now" });
+    save(); toast(ok ? "Approved (demo). Your request would be sent now." : "Declined. Nothing was sent."); rerender();
+  }
+
   /* ---------- Inbox: requests, approvals and messages in one place ---------- */
   var IB = { tab: "all", sel: null, q: "", open: false };
   var IBCAT = { new: "act", todo: "act", check: "act", msg: "act", sent: "wait", changes: "wait", out: "wait", done: "done" };
@@ -894,6 +933,7 @@
       var sw = /swap/i.test(q.text || ""), pic = /picture|photo/i.test(q.text || "");
       out.push({ k: "rq:" + q.id, st: "new", who: q.from, w: q.when || "Recently", kind: sw ? "swap" : "one", pic: pic, line: sw ? "Wants to swap Google reviews" : "Asked for a Google review", text: q.text || "", rq: q.id, tl: [[first(m) + " asked you for a " + (sw ? "review swap" : "Google review"), q.when || ""]] });
     });
+    aiPendingItems().forEach(function (x) { out.push(x); });
     (S.deliv || []).forEach(function (d) {
       var m = byId(d.who); if (!m) return; var f = first(m), st, line;
       if (d.dir === "in" && d.status === "submitted") { st = "check"; line = f + " submitted a review"; }
@@ -921,7 +961,7 @@
   function ibCounts(list) { var c = { all: list.length, act: 0, wait: 0, msg: 0, done: 0 }; list.forEach(function (it) { var k = IBCAT[it.st]; if (it.st === "msg" && !it.unread) { c.msg++; return; } if (k === "act") c.act++; if (k === "wait") c.wait++; if (k === "done") c.done++; if (it.kind === "msg") c.msg++; }); return c; }
   function ibChips(it) {
     var h = ""; if (it.kind === "swap") h += '<span class="ib-chip swap">Review swap</span>'; if (it.kind === "one") h += '<span class="ib-chip one">One-way review</span>'; if (it.pic) h += '<span class="ib-chip pic">Picture requested</span>';
-    var l = IBLAB[it.st]; if (it.st === "msg" && !it.unread) l = ["Chat", "msg"]; return h + '<span class="ib-chip ' + l[1] + '">' + l[0] + "</span>";
+    var l = IBLAB[it.st]; if (it.st === "msg" && !it.unread) l = ["Chat", "msg"]; if (it.ai) { h = '<span class="ib-chip ai">From your assistant</span>' + h; l = ["Needs your approval", "act"]; } return h + '<span class="ib-chip ' + l[1] + '">' + l[0] + "</span>";
   }
   function ibRows() {
     var list = ibItems(), q = (IB.q || "").toLowerCase();
@@ -942,6 +982,7 @@
   }
   function ibActions(it) {
     var p = ibWho(it), f = p.f;
+    if (it.ai) return '<div class="ib-acts"><button type="button" class="btn btn-primary btn-sm" data-act="ai-approve" data-v="' + esc(it.ai) + '">Approve and send</button><button type="button" class="btn btn-ghost btn-sm" data-act="ai-decline" data-v="' + esc(it.ai) + '">Decline</button></div><p class="ib-hint">Nothing has been sent. It is only sent if you approve.</p>';
     if (it.st === "new") return '<div class="ib-acts"><button type="button" class="btn btn-primary btn-sm" data-act="leave-review" data-v="' + it.rq + '">' + gG(16) + ' Leave my review</button>' + (LIVE() ? "" : '<button type="button" class="btn btn-ghost btn-sm" data-act="ib-skip" data-v="' + it.rq + '">Not now</button>') + '<a class="btn btn-ghost btn-sm" href="#messages/' + it.who + '">Message ' + esc(f) + '</a></div><p class="ib-hint">' + (it.kind === "swap" ? esc(f) + " is notified when you submit. Then " + esc(f) + " leaves one for you." : "You leave a review for " + esc(f) + ". You will not get one back.") + "</p>";
     if (it.st === "check") return '<div class="ib-acts"><button type="button" class="btn btn-primary btn-sm" data-act="dv-accept" data-v="' + it.dv + '">Accept review</button><button type="button" class="btn btn-ghost btn-sm" data-act="dv-changes" data-v="' + it.dv + '">Request changes</button></div><p class="ib-hint">You can ask for changes up to 3 times.</p>';
     if (it.st === "todo") return '<div class="ib-acts"><button type="button" class="btn btn-primary btn-sm" data-act="dv-resubmit" data-v="' + it.dv + '">Update my review</button></div>';
@@ -954,7 +995,7 @@
     if (!it) return '<div class="ib-empty" style="padding-top:90px"><b>Select an item</b>Pick a request or message on the left to see the details.</div>';
     var p = ibWho(it), m = p.m, f = p.f;
     var head = '<button type="button" class="ib-back" data-act="ib-back">&lsaquo; Inbox</button><div class="ib-dh">' + (m ? av(m, "av ib-big") : '<span class="av ib-big">HT</span>') + '<div class="ib-dt"><h2>' + esc(p.n) + "</h2>" + (m ? '<div class="ib-m">' + esc(m.trade) + " · " + esc(m.biz) + "</div>" + gstars(m) + '<div class="ib-links"><a href="#member/' + m.id + '">View profile</a></div>' : "") + "</div></div>" + (m ? dayCounts(m) : "");
-    var ban = it.kind === "swap" ? '<div class="ib-banner swap"><b>Review swap</b>You review ' + esc(f) + " and " + esc(f) + " reviews you." + (it.pic ? " " + esc(f) + " asked for a picture with the review." : "") + "</div>" : it.kind === "one" ? '<div class="ib-banner one"><b>One-way review</b>' + esc(f) + " is asking for a review only. You will not get one back." + (it.pic ? " A picture was requested." : "") + "</div>" : "";
+    var ban = it.ai ? '<div class="ib-banner ai"><b>Drafted by your AI assistant</b>Review it, then approve or decline. It has not been sent.</div>' : it.kind === "swap" ? '<div class="ib-banner swap"><b>Review swap</b>You review ' + esc(f) + " and " + esc(f) + " reviews you." + (it.pic ? " " + esc(f) + " asked for a picture with the review." : "") + "</div>" : it.kind === "one" ? '<div class="ib-banner one"><b>One-way review</b>' + esc(f) + " is asking for a review only. You will not get one back." + (it.pic ? " A picture was requested." : "") + "</div>" : "";
     var tl = it.tl && it.tl.length ? '<ul class="ib-tl">' + it.tl.map(function (e, i) { return '<li' + (i === it.tl.length - 1 ? ' class="now"' : "") + ">" + esc(e[0]) + (e[1] ? "<small>" + esc(e[1]) + "</small>" : "") + "</li>"; }).join("") + "</ul>" : "";
     var body = "";
     if (it.chat) body = '<div class="ib-chat">' + it.chat.map(function (c) { return '<div class="ib-bub' + (c.me ? " me" : "") + '">' + esc(c.t || "") + "</div>"; }).join("") + "</div>";
@@ -1030,7 +1071,7 @@
   }
 
   /* ---------- account ---------- */
-  var ACCT = [["You", [["account", "My profile"], ["edit-profile", "Edit profile"], ["my-regions", "My regions"], ["notifications", "Notifications"], ["settings", "Settings"], ["subscription", "Plan and billing"]]],
+  var ACCT = [["You", [["account", "My profile"], ["edit-profile", "Edit profile"], ["my-regions", "My regions"], ["notifications", "Notifications"], ["settings", "Settings"], ["ai-connect", "Connect your AI"], ["subscription", "Plan and billing"]]],
     ["Work", [["reviews", "Google Reviews"], ["recommendations", "Recommendations"], ["promo-queue", "Promo queue"], ["badges", "Badges and vouches"], ["review-ideas", "Review ideas"], ["ai-assistant", "AI assistant"]]],
     ["Community", [["feature-board", "Feature board"], ["invite", "Invite members"], ["messages", "Messages"]]],
     ["Help", [["how-it-works", "How it works"], ["tutorials", "Tutorials"], ["faqs", "FAQs"], ["support", "Support"]]]];
@@ -1519,6 +1560,7 @@
     badges: function () { return pageBadges(); },
     messages: function (p) { return pageMessages(p.id); },
     inbox: function () { return pageInbox(); },
+    "ai-connect": function () { return pageAiConnect(); },
     account: function () { return pageMe(); },
     me: function () { return pageMe(); },
     "edit-profile": function () { return pageEditProfile(); },
@@ -1687,6 +1729,15 @@
       case "photo-pick": var pi = document.getElementById("ph_" + v); if (pi) pi.click(); break;
       case "photo-remove": if (LIVE()) { RBL.removePhoto(v).then(function (ok) { if (ok) { toast("Picture removed."); rerender(); } }); } else { S.profile[v] = ""; save(); toast("Picture removed."); rerender(); } break;
       case "dir-view": try { localStorage.setItem("rb_dir_view", v); } catch (e) {} rerender(); break;
+      case "ai-create": var an = (document.getElementById("aiName") || {}).value || "My assistant", sc = (document.querySelector('input[name="aiScope"]:checked') || {}).value || "read";
+        if (LIVE()) { AI.busy = true; RBL.aiCreate(an, sc).then(function (tk) { AI.busy = false; if (tk) { AI.newToken = tk; } rerender(); }); }
+        else { AI.newToken = "rb_ai_demo" + Math.random().toString(16).slice(2).padEnd(38, "0").slice(0, 38); AI.tokens.unshift({ id: "demo" + Date.now(), name: an.trim() || "My assistant", scope: sc, created_at: new Date().toISOString(), last_used_at: null }); toast("Connection created (demo token, not real)."); rerender(); }
+        break;
+      case "ai-copy": var ce = document.getElementById(v); if (ce) { try { ce.select(); navigator.clipboard.writeText(ce.value); toast("Copied."); } catch (er) { toast("Press Ctrl+C to copy."); } } break;
+      case "ai-done": AI.newToken = null; rerender(); break;
+      case "ai-revoke": if (LIVE()) { RBL.aiRevoke(v).then(function () { rerender(); toast("Disconnected."); }); } else { AI.tokens = AI.tokens.filter(function (t) { return t.id !== v; }); toast("Disconnected."); rerender(); } break;
+      case "ai-approve": aiDecide(v, true); break;
+      case "ai-decline": aiDecide(v, false); break;
       case "ib-tab": IB.tab = v; ibFill(); break;
       case "ib-sel": IB.sel = v; IB.open = true; ibFill(); try { window.scrollTo(0, 0); } catch (er) {} break;
       case "ib-back": IB.open = false; ibFill(); break;
