@@ -25,6 +25,17 @@
     s.forEach(function (x) { st.stId[x.id] = x; });
     a.forEach(function (x) { ids[x.id] = 1; nA.push(x); st.byId[x.id] = x; });
     if (keepRetired) Object.keys(prev).forEach(function (id) { if (!ids[id]) { var r = prev[id]; r.retired = true; st.byId[id] = r; if (!st.stId[r.stateId] && STATE.stId[r.stateId]) st.stId[r.stateId] = STATE.stId[r.stateId]; } });
+    /* sheets without a heading column: name the city on each metro group (display only, nothing is written to the database).
+       Areas that start with the same city name (London North, London South...) share one heading, e.g. "London Metro". */
+    (function () {
+      var GEN = { greater: 1, north: 1, south: 1, east: 1, west: 1, central: 1, new: 1, upper: 1, lower: 1, inner: 1, outer: 1, mid: 1, the: 1 }, cand = [], first = {};
+      nA.forEach(function (x) {
+        if (x.heading || x.type !== "metro") return;
+        var w = x.name.split(/[\s-]+/)[0], k = x.stateId + "|" + w.toLowerCase();
+        x._w = w; cand.push(x); if (w.length > 2 && !GEN[w.toLowerCase()]) first[k] = (first[k] || 0) + 1;
+      });
+      cand.forEach(function (x) { var k = x.stateId + "|" + x._w.toLowerCase(); x.heading = (first[k] > 1 ? x._w : x.name) + " Metro"; delete x._w; });
+    })();
     /* a name used in more than one place gets its state added so nobody mixes them up */
     var cnt = {}; Object.keys(st.byId).forEach(function (id) { var n = st.byId[id].nn; cnt[n] = (cnt[n] || 0) + 1; });
     Object.keys(st.byId).forEach(function (id) { var x = st.byId[id], sx = st.stId[x.stateId]; st.labels[id] = cnt[x.nn] > 1 && sx ? x.name + " (" + (sx.abbrev || sx.name) + ")" : x.name; });

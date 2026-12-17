@@ -1420,7 +1420,9 @@
     return h;
   }
   var TOWN_EG = { "Western Australia": "Caversham, Nedlands, Bunbury", "New South Wales": "Parramatta, Manly, Newcastle", "Victoria": "Richmond, Geelong, Ballarat", "Queensland": "Southport, Indooroopilly, Cairns", "South Australia": "Glenelg, Mawson Lakes, Mount Gambier", "Tasmania": "Sandy Bay, Launceston, Devonport", "Northern Territory": "Palmerston, Darwin, Alice Springs", "Australian Capital Territory": "Belconnen, Tuggeranong, Gungahlin" };
-  function townEg(st) { return "e.g. " + (TOWN_EG[st] || "your suburb, town or postcode"); }
+  var TOWN_EG2 = { "Texas": "Plano, Round Rock, Galveston", "California": "Santa Monica, Fresno, Berkeley", "New York": "Brooklyn, Buffalo, Yonkers", "Florida": "Coral Gables, Naples, Tampa", "Arizona": "Scottsdale, Tempe, Flagstaff", "Ontario": "Scarborough, Mississauga, Kingston", "British Columbia": "Burnaby, Kelowna, Victoria", "Alberta": "Airdrie, Red Deer, Banff", "Quebec": "Laval, Gatineau, Sherbrooke", "England": "Camden, Leeds, Brighton", "Scotland": "Leith, Paisley, Inverness", "Wales": "Cardiff Bay, Swansea, Bangor", "Northern Ireland": "Bangor, Lisburn, Derry", "Auckland": "Ponsonby, Takapuna, Manukau", "Canterbury": "Riccarton, Rolleston, Timaru", "Wellington": "Petone, Lower Hutt, Kapiti", "Maharashtra": "Andheri, Kothrud, Nashik", "Karnataka": "Koramangala, Whitefield, Mysuru", "Delhi": "Dwarka, Saket, Rohini", "Tamil Nadu": "T. Nagar, Coimbatore, Madurai", "Gujarat": "Navrangpura, Surat, Vadodara", "West Bengal": "Salt Lake, Howrah, Siliguri" },
+    TOWN_EGC = { "Australia": "your suburb, town or postcode", "United States": "your city or town", "Canada": "your city or neighbourhood", "United Kingdom": "your town or borough", "New Zealand": "your suburb, town or postcode", "India": "your locality or city" };
+  function townEg(st) { return "e.g. " + (TOWN_EG[st] || TOWN_EG2[st] || TOWN_EGC[AUTH_LOC.country] || "your suburb, town or postcode"); }
   function whereHTML(mode) {
     var L = AUTH_LOC, ctry = mode === "country", allA = mode === "allareas", top = mode !== "areas" && !allA, areas = mode !== "top" && !ctry && !allA, h = top ? selField("Country", "auCountry", srt(COUNTRIES), L.country) : "", list = worldStates(L.country);
     if (ctry) return h;
@@ -1439,7 +1441,7 @@
       var st = curState();
       if (areas && !st) h += '<p class="au-hint">Choose your country and ' + esc((L.country ? term(L.country, 0) : "state").toLowerCase()) + " above to see areas.</p>";
       if (areas && st) {
-        if (window.RBLOC && RBLOC.ready()) h += '<div class="field auth-ac"><span>Find your suburb, town, area or postcode</span><input type="text" id="auTown" autocomplete="off" placeholder="'+esc(townEg(L.state))+'"><div class="ac" id="auTownList" hidden></div></div>';
+        if (window.RBLOC && RBLOC.ready()) h += '<div class="field auth-ac"><span>Find your '+(AUTH_LOC.country === "United States" ? "city or town" : AUTH_LOC.country === "India" ? "locality or city" : AUTH_LOC.country === "Canada" ? "city or neighbourhood" : AUTH_LOC.country === "United Kingdom" ? "town or borough" : "suburb, town, area or postcode")+'</span><input type="text" id="auTown" autocomplete="off" placeholder="'+esc(townEg(L.state))+'"><div class="ac" id="auTownList" hidden></div></div>';
         h += '<div class="field"><span>Select at least one ' + (UNIT[L.country] || ['area'])[0] + (signupLimit() ? ' (up to ' + SIGNUP_MAX + ')' : '') + (L.state ? ' in ' + esc(L.state) : '') + '</span>';
         h += areaSections(st, L, false);
         h += "</div>";
