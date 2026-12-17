@@ -1746,7 +1746,7 @@
     var target = rm
       ? '<input type="hidden" id="arWho" value="' + rm.id + '"><div class="ar-to"><span class="ar-lbl">Asking</span><div class="ar-card">' + av(rm) + '<div><strong>' + esc(rm.name) + '</strong><small>' + esc(rm.trade) + " · " + esc(rm.biz) + "</small></div></div></div>"
       : '<label class="field"><span>Ask</span><select id="arWho">' + opts + "</select></label>";
-    modal("Ask for a Google Review swap", target + '<label class="field"><span>Message</span><textarea id="arTxt" rows="4">' + esc(askMsg(rm || M[0])) + "</textarea></label>", [["Cancel", "ghost", "close"], ["Send swap request", "primary", "send"]], null);
+    modal("Swap request", target + '<label class="field"><span>Message</span><textarea id="arTxt" rows="4">' + esc(askMsg(rm || M[0])) + "</textarea></label>", [["Cancel", "ghost", "close"], ["Send swap request", "primary", "send"]], null);
     var sel = document.getElementById("arWho"), tx0 = document.getElementById("arTxt");
     if (sel && sel.tagName === "SELECT") sel.addEventListener("change", function () { var mm = byId(sel.value); if (mm) tx0.value = askMsg(mm); });
     var who = document.getElementById("arWho");
