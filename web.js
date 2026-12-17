@@ -326,7 +326,7 @@
       if (cur !== "home" && tt === "Home") { var fl = ""; ACCT.forEach(function (g) { g[1].forEach(function (l) { if (l[0] === cur) fl = l[1]; }); }); tt = fl || (/^member/.test(cur) ? "Member" : /^report/.test(cur) ? "Report" : tt); }
       var ucat = 0; try { Object.keys(S.threads).forEach(function (k) { var t = S.threads[k], l = t[t.length - 1]; if (l && !l.me) ucat++; }); } catch (e) {}
       var bdg = function (n) { return n ? '<i class="ab">' + n + "</i>" : ""; };
-      navEl.insertAdjacentHTML("afterbegin", '<div class="app-top"><a class="app-logo" href="#home"><img src="logo-192.png" alt="Rate Buddies"></a><b class="app-title">' + esc(tt === "Find a Buddie" ? "Members" : tt === "Google Reviews" ? "Reviews" : tt) + '</b><a class="app-ic" href="#messages" data-pop="msg" aria-label="Messages">' + ico("messages") + bdg(ucat) + '</a><a class="app-ic" href="#notifications" data-pop="ntf" aria-label="Notifications">' + ico("notifications") + bdg(unread) + "</a></div>");
+      navEl.insertAdjacentHTML("afterbegin", '<div class="app-top"><a class="app-logo" href="#home"><img src="logo-192.png" alt="Rate Buddies"></a><b class="app-title">' + esc(tt === "Find a Buddie" ? "Members" : tt === "Google Reviews" ? "Reviews" : tt) + '</b><a class="app-ic" href="#messages" data-pop="msg" aria-label="Messages">' + ico("messages") + bdg(ucat) + '</a><a class="app-ic" href="#notifications" data-pop="ntf" aria-label="Notifications">' + ico("notifications") + bdg(unread) + (unread + ucat ? '<i class="ab ab-all">' + (unread + ucat) + "</i>" : "") + "</a></div>");
       var tabs = [["home", "Home", "home"], ["directory", "Members", "directory"], ["reviews", "Reviews", "reviews"], ["inbox", "Inbox", "messages"], ["account", "Me", "account"]];
       var tb = document.getElementById("apptabs");
       if (!tb) { tb = document.createElement("nav"); tb.id = "apptabs"; tb.setAttribute("aria-label", "App tabs"); document.body.appendChild(tb); }
@@ -983,16 +983,18 @@
 
   /* ---------- Top bar popovers (desktop): compact notifications + messages ---------- */
   function popHtml(kind) {
-    var h = "";
+    var ns = visibleNotifs(), nUn = ns.filter(function (n) { return !n.read; }).length;
+    var allK = Object.keys(S.threads || {}).filter(function (k) { var t = S.threads[k]; return t && t.length; });
+    var mUn = allK.filter(function (k) { var t = S.threads[k], l = t[t.length - 1]; return l && !l.me; }).length;
+    var tabs = '<div class="pp-tabs"><button type="button" class="' + (kind === "ntf" ? "on" : "") + '" data-ptab="ntf">Notifications' + (nUn ? "<i>" + nUn + "</i>" : "") + '</button><button type="button" class="' + (kind === "msg" ? "on" : "") + '" data-ptab="msg">Messages' + (mUn ? "<i>" + mUn + "</i>" : "") + "</button></div>", h;
     if (kind === "ntf") {
-      var ns = visibleNotifs().slice(0, 6);
-      h = '<div class="pp-h"><b>Notifications</b>' + (ns.some(function (n) { return !n.read; }) ? '<button type="button" data-act="notif-all">Mark all read</button>' : "") + "</div>" +
-        (ns.map(function (n) { return '<a class="pp-i' + (n.read ? "" : " unr") + '" href="#' + esc(n.go || "notifications") + '" data-act="notif" data-v="' + esc(n.id) + '"><span class="pp-t">' + esc(n.t) + '</span><small>' + esc(n.w || "") + "</small></a>"; }).join("") || '<div class="pp-e">Nothing new yet.</div>') + '<a class="pp-f" href="#notifications">See all notifications</a>';
+      h = ns.slice(0, 6).map(function (n) { return '<a class="pp-i' + (n.read ? "" : " unr") + '" href="#' + esc(n.go || "notifications") + '" data-act="notif" data-v="' + esc(n.id) + '"><span class="pp-t">' + esc(n.t) + '</span><small>' + esc(n.w || "") + "</small></a>"; }).join("") || '<div class="pp-e">Nothing new yet.</div>';
+      h += '<div class="pp-ft">' + (nUn ? '<button type="button" data-act="notif-all">Mark all read</button>' : "<span></span>") + '<a href="#notifications">See all</a></div>';
     } else {
-      var ks = Object.keys(S.threads || {}).filter(function (k) { var t = S.threads[k]; return t && t.length; }).slice(0, 6);
-      h = '<div class="pp-h"><b>Messages</b></div>' + (ks.map(function (k) { var t = S.threads[k], l = t[t.length - 1], m = byId(k), un = l && !l.me; return '<a class="pp-i' + (un ? " unr" : "") + '" href="#messages/' + esc(k) + '"><span class="pp-t"><b>' + esc(k === "group" ? "Hills tradies" : (m ? m.name : k)) + "</b> " + esc((l.me ? "You: " : "") + (l.t || "")) + "</span><small>" + esc(l.w || "") + "</small></a>"; }).join("") || '<div class="pp-e">No conversations yet.</div>') + '<a class="pp-f" href="#inbox">Open Inbox</a>';
+      h = allK.slice(0, 6).map(function (k) { var t = S.threads[k], l = t[t.length - 1], m = byId(k), un = l && !l.me; return '<a class="pp-i' + (un ? " unr" : "") + '" href="#messages/' + esc(k) + '"><span class="pp-t"><b>' + esc(k === "group" ? "Hills tradies" : (m ? m.name : k)) + "</b> " + esc((l.me ? "You: " : "") + (l.t || "")) + "</span><small>" + esc(l.w || "") + "</small></a>"; }).join("") || '<div class="pp-e">No conversations yet.</div>';
+      h += '<div class="pp-ft"><span></span><a href="#inbox">Open Inbox</a></div>';
     }
-    return h;
+    return tabs + h;
   }
   function closePop() { var p = document.getElementById("topPop"); if (p) p.remove(); }
   document.addEventListener("click", function (e) {
@@ -1001,6 +1003,8 @@
       e.preventDefault(); var had = document.getElementById("topPop"), same = had && had.dataset.k === ic.dataset.pop; closePop(); if (same) return;
       var p = document.createElement("div"); p.id = "topPop"; p.className = "top-pop"; p.dataset.k = ic.dataset.pop; p.innerHTML = popHtml(ic.dataset.pop); document.body.appendChild(p); return;
     }
+    var pt = e.target.closest && e.target.closest("[data-ptab]");
+    if (pt) { var pp = document.getElementById("topPop"); if (pp) { pp.dataset.k = pt.dataset.ptab; pp.innerHTML = popHtml(pt.dataset.ptab); } return; }
     if (document.getElementById("topPop") && !(e.target.closest && e.target.closest("#topPop")) ) closePop();
     else if (e.target.closest && e.target.closest("#topPop a")) setTimeout(closePop, 0);
   }, true);
