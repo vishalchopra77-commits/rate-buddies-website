@@ -756,3 +756,7 @@ html body #nav .btn, html body #nav .nav-end .btn, html body #nav.nav-home .btn-
 html body .acct-nav .btn { min-height: 40px !important; }
 html body #view .auth-submit, html body #view .auth .btn-primary, html body #view .btn-lg {
   min-height: 52px !important; padding: 12px 28px !important; font-size: 16px !important; }
+
+/* Location headings: sub-group titles inside a metro or regional block */
+html body .au-sub { margin: 12px 0 6px; font-size: 13px; font-weight: 700; color: #5A6780; letter-spacing: 0; }
+html body .au-kind .au-sub:first-of-type { margin-top: 6px; }

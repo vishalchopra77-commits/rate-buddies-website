@@ -10,6 +10,7 @@
     if (/type=recovery/.test(h) && /access_token=/.test(h)) { var p = new URLSearchParams(h.replace(/^#/, "")); RBL.rec = { a: p.get("access_token"), r: p.get("refresh_token") }; history.replaceState(null, "", location.pathname + location.search + "#reset"); }
     else if (/error_code=/.test(h)) { var e = new URLSearchParams(h.replace(/^#/, "")); RBL.recErr = e.get("error_description") || "That link has expired."; history.replaceState(null, "", location.pathname + location.search + "#forgot"); } })();
   var db = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  if (window.RBLOC) RBLOC.refresh(db); /* newest location list from the database; the built-in copy is used until it arrives */
   RBL.db = db;
   var W = function () { return window.RBW; };
   var me = null;          // my profiles row
@@ -19,7 +20,7 @@
   function idName() {
     var map = {};
     try { (window.TC_LOCATIONS || []).forEach(function (st) { (st.regions || []).forEach(function (r) { map[r.id] = r.name; }); }); } catch (e) {}
-    return function (id) { return map[id] || id; };
+    return function (id) { return (window.RBLOC && RBLOC.label(id)) || map[id] || id; };
   }
   function when(iso) {
     var s = (Date.now() - new Date(iso).getTime()) / 1000;

@@ -28,7 +28,17 @@
   }
 
   /* ---------- demo data (fictional) ---------- */
-  var REGIONS = ["Hills", "North", "South", "East", "Central / CBD", "Fremantle", "Joondalup", "Rockingham", "Armadale", "Kwinana"];
+  var REGIONS_DEMO = ["Hills", "North", "South", "East", "Central / CBD", "Fremantle", "Joondalup", "Rockingham", "Armadale", "Kwinana"];
+  /* Directory filter chips: in the live site these come from the member's own areas and the other areas under the same heading (for example all of Perth Metro) */
+  function dirRegionList() {
+    if (!LIVE() || !window.RBLOC) return REGIONS_DEMO;
+    var seen = {}, out = [];
+    function add(l) { if (l && !seen[l]) { seen[l] = 1; out.push(l); } }
+    ((S.loc && S.loc.regions) || []).forEach(function (id) { var rid = RBLOC.resolve(id); if (!rid) return; add(RBLOC.label(rid)); RBLOC.siblings(rid).forEach(function (a) { add(RBLOC.label(a.id)); }); });
+    (S.myRegions || []).forEach(add);
+    return out.sort(function (x, y) { return x.localeCompare(y); });
+  }
+  var REGIONS = REGIONS_DEMO;
   var M = [
     { id: "amelia", name: "Amelia Grant", trade: "Plumber", biz: "Grant Plumbing", rating: 4.8, reviews: 19, fb: 5, regions: ["Hills"], img: "img/illust-avatar-amelia-grant.jpg", joined: 3,
       bio: "Perth Hills plumber. Emergency call-outs and bathroom work." },
@@ -539,7 +549,7 @@
       '<div class="seg" role="tablist"><button type="button" class="' + (DIR.regions.length === S.myRegions.length && S.myRegions.every(function (r) { return DIR.regions.indexOf(r) > -1; }) ? "on" : "") + '" data-act="dir-scope" data-v="mine">My areas</button><button type="button" class="' + (DIR.regions.length === REGIONS.length ? "on" : "") + '" data-act="dir-scope" data-v="all">All metro</button></div>' +
       '<div class="field auth-ac"><span>Search</span><input id="dirQ" autocomplete="off" value="' + esc(DIR.q) + '" placeholder="Name, business or trade"><div class="ac" id="dirQList" hidden></div></div>' +
       '<label class="field"><span>Trade</span><select id="dirTrade"><option value="">All trades</option>' + TRADES.map(function (t) { return "<option" + (t === DIR.trade ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></label>" +
-      '<div class="field"><span>Regions</span><div class="chips">' + REGIONS.map(function (r) { return '<button type="button" class="chip' + (DIR.regions.indexOf(r) > -1 ? " on" : "") + '" aria-pressed="' + (DIR.regions.indexOf(r) > -1) + '" data-act="dir-region" data-v="' + esc(r) + '">' + esc(r) + "</button>"; }).join("") + "</div></div>" +
+      '<div class="field"><span>Regions</span><div class="chips">' + dirRegionList().map(function (r) { return '<button type="button" class="chip' + (DIR.regions.indexOf(r) > -1 ? " on" : "") + '" aria-pressed="' + (DIR.regions.indexOf(r) > -1) + '" data-act="dir-region" data-v="' + esc(r) + '">' + esc(r) + "</button>"; }).join("") + "</div></div>" +
       '<button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset" style="width:100%">Reset filters</button>' +
       '<p class="note">2 free regions on your plan. <a href="#my-regions">Change my regions</a></p></aside>' +
       '<div><div class="toolbar"><div id="dirCount"></div><div class="vt" role="group" aria-label="View"><button type="button" class="' + (dview() === "grid" ? "on" : "") + '" data-act="dir-view" data-v="grid" aria-pressed="' + (dview() === "grid") + '">' + bico("list") + 'Cards</button><button type="button" class="' + (dview() === "swipe" ? "on" : "") + '" data-act="dir-view" data-v="swipe" aria-pressed="' + (dview() === "swipe") + '">' + bico("heart") + 'Swipe</button></div><label class="field" style="margin:0"><span>Sort</span><select id="dirSort"><option value="reviews"' + (DIR.sort === "reviews" ? " selected" : "") + '>Most Google Reviews</option><option value="name"' + (DIR.sort === "name" ? " selected" : "") + '>Name</option><option value="new"' + (DIR.sort === "new" ? " selected" : "") + ">Newest members</option></select></label></div>" +
@@ -857,7 +867,7 @@
   }
   function pageRecCompose() {
     return pageHero("Ask for a recommendation", "Post a request to members in your areas. Nothing is posted to Facebook.", "img/illust-panel-facebook-recs.jpg") + crumb([["Home", "home"], ["Recommendations", "recommendations"], ["Ask for a recommendation"]]) +
-      '<div class="view-wrap" style="max-width:720px"><form class="card" id="recForm"><label class="field"><span>Trade you need</span><select id="rcTrade">' + TRADES.map(function (t) { return "<option>" + t + "</option>"; }).join("") + '</select></label><label class="field"><span>Area</span><select id="rcArea">' + REGIONS.map(function (r) { return "<option" + (r === S.myRegions[0] ? " selected" : "") + ">" + r + "</option>"; }).join("") + '</select></label><label class="field"><span>Details</span><textarea id="rcText" placeholder="What’s the job, and when?">Need a quote this week for a small job.</textarea></label><div class="actions"><button type="submit" class="btn btn-primary">Post request</button><a class="btn btn-ghost" href="#recommendations">Cancel</a></div></form></div>';
+      '<div class="view-wrap" style="max-width:720px"><form class="card" id="recForm"><label class="field"><span>Trade you need</span><select id="rcTrade">' + TRADES.map(function (t) { return "<option>" + t + "</option>"; }).join("") + '</select></label><label class="field"><span>Area</span><select id="rcArea">' + dirRegionList().map(function (r) { return "<option" + (r === S.myRegions[0] ? " selected" : "") + ">" + r + "</option>"; }).join("") + '</select></label><label class="field"><span>Details</span><textarea id="rcText" placeholder="What’s the job, and when?">Need a quote this week for a small job.</textarea></label><div class="actions"><button type="submit" class="btn btn-primary">Post request</button><a class="btn btn-ghost" href="#recommendations">Cancel</a></div></form></div>';
   }
   function pageFbRecommend(id) {
     var r = S.recs.filter(function (x) { return x.id === id; })[0] || S.recs[0];
@@ -1312,23 +1322,26 @@
     return helpShell("support", "Support", LIVE() ? (S.signedIn ? "Tell us what you need and we will get back to you." : "Sign in first, then tell us what you need.") : "Messages from this test site are not sent.", '<form class="card" id="supForm" style="max-width:720px"><label class="field"><span>Topic</span><select id="spTopic"><option>Account and sign-in</option><option>Google Reviews</option><option>Recommendations</option><option>Billing</option><option>Something else</option></select></label><label class="field"><span>Message</span><textarea id="spMsg" placeholder="How can we help?"></textarea></label><div class="actions"><button type="submit" class="btn btn-primary">Send message</button><a class="btn btn-ghost" href="#faqs">Read the FAQs</a></div></form>');
   }
   var COUNTRIES = ["Australia", "New Zealand", "Canada", "United Kingdom", "United States"];
+  function syncCountries() { if (window.RBLOC && RBLOC.ready()) { var n = RBLOC.countries().map(function (c) { return c.name; }); COUNTRIES.length = 0; n.forEach(function (x) { COUNTRIES.push(x); }); } }
+  syncCountries(); if (window.RBLOC) RBLOC.onChange(function () { syncCountries(); if (typeof whereRefresh === "function") whereRefresh(); });
   var AUTH_LOC = { country: "", state: "", regions: [] };
   var UNIT = { "Australia": ["area", "areas"], "New Zealand": ["city or district", "cities or districts"], "Canada": ["city or region", "cities or regions"], "United Kingdom": ["county or city", "counties or cities"], "United States": ["metro area or region", "metro areas or regions"] };
   var SIGNUP_MAX = 2;
   function signupLimit() { return parse().r === "join"; }
   function limitToast() { toast("You can pick up to " + SIGNUP_MAX + " areas when you join. You can add more later from your account."); }
-  function townsOf(st, rn) { var t = window.RB_TOWNS && window.RB_TOWNS[st] && window.RB_TOWNS[st][rn]; return t ? t.split(";") : []; }
-  function townShow(inp) { var tb = document.getElementById("auTownList"); if (!tb) return; var tr = townSearch(inp.value); tb.innerHTML = (inp.value.trim() ? "" : '<div class="ac-group">All towns &amp; suburbs (A\u2013Z)</div>') + (tr.length ? tr.map(function (x) { return '<button type="button" class="ac-item" data-act="au-town" data-v="' + esc(x.region.id) + '">' + esc(x.town) + " <small>&rarr; " + esc(x.region.name) + "</small></button>"; }).join("") : '<div class="ac-empty">No match. Pick the closest region below.</div>'); tb.hidden = false; }
-  function townSearch(q) {
-    q = (q || "").toLowerCase().trim(); var st = curState(); if (!st) return [];
-    var pre = [], mid = [], seen = {};
-    st.regions.forEach(function (r) { townsOf(st.name, r.name).concat([r.name]).forEach(function (t) { var tl = t.toLowerCase(), k = tl + "|" + r.id; if (seen[k]) return; var i = tl.indexOf(q); if (i < 0) return; seen[k] = 1; (i === 0 ? pre : mid).push({ town: t, region: r }); }); });
-    var by = function (x, y) { return x.town.localeCompare(y.town); }; return pre.sort(by).concat(mid.sort(by)).slice(0, q ? 80 : 2000);
+  function townShow(inp) {
+    var tb = document.getElementById("auTownList"); if (!tb) return; var q = inp.value, tr = townSearch(q), st = curState();
+    var amb = tr.some(function (x) { return x.ambiguous; });
+    tb.innerHTML = (q.trim() ? (amb ? '<div class="ac-group">More than one area matches. Pick yours.</div>' : "") : '<div class="ac-group">All suburbs, towns &amp; areas (A\u2013Z)</div>') +
+      (tr.length ? tr.map(function (x) { var a = x.area; return '<button type="button" class="ac-item" data-act="au-town" data-v="' + esc(a.id) + '">' + esc(x.text) + (x.alias ? " <small>&rarr; " + esc(a.name) + (a.heading && a.heading !== a.name ? " \u00b7 " + esc(a.heading) : "") + "</small>" : (a.heading && a.heading !== a.name ? " <small>&middot; " + esc(a.heading) + "</small>" : "")) + "</button>"; }).join("") : '<div class="ac-empty">No match yet. Pick the closest area from the list below. Your suburb may sit inside a bigger area.</div>');
+    tb.hidden = false;
   }
+  function townSearch(q) { var st = curState(); if (!st || !window.RBLOC) return []; return RBLOC.search(AUTH_LOC.country, st.name, q, q && q.trim() ? 60 : 3000); }
   function countTxt(n) { var u = UNIT[AUTH_LOC.country] || ["region", "regions"]; return n ? n + " " + u[n > 1 ? 1 : 0] + " selected" : ""; }
   function auStates() { return (window.TC_LOCATIONS && window.TC_LOCATIONS.states) || []; }
   function srt(a, k) { return a.slice().sort(function (x, y) { return String(k ? x[k] : x).localeCompare(String(k ? y[k] : y)); }); }
   function worldStates(c) {
+    var rl = window.RBLOC && RBLOC.ready() ? RBLOC.states(c) : null; if (rl) return rl;
     var out = null;
     if (c === "Australia") out = auStates().map(function (x) { return { name: x.name, abbrev: x.abbrev, regions: x.regions }; });
     else { var w = window.RB_WORLD && window.RB_WORLD[c]; if (!w) return null;
@@ -1336,10 +1349,10 @@
     return srt(out, "name").map(function (x) { return { name: x.name, abbrev: x.abbrev, regions: srt(x.regions, "name") }; });
   }
   var TERMS = { "Australia": ["State or territory", "Areas"], "New Zealand": ["Region", "Cities & districts"], "Canada": ["Province or territory", "Cities & regions"], "United Kingdom": ["Nation or region", "Counties & cities"], "United States": ["State", "Metro areas & regions"] };
-  function term(c, i) { return (TERMS[c] || ["Region", "Areas"])[i]; }
+  function term(c, i) { if (i === 0 && window.RBLOC && RBLOC.country(c)) { var t = RBLOC.stateTerm(c); return t.charAt(0).toUpperCase() + t.slice(1).replace(/ \/ /g, " or "); } return (TERMS[c] || ["Region", "Areas"])[i]; }
   function regionNames() {
     var sts = curState() ? [curState()] : (worldStates(AUTH_LOC.country) || []);
-    return AUTH_LOC.regions.map(function (id) { var nm = id; sts.some(function (st) { var r = st.regions.filter(function (x) { return x.id === id; })[0]; if (r) { nm = r.name; return true; } return false; }); return nm; });
+    return AUTH_LOC.regions.map(function (id) { var nm = (window.RBLOC && RBLOC.label(id)) || id; if (nm === id) sts.some(function (st) { var r = st.regions.filter(function (x) { return x.id === id; })[0]; if (r) { nm = r.name; return true; } return false; }); return nm; });
   }
   var AREA_OPEN = {};
   function syncStateFromRegions() {
@@ -1364,12 +1377,36 @@
     return h + "</select>";
   }
   var DIALS = [["+61", "Australia"], ["+64", "New Zealand"], ["+1", "United States / Canada"], ["+44", "United Kingdom"], ["+353", "Ireland"], ["+27", "South Africa"], ["+65", "Singapore"], ["+60", "Malaysia"], ["+62", "Indonesia"], ["+63", "Philippines"], ["+66", "Thailand"], ["+81", "Japan"], ["+82", "South Korea"], ["+86", "China"], ["+852", "Hong Kong"], ["+91", "India"], ["+92", "Pakistan"], ["+94", "Sri Lanka"], ["+971", "United Arab Emirates"], ["+49", "Germany"], ["+33", "France"], ["+39", "Italy"], ["+34", "Spain"], ["+31", "Netherlands"], ["+679", "Fiji"], ["+675", "Papua New Guinea"]];
-  var DIAL_BY = { "Australia": "+61", "New Zealand": "+64", "Canada": "+1", "United States": "+1", "United Kingdom": "+44" };
+  var DIAL_BY = { "India": "+91", "Australia": "+61", "New Zealand": "+64", "Canada": "+1", "United States": "+1", "United Kingdom": "+44" };
   function dialField(label, id, phVal) {
     var cur = DIAL_BY[AUTH_LOC.country] || "+61";
     return '<div class="field"><span>' + label + '</span><div class="au-phone"><select id="jnDial" aria-label="Country code">' + DIALS.map(function (d) { return '<option value="' + d[0] + '"' + (d[0] === cur ? " selected" : "") + ">" + d[0] + " " + d[1] + "</option>"; }).join("") + '</select><input type="tel" id="' + id + '" placeholder="Mobile number" autocomplete="tel-national" inputmode="tel" value="' + esc(phVal || "") + '"></div></div>';
   }
   function acField(label, id, ph, val) { return '<div class="field auth-ac"><span>' + label + '</span><input type="text" id="' + id + '" data-ac="' + id + '" autocomplete="off" placeholder="' + ph + '" value="' + esc(val || "") + '"><div class="ac" id="' + id + 'List" hidden></div></div>'; }
+  /* Area chips grouped by metro/regional heading, then display group (for example Perth Metro > Northern Suburbs) */
+  function areaSections(st, L, all) {
+    var reg = st.regions, h = "";
+    function chip(r) { var on = L.regions.indexOf(r.id) > -1, tip = (r.aliases || []).slice(0, 12).join(", "); return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '"' + (tip ? ' title="' + esc(tip) + '"' : "") + ' data-act="au-region" data-v="' + esc(r.id) + '">' + esc(r.name) + "</button>"; }
+    function selAll(ls, kind, hd) { if (signupLimit()) return ""; var on = ls.every(function (r) { return L.regions.indexOf(r.id) > -1; }); return '<button type="button" class="au-all' + (on ? " on" : "") + '" data-act="au-regall" data-v="' + kind + '" data-h="' + esc(hd || "") + '"' + (all ? ' data-st="' + esc(st.name) + '"' : "") + ">" + (on ? "Clear all" : "Select all") + "</button>"; }
+    function group(ls) { var out = {}, ord = []; ls.forEach(function (r) { var g = r.group && r.group !== "Regional" ? r.group : ""; if (!out[g]) { out[g] = []; ord.push(g); } out[g].push(r); }); return srt(ord).map(function (g) { return [g, srt(out[g], "name")]; }); }
+    function section(title, ls, kind, hd) {
+      var o = '<div class="au-kind"><div class="au-kind-h"><strong>' + esc(title) + " (" + ls.length + ")</strong>" + selAll(ls, kind, hd) + "</div>";
+      group(ls).forEach(function (g) { if (g[0]) o += '<div class="au-sub">' + esc(g[0]) + "</div>"; o += '<div class="chips">' + g[1].map(chip).join("") + "</div>"; });
+      return o + "</div>";
+    }
+    ["metro", "mixed", "regional"].forEach(function (t) {
+      var ls = reg.filter(function (r) { return r.type === t; }); if (!ls.length) return;
+      var heads = {}, ord = []; ls.forEach(function (r) { var k = r.heading || ""; if (!heads[k]) { heads[k] = []; ord.push(k); } heads[k].push(r); });
+      if (t === "regional" && ord.some(function (k) { return k; })) {
+        h += '<div class="au-kind"><div class="au-kind-h"><strong>Regional areas (' + ls.length + ")</strong>" + selAll(ls, "regional", "") + "</div>";
+        srt(ord).forEach(function (k) { var rs = heads[k]; h += (k ? '<div class="au-sub">' + esc(k) + " (" + rs.length + ")</div>" : "") + '<div class="chips">' + srt(rs, "name").map(chip).join("") + "</div>"; });
+        h += "</div>";
+      } else if (ord.some(function (k) { return k; })) {
+        srt(ord).forEach(function (k) { h += section(k || "Other areas", heads[k], t, k); });
+      } else h += section(t === "metro" ? "Metro areas" : t === "mixed" ? "Cities & regions" : "Regional areas", ls, t, "");
+    });
+    return h;
+  }
   function whereHTML(mode) {
     var L = AUTH_LOC, ctry = mode === "country", allA = mode === "allareas", top = mode !== "areas" && !allA, areas = mode !== "top" && !ctry && !allA, h = top ? selField("Country", "auCountry", srt(COUNTRIES), L.country) : "", list = worldStates(L.country);
     if (ctry) return h;
@@ -1378,12 +1415,7 @@
       list.forEach(function (st) {
         var sel = st.regions.filter(function (r) { return L.regions.indexOf(r.id) > -1; }).length, open = AREA_OPEN[st.name] || sel > 0;
         h += '<details class="au-state" data-st="' + esc(st.name) + '"' + (open ? " open" : "") + '><summary><strong>' + esc(st.name) + '</strong>' + (sel ? ' <span class="au-sel">' + sel + " selected</span>" : "") + "</summary>";
-        [["metro", "Metro"], ["regional", "Regional"]].forEach(function (k) {
-          var ls = st.regions.filter(function (r) { return r.type === k[0]; }); if (!ls.length) return;
-          var all = ls.every(function (r) { return L.regions.indexOf(r.id) > -1; });
-          h += '<div class="au-kind"><div class="au-kind-h"><strong>' + k[1] + " (" + ls.length + ')</strong><button type="button" class="au-all' + (all ? " on" : "") + '" data-act="au-regall" data-v="' + k[0] + '" data-st="' + esc(st.name) + '">' + (all ? "Clear all" : "Select all") + '</button></div><div class="chips">' +
-            ls.map(function (r) { var on = L.regions.indexOf(r.id) > -1; return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-act="au-region" data-v="' + esc(r.id) + '">' + esc(r.name) + "</button>"; }).join("") + "</div></div>";
-        });
+        h += areaSections(st, L, true);
         h += "</details>";
       });
       return h;
@@ -1393,14 +1425,9 @@
       var st = curState();
       if (areas && !st) h += '<p class="au-hint">Choose your country and ' + esc((L.country ? term(L.country, 0) : "state").toLowerCase()) + " above to see areas.</p>";
       if (areas && st) {
-        if (window.RB_TOWNS && window.RB_TOWNS[st.name]) h += '<div class="field auth-ac"><span>Find your town or suburb</span><input type="text" id="auTown" autocomplete="off" placeholder="e.g. Bunbury, Albany, Margaret River"><div class="ac" id="auTownList" hidden></div></div>';
+        if (window.RBLOC && RBLOC.ready()) h += '<div class="field auth-ac"><span>Find your suburb, town or area</span><input type="text" id="auTown" autocomplete="off" placeholder="e.g. Caversham, Nedlands, Bunbury"><div class="ac" id="auTownList" hidden></div></div>';
         h += '<div class="field"><span>Select at least one ' + (UNIT[L.country] || ['area'])[0] + (signupLimit() ? ' (up to ' + SIGNUP_MAX + ')' : '') + (L.state ? ' in ' + esc(L.state) : '') + '</span>';
-        [["metro", "Metro"], ["regional", "Regional"]].forEach(function (k) {
-          var ls = st.regions.filter(function (r) { return r.type === k[0]; }); if (!ls.length) return;
-          var all = ls.every(function (r) { return L.regions.indexOf(r.id) > -1; });
-          h += '<div class="au-kind"><div class="au-kind-h"><strong>' + k[1] + " (" + ls.length + ')</strong>' + (signupLimit() ? '' : '<button type="button" class="au-all' + (all ? " on" : "") + '" data-act="au-regall" data-v="' + k[0] + '">' + (all ? "Clear all" : "Select all") + '</button>') + '</div><div class="chips">' +
-            ls.map(function (r) { var on = L.regions.indexOf(r.id) > -1; return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" title="' + esc(townsOf(st.name, r.name).slice(0, 12).join(", ")) + '" data-act="au-region" data-v="' + esc(r.id) + '">' + esc(r.name) + "</button>"; }).join("") + "</div></div>";
-        });
+        h += areaSections(st, L, false);
         h += "</div>";
       }
     } else if (L.country.trim() && areas) {
@@ -1734,7 +1761,7 @@
     nodes.forEach(function (t) { var v = t.nodeValue, o = v; subs.forEach(function (x) { v = v.replace(x[0], x[1]); }); if (v !== o) t.nodeValue = v; });
   }
   function rerender() { render(true); }
-  window.RBW = { S: S, M: M, ME: ME, save: save, rerender: rerender, go: go, toast: toast, getJN: function () { return JN; }, getLoc: function () { return AUTH_LOC; }, stateAbbrev: function () { var st = curState(); return ((st && st.abbrev) || "").toLowerCase(); } };
+  window.RBW = { S: S, M: M, ME: ME, save: save, rerender: rerender, go: go, toast: toast, getJN: function () { return JN; }, getLoc: function () { return AUTH_LOC; }, stateAbbrev: function () { var st = curState(); return st ? (st.abbrev || st.name).toLowerCase() : ""; } };
   function newMember() {
     var nm = (JN.first + " " + JN.last).trim() || "New Member", ini = initials(nm);
     var names = regionNames();
@@ -1771,7 +1798,7 @@
       case "au-area-del": AUTH_LOC.regions = AUTH_LOC.regions.filter(function (n) { return n !== v; }); whereRefresh(); break;
       case "au-town": if (AUTH_LOC.regions.indexOf(v) < 0) { if (signupLimit() && AUTH_LOC.regions.length >= SIGNUP_MAX) { limitToast(); break; } AUTH_LOC.regions.push(v); } if (document.getElementById("auAreas")) syncStateFromRegions(); whereRefresh(); toast("Added to your areas."); break;
       case "au-region": var ix = AUTH_LOC.regions.indexOf(v); if (ix > -1) AUTH_LOC.regions.splice(ix, 1); else { if (signupLimit() && AUTH_LOC.regions.length >= SIGNUP_MAX) { limitToast(); break; } AUTH_LOC.regions.push(v); } if (document.getElementById("auAreas")) syncStateFromRegions(); whereRefresh(); break;
-      case "au-regall": if (signupLimit()) { limitToast(); break; } var stn = el.getAttribute("data-st"), stx = stn ? (worldStates(AUTH_LOC.country) || []).filter(function (x) { return x.name === stn; })[0] : curState(); var ids = stx ? stx.regions.filter(function (r) { return v === "all" || r.type === v; }).map(function (r) { return r.id; }) : []; var allOn = ids.length && ids.every(function (id) { return AUTH_LOC.regions.indexOf(id) > -1; }); AUTH_LOC.regions = AUTH_LOC.regions.filter(function (id) { return ids.indexOf(id) < 0; }); if (!allOn) AUTH_LOC.regions = AUTH_LOC.regions.concat(ids); if (document.getElementById("auAreas")) syncStateFromRegions(); whereRefresh(); break;
+      case "au-regall": if (signupLimit()) { limitToast(); break; } var stn = el.getAttribute("data-st"), stx = stn ? (worldStates(AUTH_LOC.country) || []).filter(function (x) { return x.name === stn; })[0] : curState(); var hdn = el.getAttribute("data-h") || ""; var ids = stx ? stx.regions.filter(function (r) { return (v === "all" || r.type === v) && (!hdn || r.heading === hdn); }).map(function (r) { return r.id; }) : []; var allOn = ids.length && ids.every(function (id) { return AUTH_LOC.regions.indexOf(id) > -1; }); AUTH_LOC.regions = AUTH_LOC.regions.filter(function (id) { return ids.indexOf(id) < 0; }); if (!allOn) AUTH_LOC.regions = AUTH_LOC.regions.concat(ids); if (document.getElementById("auAreas")) syncStateFromRegions(); whereRefresh(); break;
       case "demo-signin": demoSignIn(); break;
       case "google-signin": modal("Google sign-in isn’t live yet", "<p>This test site doesn’t connect to Google, so nothing is sent anywhere. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function (v) { if (v === "demo") demoSignIn(); }); break;
       case "fb-signin": modal("Facebook sign-in isn’t live yet", "<p>This test site doesn’t connect to Facebook, so nothing is sent to Facebook or the live app. Continue with the fictional demo account instead?</p>", [["Cancel", "ghost", "close"], ["Continue with the demo", "primary", "demo"]], function () { demoSignIn(); }); break;
@@ -1842,7 +1869,7 @@
       case "px-chip": el.classList.toggle("on"); el.setAttribute("aria-pressed", el.classList.contains("on")); break;
       case "dir-trade": DIR.trade = v || ""; fillDirectory(); break;
       case "dir-need": DIR.need = v === "1"; fillDirectory(); break;
-      case "dir-scope": DIR.regions = v === "all" ? REGIONS.slice() : S.myRegions.slice(); go("directory"); rerender(); break;
+      case "dir-scope": DIR.regions = v === "all" ? dirRegionList().slice() : S.myRegions.slice(); go("directory"); rerender(); break;
       case "dir-ac": DIR.trade = v; DIR.q = ""; rerender(); break;
       case "toggle": S.settings[v] = !S.settings[v]; save(); el.classList.toggle("on", S.settings[v]); el.setAttribute("aria-checked", String(S.settings[v])); toast((el.getAttribute("aria-label") || "Setting") + (S.settings[v] ? " on" : " off") + " (saved in this browser)."); break;
       case "region": break;
