@@ -1420,9 +1420,11 @@
     else if (id === "auArea") { if (L.regions.indexOf(v) < 0) L.regions.push(v); whereRefresh("auArea"); }
   }
   function tradeList() { return (window.TC_TRADES && window.TC_TRADES.length) ? window.TC_TRADES : TRADES; }
-  function tradeSuggest(q) {
-    q = (q || "").toLowerCase().trim(); var all = tradeList(), out = [], seen = {};
-    function add(label, value) { var k = value.toLowerCase(); if (seen[k] || out.length >= 8) return; seen[k] = 1; out.push({ label: label, value: value }); }
+  function tradeSuggest(q, full) {
+    q = (q || "").toLowerCase().trim(); var all = tradeList(), out = [], seen = {}, cap = full ? 1e9 : 8;
+    if (full) all = srt(all);
+    function add(label, value) { var k = value.toLowerCase(); if (seen[k] || out.length >= cap) return; seen[k] = 1; out.push({ label: label, value: value }); }
+    if (full && !q) { all.forEach(function (t) { add(t, t); }); return out; }
     if (!q) { ["Plumber", "Electrician", "Hairdresser", "Barber", "Cafe", "Mechanic", "Cleaner", "Carpenter", "Painter", "Dentist", "Personal Trainer", "Restaurant"].forEach(function (n) { if (all.indexOf(n) > -1) add(n, n); }); return out; }
     all.filter(function (t) { return t.toLowerCase().indexOf(q) === 0; }).forEach(function (t) { add(t, t); });
     all.filter(function (t) { return t.toLowerCase().indexOf(q) > 0; }).forEach(function (t) { add(t, t); });
@@ -1431,8 +1433,8 @@
   }
   function tradeListShow() {
     var inp = document.getElementById("auTrade"), box = document.getElementById("auTradeList"); if (!inp || !box) return;
-    var sg = tradeSuggest(inp.value);
-    box.innerHTML = (inp.value.trim() ? "" : '<div class="ac-group">Popular trades &amp; businesses</div>') + (sg.length ? sg.map(function (x) { return '<button type="button" class="ac-item" data-act="au-trade" data-v="' + esc(x.value) + '">' + esc(x.label) + "</button>"; }).join("") : '<div class="ac-empty">No match. You can still type your own and continue.</div>') + (inp.value.trim() ? "" : '<div class="ac-empty">Type to search all ' + tradeList().length + " trades and businesses</div>");
+    var sg = tradeSuggest(inp.value, true);
+    box.innerHTML = (inp.value.trim() ? "" : '<div class="ac-group">All trades &amp; businesses (A–Z)</div>') + (sg.length ? sg.map(function (x) { return '<button type="button" class="ac-item" data-act="au-trade" data-v="' + esc(x.value) + '">' + esc(x.label) + "</button>"; }).join("") : '<div class="ac-empty">No match. You can still type your own and continue.</div>');
     box.hidden = false;
   }
   var JN = { step: 1, method: "", otpSent: false, email: "", phone: "", first: "", last: "", business: "", trade: "", abn: "", bizPhone: "" };
@@ -1877,7 +1879,7 @@
   });
   document.addEventListener("input", function (e) { if (e.target && e.target.id === "auTrade") tradeListShow(); else if (e.target && e.target.getAttribute && e.target.getAttribute("data-ac")) acShow(e.target.id); });
   document.addEventListener("focusin", function (e) { if (e.target && e.target.id === "auTrade") tradeListShow(); else if (e.target && e.target.getAttribute && e.target.getAttribute("data-ac")) acShow(e.target.id); });
-  document.addEventListener("click", function (e) { var b = document.getElementById("auTradeList"); if (b && !b.hidden && !(e.target.closest && e.target.closest(".auth-trade"))) b.hidden = true; if (!(e.target.closest && e.target.closest(".auth-ac"))) document.querySelectorAll(".auth-ac .ac").forEach(function (x) { x.hidden = true; }); });
+  document.addEventListener("click", function (e) { var b = document.getElementById("auTradeList"); if (b && !b.hidden && !(e.target.closest && e.target.closest(".auth-ac, .auth-trade"))) b.hidden = true; if (!(e.target.closest && e.target.closest(".auth-ac"))) document.querySelectorAll(".auth-ac .ac").forEach(function (x) { x.hidden = true; }); });
   document.addEventListener("submit", function (e) {
     var f = e.target; e.preventDefault();
     if (f.id === "waitForm") {
