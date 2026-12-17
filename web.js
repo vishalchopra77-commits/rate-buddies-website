@@ -1317,10 +1317,13 @@
   var UNIT = { "Australia": ["area", "areas"], "New Zealand": ["city or district", "cities or districts"], "Canada": ["city or region", "cities or regions"], "United Kingdom": ["county or city", "counties or cities"], "United States": ["metro area or region", "metro areas or regions"] };
   function countTxt(n) { var u = UNIT[AUTH_LOC.country] || ["region", "regions"]; return n ? n + " " + u[n > 1 ? 1 : 0] + " selected" : ""; }
   function auStates() { return (window.TC_LOCATIONS && window.TC_LOCATIONS.states) || []; }
+  function srt(a, k) { return a.slice().sort(function (x, y) { return String(k ? x[k] : x).localeCompare(String(k ? y[k] : y)); }); }
   function worldStates(c) {
-    if (c === "Australia") return auStates().map(function (x) { return { name: x.name, abbrev: x.abbrev, regions: x.regions }; });
-    var w = window.RB_WORLD && window.RB_WORLD[c]; if (!w) return null;
-    return w.map(function (l) { var p = l.split("|"), rs = []; (p[1] || "").split(";").forEach(function (n) { if (n) rs.push({ id: n, name: n, type: "metro" }); }); (p[2] || "").split(";").forEach(function (n) { if (n) rs.push({ id: n, name: n, type: "regional" }); }); return { name: p[0], regions: rs }; });
+    var out = null;
+    if (c === "Australia") out = auStates().map(function (x) { return { name: x.name, abbrev: x.abbrev, regions: x.regions }; });
+    else { var w = window.RB_WORLD && window.RB_WORLD[c]; if (!w) return null;
+      out = w.map(function (l) { var p = l.split("|"), rs = []; (p[1] || "").split(";").forEach(function (n) { if (n) rs.push({ id: n, name: n, type: "metro" }); }); (p[2] || "").split(";").forEach(function (n) { if (n) rs.push({ id: n, name: n, type: "regional" }); }); return { name: p[0], regions: rs }; }); }
+    return srt(out, "name").map(function (x) { return { name: x.name, abbrev: x.abbrev, regions: srt(x.regions, "name") }; });
   }
   var TERMS = { "Australia": ["State or territory", "Areas"], "New Zealand": ["Region", "Cities & districts"], "Canada": ["Province or territory", "Cities & regions"], "United Kingdom": ["Nation or region", "Counties & cities"], "United States": ["State", "Metro areas & regions"] };
   function term(c, i) { return (TERMS[c] || ["Region", "Areas"])[i]; }
@@ -1358,7 +1361,7 @@
   }
   function acField(label, id, ph, val) { return '<div class="field auth-ac"><span>' + label + '</span><input type="text" id="' + id + '" data-ac="' + id + '" autocomplete="off" placeholder="' + ph + '" value="' + esc(val || "") + '"><div class="ac" id="' + id + 'List" hidden></div></div>'; }
   function whereHTML(mode) {
-    var L = AUTH_LOC, ctry = mode === "country", allA = mode === "allareas", top = mode !== "areas" && !allA, areas = mode !== "top" && !ctry && !allA, h = top ? selField("Country", "auCountry", COUNTRIES, L.country) : "", list = worldStates(L.country);
+    var L = AUTH_LOC, ctry = mode === "country", allA = mode === "allareas", top = mode !== "areas" && !allA, areas = mode !== "top" && !ctry && !allA, h = top ? selField("Country", "auCountry", srt(COUNTRIES), L.country) : "", list = worldStates(L.country);
     if (ctry) return h;
     if (allA) {
       if (!list) return '<p class="au-hint">Choose your country above to see areas.</p>';
