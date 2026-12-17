@@ -593,6 +593,9 @@
   function dview() { try { return localStorage.getItem("rb_dir_view") === "swipe" ? "swipe" : "grid"; } catch (e) { return "grid"; } }
   var DECK = { idx: 0, sig: "", hist: [] };
   function deckSig() { return JSON.stringify([DIR.q, DIR.trade, (DIR.regions || []).slice().sort(), DIR.sort]); }
+  function swActions(m) {
+    return '<div class="sw-actions"><div class="sw-row">' + rvBtn("ask", m.id, "Ask for a review") + rvBtn("leave", m.id, "Leave a review") + '</div><div class="sw-row"><a class="btn btn-ghost btn-sm sw-x" href="#member/' + m.id + '">' + bico("user") + 'View profile</a><button type="button" class="btn btn-ghost btn-sm sw-x" data-act="swipe" data-v="hi">' + bico("msg") + 'Say hi</button></div><button type="button" class="sw-pass" data-act="swipe" data-v="pass">Not now \u00b7 Pass</button></div>';
+  }
   function deckHtml(list) {
     var sg = deckSig(); if (sg !== DECK.sig) { DECK.sig = sg; DECK.idx = 0; DECK.hist = []; }
     var n = list.length, i = DECK.idx;
@@ -601,15 +604,11 @@
     if (i >= n) return '<div class="sw-empty card"><h3>You have seen everyone</h3><p>That is all ' + n + " member" + (n === 1 ? "" : "s") + ' for these filters. Change the filters or start again.</p><div class="actions"><button type="button" class="btn btn-primary btn-sm" data-act="swipe" data-v="restart">Start again</button></div>' + undo + "</div>";
     var card = function (m, top) {
       var ph = m.img ? '<img src="' + m.img + '" alt="' + (top ? "Illustrated fictional avatar of " + esc(m.name) : "") + '" draggable="false">' : '<span class="sw-ini">' + esc(initials(m.name)) + "</span>";
-      return '<article class="sw-card' + (top ? " top" : " back") + '" data-id="' + m.id + '"' + (top ? "" : ' aria-hidden="true"') + '><div class="sw-photo">' + ph + '<span class="sw-stamp sw-no">PASS</span><span class="sw-stamp sw-yes">SAY HI</span></div><div class="sw-body"><div class="sw-name">' + esc(m.name) + "</div>" + gstars(m) + '<div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + "</div>" + (m.bio ? '<p class="sw-bio">' + esc(short(m.bio)) + "</p>" : "") + "</div></article>";
+      return '<article class="sw-card' + (top ? " top" : " back") + '" data-id="' + m.id + '"' + (top ? "" : ' aria-hidden="true"') + '><div class="sw-photo">' + ph + '<span class="sw-stamp sw-no">PASS</span><span class="sw-stamp sw-yes">SAY HI</span></div><div class="sw-body"><div class="sw-name">' + esc(m.name) + "</div>" + gstars(m) + '<div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + "</div>" + (m.bio ? '<p class="sw-bio">' + esc(short(m.bio)) + "</p>" : "") + (top ? swActions(m) : "") + "</div></article>";
     };
     var m = list[i], nx = list[i + 1];
     return '<div class="sw-count">' + (i + 1) + " of " + n + ' · swipe right to say hi, left to pass</div><div class="sw-stack">' + (nx ? card(nx, false) : "") + card(m, true) + '</div>' +
-      '<div class="sw-btns"><button type="button" class="sw-b no" data-act="swipe" data-v="pass" aria-label="Pass">' + bico("plus", "sw-ico x") + '<span>Pass</span></button>' +
-      '<button type="button" class="sw-b rv" data-act="ask-review" data-v="' + m.id + '" aria-label="Ask for a Google Review">' + bico("send", "sw-ico") + '<span>Ask</span></button>' +
-      '<button type="button" class="sw-b lv" data-act="give-review" data-v="' + m.id + '" aria-label="Leave a Google Review">' + bico("star", "sw-ico") + '<span>Leave</span></button>' +
-      '<a class="sw-b pf" href="#member/' + m.id + '" aria-label="View profile">' + bico("user", "sw-ico") + '<span>Profile</span></a>' +
-      '<button type="button" class="sw-b yes" data-act="swipe" data-v="hi" aria-label="Say hi">' + bico("msg", "sw-ico") + '<span>Say hi</span></button></div>' + undo;
+      undo;
   }
   function swipeAct(kind) {
     var list = dirResults(), m = list[DECK.idx];
@@ -624,7 +623,7 @@
     var c = document.querySelector(".sw-card.top"); if (!c) return;
     var sx = 0, dx = 0, drag = false;
     var yes = c.querySelector(".sw-yes"), no = c.querySelector(".sw-no");
-    c.addEventListener("pointerdown", function (e) { drag = true; sx = e.clientX; dx = 0; c.setPointerCapture(e.pointerId); c.style.transition = "none"; });
+    c.addEventListener("pointerdown", function (e) { if (e.target.closest && e.target.closest("button, a")) return; drag = true; sx = e.clientX; dx = 0; c.setPointerCapture(e.pointerId); c.style.transition = "none"; });
     c.addEventListener("pointermove", function (e) { if (!drag) return; dx = e.clientX - sx; c.style.transform = "translateX(" + dx + "px) rotate(" + dx / 22 + "deg)"; yes.style.opacity = Math.max(0, Math.min(1, dx / 110)); no.style.opacity = Math.max(0, Math.min(1, -dx / 110)); });
     var end = function () { if (!drag) return; drag = false; if (dx > 110) swipeAct("hi"); else if (dx < -110) swipeAct("pass"); else { c.style.transition = "transform 200ms ease-out"; c.style.transform = ""; yes.style.opacity = 0; no.style.opacity = 0; } };
     c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);

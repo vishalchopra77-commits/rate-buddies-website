@@ -590,3 +590,21 @@ html body main#view article.card.tr div.actions:not(.act2) > a.btn.btn-ghost.btn
 html body main#view article.card.tr div.actions:not(.act2) > a.btn:hover { border-color: #1A5FD4 !important; }
 html body .card.tr .actions:not(.act2) .btn .btn-ico { width: 16px !important; height: 16px !important; color: #1A5FD4 !important; stroke: #1A5FD4 !important; }
 html body .card.tr .actions.act2, html body .card.tr .actions:not(.act2) { gap: 6px !important; }
+
+/* Swipe view: one intact card, buttons inside, same look as Find a Buddie cards */
+html body .sw-stack { height: auto !important; width: min(100%, 400px); }
+html body .sw-card { border-radius: 6px !important; box-shadow: 0 6px 22px -10px rgba(10,19,40,.28) !important; }
+html body .sw-card.top { position: relative !important; inset: auto !important; }
+html body .sw-card.back { position: absolute !important; inset: 0; }
+html body .sw-photo { flex: none !important; height: 230px; border-radius: 0 !important; }
+html body .sw-photo img { border-radius: 0 !important; }
+html body .sw-body { padding: 14px 16px 16px !important; }
+html body .sw-name { font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: #101A33; }
+html body .sw-actions { margin-top: 14px; padding-top: 12px; border-top: 1px solid #E8EDF5; display: grid; gap: 6px; cursor: default; }
+html body .sw-actions .sw-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+html body .sw-actions .btn.sw-x { background: #fff none !important; color: #1A5FD4 !important; border: 1px solid #BFD5F2 !important; box-shadow: none !important; min-height: 34px; padding: 4px 8px; gap: 6px; font-size: 12.5px; font-weight: 700; display: inline-flex !important; align-items: center; justify-content: center; border-radius: 6px !important; }
+html body .sw-actions .btn.sw-x .btn-ico { width: 16px; height: 16px; margin: 0; color: #1A5FD4; stroke: #1A5FD4; }
+html body .sw-actions .btn.sw-x:hover { border-color: #1A5FD4 !important; }
+html body .sw-pass { justify-self: center; margin-top: 4px; background: none; border: 0; color: #5A6780; font: 600 12.5px "Plus Jakarta Sans", sans-serif; cursor: pointer; padding: 6px 10px; }
+html body .sw-pass:hover { color: #0A1328; text-decoration: underline; }
+html body .sw-btns { display: none !important; }
