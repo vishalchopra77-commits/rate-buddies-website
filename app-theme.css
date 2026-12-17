@@ -508,3 +508,4 @@ html body nav a, html body nav.nav a, html body .app-logo, html body .app-logo i
 .mem-page .me-head > .gr, .me-page .me-head > .gr { margin: 4px 0 8px !important; }
 .rv-btn.rv-leave { background: #fff !important; color: #1A5FD4 !important; }
 .rv-btn.rv-leave .rv-tail { color: #1A5FD4; fill: none; }
+.me-head > .day-count { width: min(340px, 100%); margin: 6px auto 8px; text-align: left; }
