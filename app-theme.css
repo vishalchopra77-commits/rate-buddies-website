@@ -785,3 +785,16 @@ html body main#view .chip.on, html body main#view .chip[aria-pressed="true"], ht
 html body .au-grp .chip:not(.on):not([aria-pressed="true"]) { color: #2B3445; font-weight: 600; }
 /* all area chips (flat lists too, e.g. UK Metro areas): dark grey text, clearer border */
 html body .au-kind .chip:not(.on):not([aria-pressed="true"]), html body #auAreas .chip:not(.on):not([aria-pressed="true"]) { color: #2B3445; font-weight: 600; border-color: #B7CDF3; }
+/* flat area lists: light grey panel so white buttons stand out */
+html body .au-kind { background: #EEF2F8; border: 1px solid #D5DEEC; border-radius: 10px; padding: 12px; margin: 12px 0; }
+html body .au-kind .au-kind-h { margin-bottom: 10px; }
+html body .au-kind > .chips { margin: 0; }
+html body .au-kind .chip:not(.on):not([aria-pressed="true"]) { background: #fff; }
+html body .au-kind .au-grp { background: #EEF4FF; }
+/* group cards: no blue fill; thin grey 1px border, very light grey inside */
+html body .au-grp, html body .au-kind .au-grp { background: #F1F3F6; border: 1px solid #D0D5DD; box-shadow: none; }
+html body .au-grp > summary { background: transparent; color: #1B2A4A; border-bottom: 0; }
+html body .au-grp[open] > summary { border-bottom: 1px solid #E4E7EC; border-radius: 8px 8px 0 0; }
+html body .au-grp > summary::after { color: #5A6780; }
+html body .au-grp .chip:not(.on):not([aria-pressed="true"]), html body .au-kind .chip:not(.on):not([aria-pressed="true"]) { background: #fff; border-color: #D0D5DD; }
+html body .au-kind { background: #F1F3F6; border: 1px solid #D0D5DD; }
