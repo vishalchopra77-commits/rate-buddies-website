@@ -487,3 +487,17 @@ html body .dv-q { border-radius: 0 6px 6px 0 !important; }
 html body .toggle, html body .toggle i, html body .dot, html body .online, html body .bd, html body .lg, html body .side-n, html body .dc-d i, html body .dv-th button { border-radius: 99px !important; }
 html body .toggle i { border-radius: 50% !important; }
 html body nav a, html body nav.nav a, html body .app-logo, html body .app-logo img { border-radius: 6px !important; }
+
+/* Review buttons: Google icon + action icon */
+.rv-btn { display: flex !important; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 7px 12px 7px 8px !important; font-weight: 700; text-align: left; cursor: pointer; border: 1px solid #BFD5F2 !important; box-sizing: border-box; }
+.rv-btn .rv-g { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; background: #fff; border: 1px solid #E2E8F0; border-radius: 6px; }
+.rv-btn .rv-g svg { display: block; }
+.rv-btn .rv-t { flex: 1 1 auto; min-width: 0; font-size: 14px; }
+.rv-btn .rv-tail { flex: none; width: 18px; height: 18px; margin: 0; }
+.rv-btn.rv-ask { background: #fff !important; color: #1A5FD4 !important; }
+.rv-btn.rv-leave { background: #EAF1FD !important; color: #123F94 !important; }
+.rv-btn.rv-leave .rv-tail { color: #F5A623; fill: #F5A623; }
+.rv-btn:hover { border-color: #1A5FD4 !important; }
+.card.tr .actions.act2 { display: grid !important; grid-template-columns: 1fr !important; gap: 8px; margin-top: 8px; }
+.me-actions .rv-btn { width: auto; min-width: 240px; justify-content: flex-start; }
+@media (max-width: 991px) { .me-actions .rv-btn { width: 100%; } }

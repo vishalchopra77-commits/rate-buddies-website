@@ -554,6 +554,10 @@
     return got ? (open ? "need" : "done") : "none";
   }
   var GI = '<svg viewBox="0 0 48 48" width="14" height="14" aria-hidden="true"><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.800l-7.600-5.900c-2.100 1.400-4.900 2.300-8.300 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/><path fill="#FBBC05" d="M10.500 28.700a14.500 14.500 0 0 1 0-9.400l-7.900-6.100a24 24 0 0 0 0 21.600l7.900-6.100z"/><path fill="#EA4335" d="M24 9.500c3.500 0 6.600 1.200 9.100 3.600l6.800-6.800C35.800 2.400 30.300 0 24 0 14.600 0 6.500 5.400 2.600 13.200l7.900 6.100C12.400 13.600 17.700 9.500 24 9.500z"/></svg>';
+  function gG(sz) { return GI.replace('width="14" height="14"', 'width="' + sz + '" height="' + sz + '"'); }
+  function rvBtn(kind, id, label) {
+    return '<button type="button" class="btn rv-btn rv-' + kind + '" data-act="' + (kind === "ask" ? "ask-review" : "give-review") + '" data-v="' + id + '"><span class="rv-g">' + gG(18) + '</span><span class="rv-t">' + label + "</span>" + bico(kind === "ask" ? "send" : "star", "btn-ico rv-tail") + "</button>";
+  }
   function dirChips() {
     var seen = {}, trades = [];
     M.forEach(function (m) { if (m.trade && !seen[m.trade]) { seen[m.trade] = 1; trades.push(m.trade); } });
@@ -638,7 +642,7 @@
     if (dview() === "swipe") { g.className = "sw-wrap"; g.innerHTML = deckHtml(list); bindDeck(); decorate(g); return; }
     g.className = "grid";
     g.innerHTML = list.length ? list.map(function (m) {
-      return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + '</div>' + rvBadge(m) + '<div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Message</a></div><div class="actions act2"><button type="button" class="btn btn-ghost btn-sm" data-act="ask-review" data-v="' + m.id + '">Ask for a review</button><button type="button" class="btn btn-ghost btn-sm" data-act="give-review" data-v="' + m.id + '">Leave a review</button></div>' + dayCounts(m) + '</article>';
+      return '<article class="card tr"><div class="who">' + av(m) + '<div class="who-t"><div class="nm">' + esc(m.name) + "</div>" + gstars(m) + '</div></div><div class="meta">' + esc(m.trade) + " · " + esc(m.biz) + "</div><div>" + locPill(m) + pills(m.regions) + '</div>' + rvBadge(m) + '<div class="actions"><a class="btn btn-primary btn-sm" href="#member/' + m.id + '">View profile</a><a class="btn btn-ghost btn-sm" href="#messages/' + m.id + '">Message</a></div><div class="actions act2">' + rvBtn("ask", m.id, "Ask for a review") + rvBtn("leave", m.id, "Leave a review") + '</div>' + dayCounts(m) + '</article>';
     }).join("") : '<div class="card" style="grid-column:1/-1"><h3>No members match</h3><p>Try another trade or add a region.</p><div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-act="dir-reset">Reset filters</button></div></div>';
     noOrphans(g.parentNode);
   }
@@ -665,7 +669,7 @@
     return '<div class="me-page mem-page"><div class="me-cover"' + (cv ? ' style="background-image:url(' + esc(cv) + ')"' : "") + '><a class="me-edit" href="#directory">&lsaquo; Members</a></div>' +
       '<div class="me-head">' + av(m, "av me-av") + '<h1 class="me-name">' + esc(m.name) + '</h1><p class="me-biz">' + esc(m.biz) + '</p>' +
       '<div class="me-pills me-center"><span class="pill pill-trade">' + esc(m.trade) + "</span>" + locPill(m) + pills(m.regions || []) + '<span class="pill pill-ok">Available now</span></div>' + gstars(m) +
-      '<div class="me-actions mem-actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a><button type="button" class="btn btn-primary" data-act="give-review" data-v="' + m.id + '">Leave a Google Review</button><button type="button" class="btn btn-ghost" data-act="ask-review" data-v="' + m.id + '">Ask for a Google Review</button>' + frBtn + (PHASE2 ? '<button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button>' : "") + "</div></div>" +
+      '<div class="me-actions mem-actions"><a class="btn btn-primary" href="#messages/' + m.id + '">Say hi</a>' + rvBtn("leave", m.id, "Leave a Google Review") + rvBtn("ask", m.id, "Ask for a Google Review") + '' + frBtn + (PHASE2 ? '<button type="button" class="btn btn-ghost" data-act="vouch" data-v="' + m.id + '">Leave a vouch</button>' : "") + "</div></div>" +
       (status ? '<div class="me-card">' + status + "</div>" : "") + blocks + "</div>";
   }
 
