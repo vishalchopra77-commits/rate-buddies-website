@@ -289,11 +289,12 @@
     if (authR) end = '<a class="btn btn-ghost" href="#home">Back to home</a>';
     if (!authR && (S.signedIn || r !== "home")) {
       var items = NAVS.filter(function (n) { return PHASE2 || (n[0] !== "recommendations" && n[0] !== "badges"); });
+      if (!S.signedIn) items = items.concat([["waitlist", "Waitlist"]]);
       mid = '<nav class="nav-links" aria-label="Primary">' +
         items.map(function (n) { return '<a href="#' + n[0] + '"' + (on === n[0] ? ' class="on" aria-current="page"' : "") + ">" + n[1] + "</a>"; }).join("") +
         "</nav>";
     }
-    if (!S.signedIn && r === "home") mid = '<nav class="home-links" aria-label="Page sections"><a href="#home" data-scroll="video">Video</a><a href="#home" data-scroll="how">How it works</a><a href="#home" data-scroll="why">Why join</a></nav>';
+    if (!S.signedIn && r === "home") mid = '<nav class="home-links" aria-label="Page sections"><a href="#home" data-scroll="video">Video</a><a href="#home" data-scroll="how">How it works</a><a href="#home" data-scroll="why">Why join</a><a href="#waitlist">Join the waitlist</a></nav>';
     var navEl = document.getElementById("nav");
     var side = S.signedIn && !authR;
     document.body.classList.toggle("has-side", !!side);
@@ -342,7 +343,7 @@
     var foot = document.getElementById("foot");
     if (!S.signedIn && (r === "home" || r === "join" || r === "signin")) {
       foot.className = "foot foot-home";
-      foot.innerHTML = '<div class="hf"><div><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><p>Find local buddies, refer business to each other, swap Google Reviews and boost your reputation.</p></div><div><h4>Get started</h4><ul><li><a href="#join">Sign up</a></li><li><a href="#signin">Sign in</a></li></ul></div><div><h4>More</h4><ul>' + (LIVE() ? "" : '<li><a href="app.html?app=1">Phone version</a></li>') + '<li><a href="#home" data-scroll="how">How it works</a></li><li><a href="#privacy">Privacy</a></li><li><a href="#terms">Terms</a></li></ul></div></div><div class="hl"><div>' + (LIVE() ? "© Rate Buddies · Beta" : "Rate Buddies · " + VERSION + " · Desktop website · Test site · Fictional data · Not live") + '</div></div>';
+      foot.innerHTML = '<div class="hf"><div><a class="brand" href="#home"><img src="logo-192.png" alt=""> Rate Buddies</a><p>Find local buddies, refer business to each other, swap Google Reviews and boost your reputation.</p></div><div><h4>Get started</h4><ul><li><a href="#join">Sign up</a></li><li><a href="#signin">Sign in</a></li><li><a href="#waitlist">Join the waitlist</a></li></ul></div><div><h4>More</h4><ul>' + (LIVE() ? "" : '<li><a href="app.html?app=1">Phone version</a></li>') + '<li><a href="#home" data-scroll="how">How it works</a></li><li><a href="#privacy">Privacy</a></li><li><a href="#terms">Terms</a></li></ul></div></div><div class="hl"><div>' + (LIVE() ? "© Rate Buddies · Beta" : "Rate Buddies · " + VERSION + " · Desktop website · Test site · Fictional data · Not live") + '</div></div>';
       return;
     }
     foot.className = "foot";
