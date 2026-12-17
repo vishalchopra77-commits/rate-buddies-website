@@ -738,3 +738,21 @@ html body main#view .dash-grid .dash-card:first-child .dash-tile .tile-ico svg{d
 code{background:#EEF1F7;border-radius:4px;padding:1px 5px;font-size:12.5px;word-break:break-all}
 .ai-card .card, .card.ai-new, .card.ai-how, .card.ai-conns, .card.ai-act, .card.ai-setup, .card.ai-token, .card.ai-gate{margin-bottom:14px}
 .au-count:empty{display:none!important}
+
+/* ONE button size scale everywhere (public site, sign-in/up, member area, modals).
+   default 44 / small 36 / large 52 / header 40. Same font, weight and corners. */
+html body .btn:not(.sw-x):not(.rv-btn):not(.btn-lg):not(.btn-sm),
+html body button.btn:not(.sw-x):not(.rv-btn):not(.btn-lg):not(.btn-sm), html body a.btn:not(.sw-x):not(.rv-btn):not(.btn-lg):not(.btn-sm) {
+  min-height: 44px !important; height: auto; padding: 10px 20px !important; font-size: 15px !important; font-weight: 700 !important;
+  letter-spacing: 0 !important; line-height: 1.2; border-radius: 6px !important; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+html body .btn.btn-sm:not(.sw-x), html body button.btn-sm, html body a.btn-sm {
+  min-height: 36px !important; padding: 6px 14px !important; font-size: 14px !important; font-weight: 700 !important; letter-spacing: 0 !important; border-radius: 6px !important; }
+html body .rbh .btn-lg, html body .btn-lg, html body .auth-submit, html body .auth .btn-primary {
+  min-height: 52px !important; height: auto !important; padding: 12px 28px !important; font-size: 16px !important; font-weight: 700 !important;
+  letter-spacing: 0 !important; line-height: 1.2; border-radius: 6px !important; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+html body .rbh .btn-lg.btn-line, html body .btn-lg.btn-line { border-width: 1.5px !important; }
+html body #nav .btn, html body #nav .nav-end .btn, html body #nav.nav-home .btn-primary, html body #nav.nav-home .btn-ghost {
+  min-height: 40px !important; height: auto !important; padding: 8px 16px !important; font-size: 14px !important; font-weight: 700 !important; border-radius: 6px !important; }
+html body .acct-nav .btn { min-height: 40px !important; }
+html body #view .auth-submit, html body #view .auth .btn-primary, html body #view .btn-lg {
+  min-height: 52px !important; padding: 12px 28px !important; font-size: 16px !important; }
