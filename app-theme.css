@@ -779,3 +779,5 @@ html body .au-grp .chips { padding: 12px; }
 html body .au-grp .chip { background: #fff; border-color: #B7CDF3; }
 html body .au-grp .chip.on { background: #1A5FD4; border-color: #1A5FD4; color: #fff; }
 html body .au-grp .au-n b { color: #fff; background: #1A5FD4; border-radius: 99px; padding: 2px 8px; }
+/* selected chips are blue everywhere (not black) */
+html body main#view .chip.on, html body main#view .chip[aria-pressed="true"], html body .auth .chip.on, html body .au-grp .chip.on, html body .au-grp .chip[aria-pressed="true"] { background: #1A5FD4; border-color: #1A5FD4; color: #fff; }
