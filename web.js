@@ -1419,6 +1419,8 @@
     });
     return h;
   }
+  var TOWN_EG = { "Western Australia": "Caversham, Nedlands, Bunbury", "New South Wales": "Parramatta, Manly, Newcastle", "Victoria": "Richmond, Geelong, Ballarat", "Queensland": "Southport, Indooroopilly, Cairns", "South Australia": "Glenelg, Mawson Lakes, Mount Gambier", "Tasmania": "Sandy Bay, Launceston, Devonport", "Northern Territory": "Palmerston, Darwin, Alice Springs", "Australian Capital Territory": "Belconnen, Tuggeranong, Gungahlin" };
+  function townEg(st) { return "e.g. " + (TOWN_EG[st] || "your suburb, town or postcode"); }
   function whereHTML(mode) {
     var L = AUTH_LOC, ctry = mode === "country", allA = mode === "allareas", top = mode !== "areas" && !allA, areas = mode !== "top" && !ctry && !allA, h = top ? selField("Country", "auCountry", srt(COUNTRIES), L.country) : "", list = worldStates(L.country);
     if (ctry) return h;
@@ -1437,7 +1439,7 @@
       var st = curState();
       if (areas && !st) h += '<p class="au-hint">Choose your country and ' + esc((L.country ? term(L.country, 0) : "state").toLowerCase()) + " above to see areas.</p>";
       if (areas && st) {
-        if (window.RBLOC && RBLOC.ready()) h += '<div class="field auth-ac"><span>Find your suburb, town, area or postcode</span><input type="text" id="auTown" autocomplete="off" placeholder="e.g. Caversham, Nedlands, Bunbury"><div class="ac" id="auTownList" hidden></div></div>';
+        if (window.RBLOC && RBLOC.ready()) h += '<div class="field auth-ac"><span>Find your suburb, town, area or postcode</span><input type="text" id="auTown" autocomplete="off" placeholder="'+esc(townEg(L.state))+'"><div class="ac" id="auTownList" hidden></div></div>';
         h += '<div class="field"><span>Select at least one ' + (UNIT[L.country] || ['area'])[0] + (signupLimit() ? ' (up to ' + SIGNUP_MAX + ')' : '') + (L.state ? ' in ' + esc(L.state) : '') + '</span>';
         h += areaSections(st, L, false);
         h += "</div>";
